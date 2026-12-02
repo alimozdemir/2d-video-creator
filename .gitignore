@@ -1,0 +1,5 @@
+node_modules
+dist
+.DS_Store
+# built from tools/showcase/gamla-stan.ts
+tools/showcase/*.html

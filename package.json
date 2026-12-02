@@ -1,0 +1,17 @@
+{
+  "name": "ambience-video-generator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gallery": "vite --config tools/gallery/vite.config.ts",
+    "validate": "node tools/validate/index.ts",
+    "typecheck": "tsc --noEmit",
+    "showcase": "tools/showcase/shot.sh 2d mat mono"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "fast-xml-parser": "^5.12.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
