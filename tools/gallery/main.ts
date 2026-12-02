@@ -1,20 +1,26 @@
 import { catalog, exportName, type CatalogEntry } from '../../assets/catalog.ts';
+import { activeStyles } from '../../styles/active.ts';
 import type { StyleTokens } from '../../styles/schema.ts';
-import { tokens as flat } from '../../styles/2d/tokens.ts';
-import { tokens as mat } from '../../styles/mat/tokens.ts';
-import { tokens as mono } from '../../styles/mono/tokens.ts';
 
-const styles: Record<string, StyleTokens> = { '2d': flat, mat, mono };
+const tokenFiles = import.meta.glob<{ tokens: StyleTokens }>('../../styles/*/tokens.ts', { eager: true });
+const styles: Record<string, StyleTokens> = Object.fromEntries(activeStyles.map((s) => [s, tokenFiles[`../../styles/${s}/tokens.ts`].tokens]));
 const modules = import.meta.glob<Record<string, (params: object) => string>>(['../../assets/2d/**/*.ts', '../../assets/mat/**/*.ts', '../../assets/mono/**/*.ts'], { eager: true });
 
-const views = ['compare', ...Object.keys(styles)];
+// comparing styles only makes sense with more than one
+const views = activeStyles.length > 1 ? ['compare', ...activeStyles] : [...activeStyles];
 const categories = ['all', ...new Set(catalog.map((a) => a.category))];
 const query = new URLSearchParams(location.hash.slice(1));
-const state = { view: query.get('view') ?? 'compare', category: query.get('category') ?? 'all' };
+const wanted = query.get('view') ?? '';
+const state = { view: views.includes(wanted) ? wanted : views[0], category: query.get('category') ?? 'all' };
 
 function card(entry: CatalogEntry, style: string, params: Record<string, unknown>, caption: string): HTMLElement {
-  const svg = modules[`../../assets/${style}/${entry.category}/${entry.file}.ts`][exportName(entry.file)](params);
   const figure = document.createElement('figure');
+  const make = modules[`../../assets/${style}/${entry.category}/${entry.file}.ts`]?.[exportName(entry.file)];
+  if (!make) {
+    figure.textContent = `${style}: no ${exportName(entry.file)} in assets/${style}/${entry.category}/${entry.file}.ts`;
+    return figure;
+  }
+  const svg = make(params);
   const stage = document.createElement('div');
   stage.className = 'stage';
   stage.style.background = styles[style].material.building.light;
@@ -43,7 +49,7 @@ function buttons(id: string, options: string[], current: string, choose: (v: str
 
 function render() {
   history.replaceState(null, '', `#view=${state.view}&category=${state.category}`);
-  buttons('views', views, state.view, (v) => { state.view = v; render(); });
+  if (views.length > 1) buttons('views', views, state.view, (v) => { state.view = v; render(); });
   buttons('categories', categories, state.category, (v) => { state.category = v; render(); });
   const main = document.getElementById('main')!;
   main.replaceChildren();
@@ -54,7 +60,7 @@ function render() {
     const compare = state.view === 'compare';
     row.className = compare ? 'row compare' : 'row';
     if (compare) row.append(...Object.keys(styles).map((s) => card(entry, s, entry.variants[0], s)));
-    else row.append(...entry.variants.map((v) => card(entry, state.view, v, Object.entries(v).map(([k, x]) => `${k}: ${x}`).join(', ') || 'default')));
+    else row.append(...entry.variants.map((v) => card(entry, state.view, v, Object.entries(v).map(([k, x]) => `${k}: ${typeof x === 'object' ? JSON.stringify(x) : x}`).join(', ') || 'default')));
     main.append(title, row);
   }
 }

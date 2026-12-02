@@ -2,25 +2,25 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { XMLValidator } from 'fast-xml-parser';
 import { catalog, exportName } from '../../assets/catalog.ts';
+import { activeStyles, allStyles } from '../../styles/active.ts';
 import type { StyleTokens } from '../../styles/schema.ts';
 
 const root = new URL('../../', import.meta.url);
-const styles = ['2d', 'mat', 'mono'] as const;
 const RIG = ['head', 'torso', 'armL', 'armR'];
 const problems: string[] = [];
 let checked = 0;
 
 // Source rules: no raw colors, no hidden sources of change.
-for (const file of globSync('assets/**/*.ts', { cwd: root })) {
+for (const file of globSync('{assets,engine,fx,scenes}/**/*.ts', { cwd: root })) {
   const source = readFileSync(new URL(file, root), 'utf8');
-  if (/['"`]#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i.test(source)) problems.push(`${file}: raw color in source`);
-  if (/Math\.random|Date\.now|new Date|performance\.now/.test(source)) problems.push(`${file}: non-deterministic call`);
+  if (/['"`]#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/i.test(source)) problems.push(`${file}: raw color in source`);
+  if (/Math\.random|Date\.now|new Date|performance\.now|requestAnimationFrame|setTimeout|setInterval/.test(source)) problems.push(`${file}: non-deterministic call`);
 }
 
 /** The same asset must have the same size and parts in every style. */
 const reference = new Map<string, string>();
 
-for (const style of styles) {
+for (const style of allStyles) {
   const tokens: StyleTokens = (await import(new URL(`styles/${style}/tokens.ts`, root).href)).tokens;
   const colors = new Set((JSON.stringify(tokens).match(/#[0-9a-f]{6}/gi) ?? []).map((c) => c.toUpperCase()));
   const opacities = new Set(Object.values(tokens.shading.opacity));
@@ -30,7 +30,8 @@ for (const style of styles) {
 
   for (const { file, category, variants } of catalog) {
     const path = `assets/${style}/${category}/${file}.ts`;
-    if (!existsSync(new URL(path, root))) { problems.push(`${path}: missing`); continue; }
+    // inactive styles may lag behind, but whatever they have must still be correct
+    if (!existsSync(new URL(path, root))) { if (activeStyles.includes(style)) problems.push(`${path}: missing`); continue; }
     const make = (await import(new URL(path, root).href))[exportName(file)];
     if (typeof make !== 'function') { problems.push(`${path}: does not export ${exportName(file)}`); continue; }
 
@@ -57,7 +58,7 @@ for (const style of styles) {
 
       const key = `${file}#${i}`, shape = `${w}×${h} [${parts.join(',')}]`;
       if (!reference.has(key)) reference.set(key, shape);
-      else if (reference.get(key) !== shape) found.add(`size or parts differ from ${styles[0]}: ${shape} vs ${reference.get(key)}`);
+      else if (reference.get(key) !== shape) found.add(`size or parts differ from ${allStyles[0]}: ${shape} vs ${reference.get(key)}`);
 
       for (const p of found) problems.push(`${path} variant ${i}: ${p}`);
     });
@@ -65,5 +66,5 @@ for (const style of styles) {
 }
 
 for (const p of problems) console.log(`FAIL ${p}`);
-console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets × ${styles.length} styles, ${checked} variations checked.`);
+console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations checked. Required styles: ${activeStyles.join(', ')}.`);
 process.exit(problems.length ? 1 : 0);

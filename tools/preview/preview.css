@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.4 system-ui, sans-serif; background: #17181c; color: #eee; }
+main { display: flex; flex-direction: column; height: 100%; }
+#stage { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+canvas { display: block; max-width: 100%; max-height: 100%; }
+#message { position: absolute; margin: 0; padding: 8px 14px; border-radius: 6px; background: #000a; white-space: pre-wrap; }
+#message:empty { display: none; }
+#panel { padding: 10px 16px 14px; background: #24262c; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; }
+#time { flex: 1; min-width: 160px; }
+#clock { min-width: 70px; font-variant-numeric: tabular-nums; }
+button, select { font: inherit; padding: 5px 12px; border: 1px solid #555; border-radius: 6px; background: #33363e; color: inherit; cursor: pointer; }
+fieldset { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; border: 0; }
+legend { float: left; margin-right: 14px; padding: 0; color: #aaa; }
+#report { margin: 0; padding: 0; list-style: none; }
+#report .bad { color: #ff9c8f; }
+/* ?render=1 shows the bare frame at full size, for capture */
+.render #panel { display: none; }
+.render main { display: block; }
+.render #stage { display: block; }
+.render canvas { max-width: none; max-height: none; }

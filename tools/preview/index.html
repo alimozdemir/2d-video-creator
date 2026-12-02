@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Scene preview</title>
+  <link rel="stylesheet" href="./preview.css">
+  <main>
+    <div id="stage"><canvas id="canvas"></canvas><p id="message" role="status">Loading…</p></div>
+    <section id="panel">
+      <div class="row">
+        <label>Scene <select id="scene"></select></label>
+        <button id="play">Play</button>
+        <input id="time" type="range" min="0" step="0.001" value="0" aria-label="Time">
+        <output id="clock">0.00 s</output>
+      </div>
+      <div class="row">
+        <fieldset id="layers"><legend>Layers</legend></fieldset>
+        <button id="seam">Check loop seam</button>
+        <button id="jump">Play across seam</button>
+      </div>
+      <ul id="report"></ul>
+    </section>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</html>

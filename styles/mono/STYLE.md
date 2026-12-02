@@ -11,4 +11,4 @@ A single-hue print: ink outlines, flat tones, hatched shadows. The palette is a 
 
 ## Detail level
 
-Same content as the other styles (see `../2d/STYLE.md`). `assets/finish.ts` applies this style's ink outlines and turns `shade` into hatching. On large assets, line weight and hatch spacing grow up to 3×, so they survive a wide camera. `snow`, `ceramic` and `paper` are never hatched.
+Same content as the other styles (see `../2d/STYLE.md`). `assets/finish.ts` applies this style's ink outlines and turns `shade` into hatching. On large assets, line weight and hatch spacing grow up to 3×, so they survive a wide camera. `snow`, `ceramic`, `paper` and `skin` are never hatched, and face shadows get no outline.

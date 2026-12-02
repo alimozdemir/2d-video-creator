@@ -35,7 +35,7 @@ export function townspersonArt(t: StyleTokens) {
     // legs and boots
     const leg = (x: number, dx: number, shade: boolean) => line(d`M${x} -62Q${x + dx * 0.3} -36 ${x + dx} -12`, shade ? m.clothBottom.shade : m.clothBottom.base, 13)
       + path(d`M${x + dx - 8} -22h16v13q${p.look * 8} 1 ${p.look * 7} 9h${-16 - Math.abs(p.look) * 4}q-2 -8 0 -22Z`, m.woodDark.shade) + rect(x + dx - 9, -24, 18, 5, shade ? m.paper.shade : m.paper.base, 2) + rect(x + dx - 9, -3, 19, 3, t.color.ink, 1);
-    const legs = leg(9, step, true) + leg(-9, -step, false);
+    const legs = rig('legR', [9, -62], leg(9, step, true)) + rig('legL', [-9, -62], leg(-9, -step, false));
 
     // coat
     const hem = -46 - (p.seed % 3) * 5;

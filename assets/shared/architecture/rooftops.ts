@@ -24,6 +24,11 @@ export function rooftopsArt(t: StyleTokens) {
         lights += times(w / 34, (i) => times(6, (j) => r() < 0.3 ? rect(x + 14 + i * 34, -h + 22 + j * 46, 13, 20, r() < 0.5 ? t.color.windowLit : t.color.glow) : ''));
         x += w - 4;
       }
+      if (depth === 1) {
+        // far windows go under the nearer roofs
+        s += rig('windowsFar', [0, 0], lights);
+        lights = '';
+      }
     }
     return svg(p.width, p.height, s + rig('windows', [0, 0], lights));
   }

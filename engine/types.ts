@@ -1,0 +1,99 @@
+/** Scene configs are plain data: everything here must survive JSON.stringify. */
+import type { StyleName } from '../styles/active.ts';
+
+/** Path to a color in the style's tokens, e.g. `color.rain` or `material.snow.light`. */
+export type ColorRole = string;
+
+/** Cycles are whole numbers per loop, so every motion ends where it began. */
+export type Motion =
+  /** Slow stretch upward from the part's pivot. */
+  | { part: string; kind: 'breathe'; amount: number; cycles: number; phase?: number }
+  /** Swing around the pivot, in degrees. */
+  | { part: string; kind: 'sway'; degrees: number; cycles: number; phase?: number }
+  /** Even pendulum swing, for walking legs and waving arms. */
+  | { part: string; kind: 'swing'; degrees: number; cycles: number; phase?: number }
+  /** Fairy lights: brightness ripples across the part. `size` is the ripple width in cm. */
+  | { part: string; kind: 'twinkle'; amount: number; cycles: number; size: number }
+  /** Uneven brightness. Lights with the same `seed` flicker together. */
+  | { part: string; kind: 'flicker'; seed: number; strength: number }
+  /** Short movements at given seconds: rotate by `degrees` and come back. */
+  | { part: string; kind: 'gesture'; degrees: number; at: number[]; duration: number }
+  /** For parts with a hinge: turn over at the given seconds. */
+  | { part: string; kind: 'pageTurn'; at: number[]; duration: number };
+
+export interface Placement {
+  id?: string;
+  /** `<category>/<file>` under assets/<style>/. */
+  asset: string;
+  params?: Record<string, unknown>;
+  layer: string;
+  /** World units (cm). y is up from the bottom of the frame, x is 0 in the middle. The asset stands on this point. */
+  x: number;
+  y: number;
+  /** Order inside the layer: higher is nearer. Ties keep the order of the list. */
+  z?: number;
+  scale?: number;
+  flip?: boolean;
+  /** Blend toward a color, for silhouettes and distance. */
+  tint?: { color: ColorRole; amount: number };
+  motions?: Motion[];
+  /** Draw only these parts, or leave these out. */
+  show?: string[];
+  hide?: string[];
+  /** `boost` brightens what is behind, for relighting windows above a dusk tint. */
+  blend?: 'normal' | 'screen' | 'boost';
+  /** Multiplies the color, mostly useful with `boost`. */
+  strength?: number;
+  /** Half width in cm of a flat shadow on the ground. */
+  shadow?: number;
+  /**
+   * Crosses the frame: x runs from `x` to `x + distance`, `cycles` times per loop, and must start and end out of view.
+   * `steps` are up-and-down bobs per loop.
+   */
+  travel?: { distance: number; cycles: number; offset: number; bob?: { height: number; cyclesSteps: number } };
+}
+
+interface FxBase { id?: string; layer: string; z?: number; x: number; y: number; color?: ColorRole; opacity?: number }
+/** x and y are the center of the area, except where noted. */
+export type Fx =
+  | (FxBase & { type: 'rain'; width: number; height: number; count: number; /** Falls per loop for the slowest streak. */ speed: number; slant: number; seed: number })
+  | (FxBase & { type: 'glassDrops'; width: number; height: number; beads: number; runners: number; seed: number })
+  /** x and y are the point the steam rises from. */
+  | (FxBase & { type: 'steam'; width: number; height: number; cycles: number })
+  | (FxBase & { type: 'dust'; width: number; height: number; count: number; seed: number })
+  | (FxBase & { type: 'fog'; width: number; height: number; cycles: number })
+  /** Soft pool of light, added to what is behind it. */
+  | (FxBase & { type: 'light'; width: number; height: number; flicker?: { seed: number; strength: number } })
+  /** Vertical blend of one color: [position from the top 0..1, opacity], two to four stops. */
+  | (FxBase & { type: 'gradient'; width: number; height: number; stops: [number, number][]; blend?: 'normal' | 'screen' | 'multiply' })
+  | (FxBase & { type: 'snow'; width: number; height: number; count: number; /** Flake radius in cm, smallest and largest. */ radius: [number, number]; /** Falls per loop for the slowest flake. */ speed: number; /** Sideways swing in cm. */ swing: number; seed: number })
+  | (FxBase & { type: 'stars'; width: number; height: number; count: number; seed: number })
+  /** Darkens toward a color away from the center. */
+  | (FxBase & { type: 'grade'; width: number; height: number; radius: number })
+  | (FxBase & { type: 'vignette'; width: number; height: number; radius: number });
+
+export interface Layer {
+  id: string;
+  /** Depth in cm. 0 moves with the camera 1:1, negative is farther and moves less, positive is nearer and moves more. */
+  z: number;
+}
+
+export interface SceneConfig {
+  name: string;
+  style: StyleName;
+  type: 'interior' | 'exterior';
+  loopSeconds: number;
+  size: { width: number; height: number };
+  camera: {
+    /** Visible width in cm. The height follows from `size`. */
+    width: number;
+    /** Distance in cm at which parallax halves. Default 500; use more for wide outdoor scenes. */
+    depth?: number;
+    /** Sideways and vertical drift in cm, with whole cycles per loop. */
+    drift: { x: number; y: number; cyclesX: number; cyclesY: number };
+  };
+  /** Back to front. */
+  layers: Layer[];
+  placements: Placement[];
+  fx: Fx[];
+}

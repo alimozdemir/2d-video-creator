@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "gallery", "runtimeExecutable": "npm", "runtimeArgs": ["run", "gallery"], "port": 5180 }
+    { "name": "gallery", "runtimeExecutable": "npm", "runtimeArgs": ["run", "gallery"], "port": 5180 },
+    { "name": "preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 5181 }
   ]
 }

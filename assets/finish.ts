@@ -14,7 +14,7 @@ import { boundsOf } from './path-bounds.ts';
 type Asset<P> = (params?: P) => string;
 
 /** Materials that stay clean in hatched styles. */
-const NO_HATCH = /^@material\.(snow|ceramic|paper)\./;
+const NO_HATCH = /^@material\.(snow|ceramic|paper|skin)\./;
 const TONE = /^(@.*)\.(light|base|shade)$/;
 
 function nameColors<T>(value: T, name: string, table: Map<string, string>): T {
@@ -85,7 +85,7 @@ function finish(t: StyleTokens, table: Map<string, string>, source: string): str
     let out = tag;
     // Tiny marks keep their flat tone: shading inside them would only read as noise.
     if (small >= 5) out = out.replace(`fill="${name}"`, `fill="${paint(name)}"`);
-    if (t.stroke.outline && !/ (stroke|opacity)=/.test(tag) && !/^@color\.(?!ink)/.test(name) && small >= 7 * weight ** 0.5) {
+    if (t.stroke.outline && !/ (stroke|opacity)=/.test(tag) && !/^@color\.(?!ink)/.test(name) && name !== '@material.skin.shade' && small >= 7 * weight ** 0.5) {
       const heavy = small >= 22 * weight && !name.endsWith('.shade');
       const width = Math.round((heavy ? t.stroke.outline : t.stroke.detail) * weight * 100) / 100;
       out = out.replace(/\/?>$/, ` stroke="${t.color.ink}" stroke-width="${width}" stroke-linejoin="${t.stroke.join}"/>`);

@@ -1,7 +1,4 @@
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { toolConfig } from '../vite-shared.ts';
 
-export default defineConfig({
-  root: fileURLToPath(new URL('.', import.meta.url)),
-  server: { port: 5180, fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] } },
-});
+export default defineConfig(toolConfig('gallery', 5180));

@@ -40,8 +40,15 @@ export const move = (x: number, y: number, body: string, scale = 1) =>
   g(body, { transform: `translate(${num(x)} ${num(y)})${scale === 1 ? '' : ` scale(${num(scale)})`}` });
 
 /** A part the engine can animate. Pivot is in asset units. */
-export const rig = (name: string, [px, py]: [number, number], body: string, parent?: string) =>
-  g(body, { 'data-rig': name, 'data-pivot': `${num(px)},${num(py)}`, 'data-parent': parent });
+export const rig = (name: string, [px, py]: [number, number], body: string, parent?: string, extra: Attrs = {}) =>
+  g(body, { 'data-rig': name, 'data-pivot': `${num(px)},${num(py)}`, 'data-parent': parent, ...extra });
+
+/**
+ * Marks a rig part as a page that turns around `spine`. The free edge moves `from` → `over` → `to`.
+ * All are vectors from the pivot, in asset units.
+ */
+export const hinge = (spine: [number, number], from: [number, number], over: [number, number], to: [number, number]): Attrs =>
+  ({ 'data-hinge': [spine, from, over, to].flat().map(num).join(',') });
 
 /** Wraps an asset: origin at bottom-center, y up is negative. `§` in ids becomes a content hash. */
 export function svg(w: number, h: number, body: string, defs = ''): string {
