@@ -3,9 +3,10 @@
  * Anything that does not fit becomes a problem in plain words, which goes back to the LLM.
  */
 import type { Fx, Motion, Placement, SceneConfig } from '../engine/types.ts';
-import { limits, walls, type Scenario } from './schema.ts';
+import { accents, coats, limits, walls, type Scenario } from './schema.ts';
 import { carriageLook, dogBeside, dogLook, driveCarriage, parkCarriage, standWithDog, walkDogFrom } from './animals.ts';
 import { heightOf, idle, sip, standing, walking, wave } from './people.ts';
+import { pipeSmoke } from '../assets/shared/characters/old-man.ts';
 import { composeRink } from './rink.ts';
 
 export interface Composed { scene: SceneConfig; problems: string[] }
@@ -129,11 +130,11 @@ function contradictions(s: Scenario): string[] {
     if (!/^[A-ZÅÄÖ]{1,11}$/.test(q.sign)) out.push(`Stall ${i + 1}: the sign "${q.sign}" must be 1 to 11 capital letters without spaces.`);
     if (q.customers.length > 3) out.push(`Stall ${i + 1} has ${q.customers.length} customers, at most 3 fit.`);
   });
-  const need = { drinking: [2, 2], chatting: [2, 2], playing: [1, 2], watching: [1, 3], choir: [0, 0], 'with-dog': [1, 1] };
+  const need = { drinking: [2, 2], chatting: [2, 2], playing: [1, 2], watching: [1, 3], choir: [0, 0], 'with-dog': [1, 1], elder: [1, 1] };
   s.groups.forEach((g, i) => {
     const [lo, hi] = need[g.doing];
     if (g.members.length < lo || g.members.length > hi) out.push(`Group ${i + 1} (${g.doing}) needs ${lo === hi ? lo : `${lo} to ${hi}`} members, it has ${g.members.length}.`);
-    if (g.doing === 'drinking' && g.members.some((q) => q.age === 'child')) out.push(`Group ${i + 1}: drinking is for adults.`);
+    if ((g.doing === 'drinking' || g.doing === 'elder') && g.members.some((q) => q.age === 'child')) out.push(`Group ${i + 1}: ${g.doing} is for adults.`);
     if (g.row === 'front' && g.doing !== 'watching' && g.doing !== 'with-dog') out.push(`Group ${i + 1}: only watching and with-dog groups can stand in the front row.`);
     if (g.doing === 'with-dog' && !g.dog) out.push(`Group ${i + 1} is with-dog but has no dog.`);
     if (g.dog && !['with-dog', 'watching', 'chatting'].includes(g.doing)) out.push(`Group ${i + 1}: a dog can only be with a watching, chatting or with-dog group.`);
@@ -265,10 +266,18 @@ function composeSquare(s: Scenario, problems: string[]): Composed {
   [...s.groups.entries()].sort((a, b) => Number(a[1].row === 'front') - Number(b[1].row === 'front')).forEach(([i, g]) => {
     if (g.doing === 'choir') return;
     const n = g.members.length, row = g.row === 'front' && (g.doing === 'watching' || g.doing === 'with-dog') ? front : middle;
-    const pet = g.dog && g.doing !== 'with-dog' ? 92 : 0, w = { drinking: 232, chatting: 168, playing: n === 1 ? 250 : 330, watching: 72 * n + 20, 'with-dog': 210 }[g.doing] + pet, center = row.place(w, g.side, 14, row === front ? middle.taken : counters), y = row === front ? 56 : groundRow[i % 2], t = 4 + i * 6;
+    const pet = g.dog && g.doing !== 'with-dog' ? 92 : 0, w = { drinking: 232, chatting: 168, playing: n === 1 ? 250 : 330, watching: 72 * n + 20, 'with-dog': 210, elder: 120 }[g.doing] + pet, center = row.place(w, g.side, 14, row === front ? middle.taken : counters), y = row === front ? 56 : groundRow[i % 2], t = 4 + i * 6;
     if (center === null) { problems.push(`There is no room for group ${i + 1} (${g.doing}) in the ${g.row} row. Use fewer groups or middle-row props, or wider framing.`); return; }
     const x = center + pet / 2, place = { layer: row === front ? 'near' : 'square', y: y - 2, scale: size(y) };
     if (g.doing === 'with-dog') { if (g.dog && g.members[0]) { const { seed: own, ...look } = standing(g.members[0], next()), m = g.members[0]; placements.push(standWithDog({ ...look, beard: m.beard, look: 0.6, ...dogLook(g.dog), seed: own % 50 }, { ...place, x: x - 55 }, idle(own))); } return; }
+    if (g.doing === 'elder') {
+      // he turns toward the middle of the square, and his pipe smokes on that side
+      const m = g.members[0], n = next(), look = x < 0 ? 0.35 : -0.35, params = { height: 166 + (n % 9), coat: coats.indexOf(m.coat), accent: accents.indexOf(m.accent), hat: s.theme === '1900s' ? 'bowler' : s.theme === '1950s' ? 'fedora' : 'flatcap', hair: m.hairColor === 'blond' ? 'silver' : 'grey', beard: m.beard, pipe: true, cane: true, look, seed: n };
+      put('characters/old-man', x, y - 2, { params, layer: place.layer, scale: place.scale, shadow: 27 * params.height / 170, motions: idle(n) });
+      const [sx, sy] = pipeSmoke(params);
+      fx.push({ type: 'steam', layer: 'square', z: plane(y - 2) + 0.1, x: x + sx * place.scale, y: y - 2 + sy * place.scale, width: 22, height: 56, cycles: 7, opacity: 0.5 });
+      return;
+    }
     if (g.dog) { const { dogColor, dogAccent, ...dog } = dogLook(g.dog); placements.push(dogBeside({ ...dog, color: dogColor, accent: dogAccent, pose: 'sit', seed: i + 2 }, { ...place, x: x - (w - pet) / 2 - 34 })); }
     if (g.doing === 'watching') g.members.forEach((m, j) => person(x + (j - (n - 1) / 2) * 76, y - (j % 2) * 4, m, { view: 'back' }, (k) => (m.age === 'child' ? wave([t + 5, t + 33]) : []), row === front ? 'near' : 'square'));
     else if (g.doing === 'playing') {

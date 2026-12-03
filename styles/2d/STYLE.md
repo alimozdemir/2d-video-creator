@@ -1,6 +1,6 @@
-# 2d: flat and colorful
+# 2d: flat and natural
 
-Storybook cut-paper look. Warm saturated interior against a deep blue night.
+Storybook cut-paper look in natural colors: Scandinavian earth pigments (Falu red, ochre, linen, sage, blue-gray), wool and wood under a soft blue-gray dusk. Low color strength, so it is calm to watch for hours. The first saturated colors are kept as the `vivid` filter.
 
 - **Outline:** none. Forms separate by color contrast. `stroke.detail` is for small marks only (seams, page lines, facial features), in `color.ink` or the material's `shade`.
 - **Shading:** flat fills only, no gradients. Each form is `base` plus ONE hard-edged `shade` shape on its lower right. Add one `light` shape on the upper left only for forms larger than 20 cm.

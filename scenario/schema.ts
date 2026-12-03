@@ -68,8 +68,8 @@ const Prop = z.object({
 });
 
 const Group = z.object({
-  doing: z.enum(['drinking', 'chatting', 'playing', 'watching', 'choir', 'with-dog'])
-    .describe('drinking: 2 adults with hot cups at a barrel table. chatting: 2 people face each other. playing: 1 or 2 children build a snowman. watching: 1 to 3 people seen from behind, looking at what is in the middle. choir: a Lucia choir of 7 that always stands in the center; members is empty; at most one. with-dog: 1 person who takes a rest with a dog on a leash beside them; needs dog.'),
+  doing: z.enum(['drinking', 'chatting', 'playing', 'watching', 'choir', 'with-dog', 'elder'])
+    .describe('drinking: 2 adults with hot cups at a barrel table. chatting: 2 people face each other. playing: 1 or 2 children build a snowman. watching: 1 to 3 people seen from behind, looking at what is in the middle. choir: a Lucia choir of 7 that always stands in the center; members is empty; at most one. with-dog: 1 person who takes a rest with a dog on a leash beside them; needs dog. elder: 1 old gentleman in a long overcoat and a hat of his era who stands with a walking stick and smokes a pipe; middle row only; hat is ignored, blond hair turns silver, other hair grey.'),
   side,
   row: z.enum(['middle', 'front']).describe('front is closest to the viewer and only for watching and with-dog.'),
   members: z.array(Look),

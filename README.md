@@ -30,7 +30,7 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 | `styles/people.ts`, `assets/people/` | Painted people: brush, anatomy, outfits, heads and hats |
 | `assets/animals/` | Horse, carriage and six kinds of dogs (two of them poodles), painted like the people |
 | `styles/themes.ts`, `assets/eras/` | Four themes that change shapes and clothes: pastel, 1900s, 1950s, 1990s |
-| `styles/filters/` | Nine filters that change colors and picture quality |
+| `styles/filters/` | Ten filters that change colors and picture quality |
 | `assets/shared/` | The drawings. `assets/<style>/` binds them to a style |
 | `engine/` | Loading, layers, rig, motion, walking (`gait.ts`), animals (`quadruped.ts`, `animals.ts`), wheels (`vehicle.ts`), leashes and reins (`rope.ts`, `ties.ts`), arms (`arm.ts`), skaters and other turning people (`figure-*.ts`) |
 | `fx/` | Snow, rain, steam, light, fog and more |

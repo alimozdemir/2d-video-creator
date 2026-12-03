@@ -1,9 +1,43 @@
-import type { StyleTokens } from '../schema.ts';
+import type { Palette, StyleTokens } from '../schema.ts';
+import { seven, six, tone } from '../filters/types.ts';
 
-export const tokens: StyleTokens = {
-  name: '2d',
-  theme: 'pastel',
-  people: 'painted',
+/**
+ * Natural colors: Scandinavian earth pigments (Falu red, ochre, linen, sage, Gustavian blue-gray), wool and wood.
+ * Low color strength and a soft blue-gray dusk, so the picture is warm and calm to watch for hours.
+ */
+const natural: Palette = {
+  material: {
+    wall: tone('#6F7C72'), panel: tone('#5B5F55'), floor: tone('#8C6A4E'),
+    wood: tone('#B58E64'), woodDark: tone('#6E5444'),
+    fabricA: tone('#B0685A'), fabricB: tone('#D6B377'),
+    metal: tone('#B89C6A'), ceramic: tone('#EDE3D2'), paper: tone('#F0E6D3'),
+    leaf: tone('#7F9468'), pot: tone('#B97B5B'),
+    skin: tone('#DDAF90'), hair: tone('#5A4238'), clothTop: tone('#C9A46E'), clothBottom: tone('#5C6470'),
+    building: tone('#4B4A50'),
+    snow: tone('#DCD8D0'), stone: tone('#B8AC9C'), cobble: tone('#5E5852'), roof: tone('#4E4442'), iron: tone('#3A3836'),
+    fir: tone('#47614F'), falu: tone('#94473B'), straw: tone('#D8BA80'),
+    ice: tone('#C9D2D2'), bark: tone('#5E4A40'), granite: tone('#8E8982'), skate: tone('#F0ECE4'),
+  },
+  facades: seven('#A65A48', '#C48A5C', '#8A9478', '#DCCCB0', '#C29486', '#CCA868', '#82909A'),
+  coats: six('#A55548', '#5D6E80', '#C59E5E', '#717E60', '#82707A', '#C4B298'),
+  accents: ['#B8604E', '#D4AE68', '#7E9270', '#708C9A', '#927A88', '#EDE4D4'],
+  color: {
+    ink: '#2E2724',
+    skyTop: '#1F232B',
+    skyBottom: '#4F5866',
+    glass: '#9DB0B6',
+    windowLit: '#ECC688',
+    bulb: '#FBEDCF',
+    glow: '#E0A866',
+    rain: '#B9C6CC',
+    steam: '#F3ECE0',
+    fog: '#747B84',
+    dust: '#EEDDBC',
+  },
+};
+
+/** The first colors: saturated storybook tones against a deep blue night. The filters were tuned on them and still start from them. */
+export const vivid: Palette = {
   material: {
     wall: { light: '#3D7A7C', base: '#2F6468', shade: '#234E54' },
     panel: { light: '#2C5A60', base: '#21484F', shade: '#18383F' },
@@ -66,6 +100,13 @@ export const tokens: StyleTokens = {
     fog: '#6C7CBC',
     dust: '#FFE3A3',
   },
+};
+
+export const tokens: StyleTokens = {
+  name: '2d',
+  theme: 'pastel',
+  people: 'painted',
+  ...natural,
   stroke: { outline: 0, detail: 1, cap: 'round', join: 'round' },
   shading: {
     mode: 'flat',

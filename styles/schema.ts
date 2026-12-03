@@ -6,6 +6,9 @@
 import type { PeopleName } from './people.ts';
 import type { ThemeName } from './themes.ts';
 
+/** The colors of a style, without its rules for strokes and shading. */
+export type Palette = Pick<StyleTokens, 'material' | 'facades' | 'coats' | 'accents' | 'color'>;
+
 /** Light comes from the upper left in every style. */
 export interface Tone {
   /** Faces turned to the light. */

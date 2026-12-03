@@ -4,7 +4,7 @@ A filter gives any scene and any asset other colors and another picture quality:
 
 | Filter | Look |
 |---|---|
-| `none` | The drawing as it is. The default |
+| `none` | The drawing as it is: natural earth colors. The default |
 | `vintage` | 1950s postcard: faded teal, brick and mustard, printing dots on cream paper |
 | `1900s` | Hand-tinted engraving: ink outlines, hatched shadows, gaslight, aged paper |
 | `1940s` | Film noir: black and white, glowing lamps, light grain |
@@ -13,6 +13,7 @@ A filter gives any scene and any asset other colors and another picture quality:
 | `1990s` | Anime on video tape: thin ink lines, indigo night, amber lights, soft color |
 | `2000s` | Gloss: gradients, icy blue, candy colors, digital glow |
 | `candlelight` | For falling asleep: dim, warm, low in blue light |
+| `vivid` | The first colors of `2d`: saturated storybook tones against a deep blue night |
 
 ## Use one
 
@@ -24,7 +25,7 @@ A filter gives any scene and any asset other colors and another picture quality:
 
 Two layers, both plain data in `styles/filters/<name>.ts`:
 
-1. **Tokens.** `shift` moves every color of the style by the same rule, so new assets are covered without extra work. `colors` sets the important ones by hand. `stroke` and `shading` can turn on outlines, hatching or gradients. `bind` in `assets/finish.ts` draws every asset with these tokens.
+1. **Tokens.** In `2d`, every filter starts from the `vivid` colors it was tuned on, not from the natural default. `shift` moves every color of the style by the same rule, so new assets are covered without extra work. `colors` sets the important ones by hand. `stroke` and `shading` can turn on outlines, hatching or gradients. `bind` in `assets/finish.ts` draws every asset with these tokens.
 2. **Finish.** A last pass over the whole picture: paper, printing dots, grain, scanlines, color bleed, glow, vignette. `engine/finish.ts` draws it, for scenes and for the gallery.
 
 The finish follows the same rules as the scenes: it depends on the time alone, and the grain repeats with the loop.
