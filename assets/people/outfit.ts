@@ -61,5 +61,21 @@ export function outfit(t: StyleTokens, p: { height: number; coat: number; accent
       : { ...base, hem: 74 - long * 6, flare: 18.6, ease: 0.6, closure: 'double', collar: 'lapel', belt: false, legs: { tone: pick(dark, 2), width: 6.2 }, shoes: { tone: m.woodDark, shape: 'boots', top: 18 }, scarf: pick(['tucked', 'long']) };
 }
 
+/** An old gentleman: a hat with a brim or a flat cap in any time, grey hair, a pipe and a walking stick. */
+export interface Elder {
+  hat: 'fedora' | 'flatcap' | 'bowler';
+  hair: 'silver' | 'grey';
+  /** A full beard instead of a moustache. */
+  beard: boolean;
+  pipe: boolean;
+  cane: boolean;
+}
+
+/** He keeps to the long wool overcoat of his younger years, whatever the others wear. */
+export function elderly(t: StyleTokens, w: Outfit, e: Elder, seed: number): Outfit {
+  const m = t.material, pick = <T>(list: readonly T[]) => list[seed % list.length];
+  return { ...w, coat: t.theme === 'pastel' ? w.coat : pick([w.coat, m.granite, m.woodDark]), hem: 40, flare: 23, ease: 1.4, closure: 'double', collar: 'lapel', belt: false, quilt: false, yoke: undefined, pattern: pick(['herringbone', 'plain']), skirt: undefined, legs: { tone: pick([m.granite, m.iron, m.woodDark]), width: 6.4 }, shoes: { tone: m.woodDark, shape: 'shoes', top: 11 }, scarf: 'tucked', glove: m.woodDark, sleeve: 0.4, hat: e.hat, hatTone: pick([m.woodDark, m.granite, m.iron]) };
+}
+
 /** Hair follows the time. Women wore it up around 1900 and set in waves in the fifties. */
 export const hairdo = (t: StyleTokens, kind: Kind, hair: 'short' | 'long' | 'braid') => (kind !== 'woman' ? hair : t.theme === '1900s' ? 'updo' : t.theme === '1950s' ? 'set' : hair);

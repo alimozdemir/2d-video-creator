@@ -28,7 +28,7 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 |---|---|
 | `styles/` | Tokens and `STYLE.md` per style. `active.ts` lists the styles in use: only `2d`. `mat` and `mono` are kept and still work for assets that have them |
 | `styles/people.ts`, `assets/people/` | Painted people: brush, anatomy, outfits, heads and hats |
-| `assets/animals/` | Horse, carriage and five kinds of dogs, painted like the people |
+| `assets/animals/` | Horse, carriage and six kinds of dogs (two of them poodles), painted like the people |
 | `styles/themes.ts`, `assets/eras/` | Four themes that change shapes and clothes: pastel, 1900s, 1950s, 1990s |
 | `styles/filters/` | Nine filters that change colors and picture quality |
 | `assets/shared/` | The drawings. `assets/<style>/` binds them to a style |

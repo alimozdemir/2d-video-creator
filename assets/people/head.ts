@@ -18,6 +18,8 @@ export interface HeadLook {
   singing?: boolean;
   /** Looking down at something. */
   down?: boolean;
+  /** Lines of age: around the eyes, from the nose to the mouth, across the forehead. */
+  old?: boolean;
   seed: number;
 }
 
@@ -26,6 +28,7 @@ export function heads(t: StyleTokens, b: Brush) {
 
   function front(p: HeadLook) {
     const s = p.scale, P = (x: number, y: number, c?: 1): Pt => [p.x + x * s, p.y + y * s, c], at = (x: number, y: number) => [p.x + x * s, -(p.y + y * s)] as const;
+    const noseX = (f: number) => f * 1.25;
     const f = p.look * 2.5, soft = p.child ? 1 : 0, jaw = p.woman ? 0.9 : 1, W = 7.5 + soft * 0.5, side = p.look >= 0 ? 1 : -1;
     const mark = (pts: Pt[], w: number, color: string, opacity?: number) => b.sweep(pts, w * s, color, opacity);
 
@@ -45,7 +48,14 @@ export function heads(t: StyleTokens, b: Brush) {
       }
       on += mark([P(ex - q * 1.7, p.child ? 3 : 2.6), P(ex + q * 0.3, p.child ? 3.6 : 3.2), P(ex + q * (p.child ? 2 : 2.4) * w, p.child ? 2.8 : 2)], p.woman || p.child ? 0.55 : 0.78, p.hairTone.shade, p.child ? o.glow : undefined);
       on += ellipse(...at(f * 0.9 + q * 4.2, -3.6), 2.4 * s * w, 1.6 * s, m.fabricA.light, { opacity: p.woman || p.child ? o.shadow : o.faint, filter: 'url(#§b1)' }); // cold cheeks
+      if (p.old) {
+        const xo = ex + q * 1.9 * w;
+        on += mark([P(ex - 1.5 * w, -1.9), P(ex, -2.6), P(ex + 1.5 * w, -1.9)], 0.45, m.skin.shade, o.glow) // the skin sags under the eye
+          + [0.5, -0.1, -0.7].map((y, i) => mark([P(xo + q * 0.2, y * 0.6), P(xo + q * (1.3 + (i % 2) * 0.3), y * 1.6)], 0.3, m.skin.shade, o.glow)).join(''); // crow's feet
+        on += mark([P(noseX(f) + q * 1.9, -2.9), P(noseX(f) + q * 2.9, -5), P(f + q * 3.3, -7.8)], 0.55, m.skin.shade, o.glow); // nose to mouth
+      }
     }
+    if (p.old) on += [5.2, 6.4].map((y, i) => mark([P(-3.8 + f * 0.5, y - 0.3), P(-1 + f * 0.5, y + 0.1 + i * 0.1), P(1.4 + f * 0.5, y), P(3.8 + f * 0.5, y - 0.4)], 0.35, m.skin.shade, o.glow)).join('');
     // nose: lit ridge, shaded side, nostrils and the shadow under it
     const nx = f * 1.25, nl = p.child ? 3.2 : 4.1;
     on += mark([P(nx * 0.9 + 1.3, 1.6), P(nx + 1.2, -1.4), P(nx + 1.9, -nl + 0.2)], 1.5, m.skin.shade, o.glow) + mark([P(nx * 0.9 - 0.2, 1), P(nx - 0.1, -nl + 1.2)], 1, m.skin.light) + ellipse(...at(nx - 0.1, -nl + 0.4), 1.25 * s, 1 * s, m.skin.light) + ellipse(...at(nx + 0.1, -nl + 0.2), 1.5 * s, 1.1 * s, m.fabricA.light, { opacity: o.faint });

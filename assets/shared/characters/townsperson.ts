@@ -3,6 +3,7 @@ import { circle, d, ellipse, g, line, path, rect, rig, rng, scaleAbout, svg, tim
 import { frontClothes, shopping } from '../../eras/clothes.ts';
 import { headdress, isLady, moustache } from '../../eras/hats.ts';
 import { standing } from '../../people/standing.ts';
+import type { Elder } from '../../people/outfit.ts';
 
 /** A standing figure in winter clothes. Children are the same asset with a smaller height. */
 export interface TownspersonParams {
@@ -21,6 +22,8 @@ export interface TownspersonParams {
   pose: 'stand' | 'walk';
   apron: boolean;
   seed: number;
+  /** An old gentleman with his own hat, pipe and stick. Used by `characters/old-man`. */
+  elder?: Elder;
 }
 export const defaults: TownspersonParams = { height: 170, coat: 0, accent: 1, hat: 'bobble', hair: 'long', hairTone: 'hair', hold: 'none', view: 'front', look: 0.4, pose: 'stand', apron: false, seed: 1 };
 
@@ -30,7 +33,7 @@ export function townspersonArt(t: StyleTokens) {
     const p = { ...defaults, ...params };
     if (t.people === 'painted') return standing(t, p);
     const r = rng(p.seed);
-    const c = t.coats[p.coat], acc = t.accents[p.accent], hair = m[p.hairTone];
+    const E = p.elder, c = t.coats[p.coat], acc = t.accents[p.accent], hair = E ? (E.hair === 'silver' ? m.skate : m.granite) : m[p.hairTone];
     const child = p.height < 135;
     const H = 178, k = p.height / 170;
     const hr = child ? 21 : 16.5, hy = child ? -144 : -149;
@@ -101,6 +104,12 @@ export function townspersonArt(t: StyleTokens) {
       armL = arm(-1, [-30, -101], [-21, -87]);
       armR = arm(1, [30, -101], [21, -87]);
     }
+    // the walking stick stands on the ground beside him, so it is not part of the arm
+    let cane = '';
+    if (E?.cane) {
+      armR = arm(1, [31, -100], [32, -82]);
+      cane = rig('cane', [35, 0], line(d`M32.2 -78L35 -3`, m.woodDark.base, 3) + line(d`M32.2 -76Q32 -83 36.5 -83T41 -77`, m.woodDark.base, 3) + rect(33.4, -4, 3.2, 4, m.iron.base));
+    }
 
     // head
     const fx = p.look * 5;
@@ -116,9 +125,12 @@ export function townspersonArt(t: StyleTokens) {
       head += circle(0, hy, hr, m.skin.base) + path(d`M6 ${hy - hr * 0.9}A${hr} ${hr} 0 0 1 2 ${hy + hr}Q${hr * 0.9} ${hy + 2} 6 ${hy - hr * 0.9}Z`, m.skin.shade);
       head += circle(fx - 6, hy + 1, 1.7, t.color.ink) + circle(fx + 6, hy + 1, 1.7, t.color.ink) + ellipse(fx - 9, hy + 6, 3.4, 2.2, m.fabricA.light, { opacity: t.shading.opacity.glow }) + ellipse(fx + 9, hy + 6, 3.4, 2.2, m.fabricA.light, { opacity: t.shading.opacity.glow })
         + circle(fx + p.look * 2, hy + 4.5, 2, m.fabricA.light) + line(d`M${fx - 3.5} ${hy + 8.5}q3.5 3 7 0`, m.fabricA.shade, 1.4) + line(d`M${fx - 8} ${hy - 4}q2 -1.6 4 -.6M${fx + 4} ${hy - 4.6}q2 -1 4 .6`, hair.shade, 1.3);
-      if (era) head += (t.theme === '1900s' && !lady && !child && p.seed % 3 ? moustache(fx, hy + 6.4, hair, false) : '') + (p.hair === 'short' && !child && p.seed % 3 === 0 ? beard() : '') + era.over;
-      else head += path(d`M${-hr} ${hy + 4}Q${-hr - 1} ${hy - hr} 0 ${hy - hr - 1}Q${hr + 1} ${hy - hr} ${hr} ${hy + 4}Q${hr - 4} ${hy - 6} ${fx + 6} ${hy - 9}Q${fx - 8} ${hy - 6} ${-hr} ${hy + 4}Z`, hair.base);
-      if (!era && p.hair === 'short' && p.seed % 3 === 0) head += beard();
+      const bearded = E ? E.beard : p.hair === 'short' && !child && p.seed % 3 === 0, whiskers = E ? !E.beard : t.theme === '1900s' && !lady && !child && p.seed % 3;
+      // the pipe goes under the moustache, on the side he looks to
+      if (E?.pipe) { const q = p.look >= 0 ? 1 : -1; head += line(d`M${fx + q * 2} ${hy + 9}L${fx + q * 7} ${hy + 11.6}`, t.color.ink, 1.6) + path(d`M${fx + q * 6} ${hy + 9.4}h${q * 5}l${-q * 0.6} 6.4h${-q * 3.8}Z`, m.woodDark.base) + ellipse(fx + q * 8.5, hy + 9.4, 2.5, 0.8, t.color.ink); }
+      if (era) head += (whiskers ? moustache(fx, hy + 6.4, hair, false) : '') + (bearded ? beard() : '') + era.over;
+      else head += path(d`M${-hr} ${hy + 4}Q${-hr - 1} ${hy - hr} 0 ${hy - hr - 1}Q${hr + 1} ${hy - hr} ${hr} ${hy + 4}Q${hr - 4} ${hy - 6} ${fx + 6} ${hy - 9}Q${fx - 8} ${hy - 6} ${-hr} ${hy + 4}Z`, hair.base) + (E && whiskers ? moustache(fx, hy + 6.4, hair, false) : '');
+      if (!era && bearded) head += beard();
     }
     if (!era && p.hair === 'braid') head += times(5, (i) => ellipse(-hr + 1 + (back ? hr - 1 : 0), hy + 12 + i * 7, 4.4, 4.6, i % 2 ? hair.shade : hair.base)) + circle(-hr + 1 + (back ? hr - 1 : 0), hy + 45, 2.8, acc);
     const brim = hy - 5;
@@ -129,9 +141,14 @@ export function townspersonArt(t: StyleTokens) {
     } else if (p.hat === 'fur') head += path(d`M${-hr - 1} ${brim}Q${-hr} ${hy - hr - 10} 0 ${hy - hr - 10}T${hr + 1} ${brim}Z`, m.woodDark.base) + times(11, (i) => circle(-hr - 1 + i * (hr + 1) / 5, brim - 2, 5, i % 2 ? m.wood.base : m.wood.shade)) + ellipse(-hr, brim + 9, 5, 10, m.wood.shade) + ellipse(hr, brim + 9, 5, 10, m.woodDark.light);
     else if (p.hat === 'hood') head += path(d`M${-hr - 5} ${hy + 14}Q${-hr - 8} ${hy - hr - 8} 0 ${hy - hr - 9}T${hr + 5} ${hy + 14}${back ? 'Q0 ' + (hy + 24) + ' ' + (-hr - 5) + ' ' + (hy + 14) : d`Q${hr + 1} ${hy - hr + 3} ${fx} ${hy - hr + 3}T${-hr - 5} ${hy + 14}`}Z`, c.base)
       + (back ? '' : times(13, (i) => { const a = Math.PI * (1 + i / 12); return circle(fx * 0.4 + (hr + 2) * Math.cos(a), hy + 2 + (hr + 2) * Math.sin(a) * 0.95, 4, i % 2 ? m.paper.base : m.paper.shade); }));
+    if (E) {
+      const tone = [m.woodDark, m.granite, m.iron][p.seed % 3];
+      if (E.hat === 'flatcap') head += path(d`M${-hr - 1} ${brim}Q${-hr} ${hy - hr - 6} 0 ${hy - hr - 6}T${hr + 1} ${brim}Z`, tone.base) + path(d`M${-hr + 2} ${brim}H${hr + 6}Q${hr + 2} ${brim + 3.4} ${-hr + 2} ${brim + 2.4}Z`, tone.shade);
+      else { const top = hy - hr - (E.hat === 'bowler' ? 8 : 10), dent = hy - hr - (E.hat === 'bowler' ? 13 : 6); head += path(d`M${-hr + 2} ${brim}L${-hr + 3.5} ${top}Q0 ${dent} ${hr - 3.5} ${top}L${hr - 2} ${brim}Z`, tone.base) + rect(-hr + 2.4, brim - 5, hr * 2 - 4.8, 3.6, t.color.ink) + rect(-hr - (E.hat === 'bowler' ? 3 : 7), brim - 1.6, hr * 2 + (E.hat === 'bowler' ? 6 : 14), 3.6, tone.shade, 1.8); }
+    }
 
     const sized = (part: string) => scaleAbout(part, hy + hr, t.proportions.headRatio / 0.2);
-    const body = rig('legs', [0, -60], legs) + rig('hairBack', [0, hy + hr], sized(hairBack), 'head') + rig('torso', [0, -60], torso) + armL + rig('head', [0, hy + hr], sized(head), 'torso') + armR + (era?.cape ? rig('torso', [0, -60], era.cape) : '');
+    const body = rig('legs', [0, -60], legs) + rig('hairBack', [0, hy + hr], sized(hairBack), 'head') + rig('torso', [0, -60], torso) + armL + rig('head', [0, hy + hr], sized(head), 'torso') + cane + armR + (era?.cape ? rig('torso', [0, -60], era.cape) : '');
     const spots = rig('waveElbow', [41, -115], '') + rig('waveWrist', [46, -136], '') + rig('sipElbow', [33, -110], '') + rig('sipWrist', [p.look * 5 + 5.5, -123.5], '');
     return svg(120 * k, (H + 14) * k, g(body + spots, { transform: `scale(${Math.round(k * 1000) / 1000})` }));
   }

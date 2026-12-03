@@ -27,9 +27,9 @@ export const Look = z.object({
 });
 
 const Dog = z.object({
-  breed: z.enum(breedNames).describe('retriever and husky are large, poodle is medium, terrier and dachshund are small and trot with quick steps.'),
-  color: z.enum(['usual', 'second', 'third']).describe('retriever: golden, black, brown. husky: grey, red, white. dachshund: brown and tan, black and tan, red. terrier: white with brown, white with black, reddish. poodle: apricot, black, white.'),
-  jacket: z.boolean().describe('A winter coat for the dog. Suits dachshund, terrier and poodle.'),
+  breed: z.enum(breedNames).describe('retriever, husky and standardPoodle (a big poodle) are large, poodle is medium, terrier and dachshund are small and trot with quick steps.'),
+  color: z.enum(['usual', 'second', 'third']).describe('retriever: golden, black, brown. husky: grey, red, white. dachshund: brown and tan, black and tan, red. terrier: white with brown, white with black, reddish. poodle and standardPoodle: apricot, black, white.'),
+  jacket: z.boolean().describe('A winter coat for the dog. Suits dachshund, terrier and both poodles.'),
   accent: z.enum(accents).describe('Collar, leash and jacket.'),
 });
 export type Dog = z.infer<typeof Dog>;

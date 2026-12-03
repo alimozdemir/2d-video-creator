@@ -5,12 +5,12 @@ import type { TownspersonParams } from '../shared/characters/townsperson.ts';
 import { builds, wardrobe, type At } from './body.ts';
 import { brush, mirrored, type Pt } from './brush.ts';
 import { heads, type HeadLook } from './head.ts';
-import { hairdo, outfit } from './outfit.ts';
-import { things } from './things.ts';
+import { elderly, hairdo, outfit } from './outfit.ts';
+import { pipeAt, things } from './things.ts';
 
 export function standing(t: StyleTokens, p: TownspersonParams): string {
-  const m = t.material, o = t.shading.opacity, b = brush(t, p.seed * 5 + p.coat + p.height), H = heads(t, b), { weave, quilting, sleeve } = wardrobe(t, b), T = things(t, b);
-  const w = outfit(t, p), c = w.coat, kind = w.kind, B = builds[kind], child = kind === 'child', woman = kind === 'woman', k = p.height / 170, acc = t.accents[p.accent], yarn: Tone = { light: acc, base: acc, shade: acc };
+  const m = t.material, o = t.shading.opacity, b = brush(t, p.seed * 5 + p.coat + p.height), H = heads(t, b), { weave, quilting, sleeve } = wardrobe(t, b), T = things(t, b), E = p.elder;
+  const w = E ? elderly(t, outfit(t, { ...p, hair: 'short' }), E, p.seed) : outfit(t, p), c = w.coat, kind = w.kind, B = builds[kind], child = kind === 'child', woman = kind === 'woman', k = p.height / 170, acc = t.accents[p.accent], yarn: Tone = { light: acc, base: acc, shade: acc };
   // the weight is on one leg: that hip is high, that shoulder low, and the body turns a little toward what it looks at
   const back = p.view === 'back', lean = p.seed % 2 ? 1 : -1, turn = back ? 0 : p.look, tilt = lean * 1.5, shift = lean * 2.4;
   const sway = (y: number) => shift * Math.max(0, Math.min(1, (122 - y) / 30));
@@ -105,6 +105,13 @@ export function standing(t: StyleTokens, p: TownspersonParams): string {
   if (p.hold === 'leash') armR = hang(1, rig('leashHand', [hx, -(hy - 5)], ''));
   if (p.hold === 'bag') armR = hang(1, T.bag(hx, hy - 5, p.accent));
   if (p.hold === 'lantern') armR = hang(1, T.lantern(hx, hy - 5));
+  // a walking stick, planted beside the near foot. It is not part of the arm, so it stays on the ground while he breathes
+  let cane = '';
+  if (E?.cane) {
+    const wrist: At = [out + 3.6 + shift * 0.6, B.wrist + 3.4];
+    armR = arm(1, [out + 1.4 + shift * 0.3, B.elbow + 0.6], wrist, '', { grip: true });
+    cane = rig('cane', [wrist[0] + 2.6, 0], T.cane(wrist[0] + 0.3, wrist[1] - 3.6, wrist[0] + 2.6));
+  }
   if (p.hold === 'gift') {
     const y = B.shoulder - 25;
     torso += b.soft(b.trace([[-14, y - 12], [16, y - 12]], 9), t.color.ink, 3, o.glow) + T.gift(turn * 2, y, 29, 20, T.wrapping(p.coat, p.accent));
@@ -115,15 +122,19 @@ export function standing(t: StyleTokens, p: TownspersonParams): string {
   const spots = ([['waveElbow', out + 8, B.shoulder - 18], ['waveWrist', out + 13, B.shoulder + 6], ['sipElbow', out + 3, B.shoulder - 20], ['sipWrist', mouth[0] + 9.2, mouth[1] - 9.6]] as const).map(([n, x, y]) => rig(n, [x, -y], '')).join('');
 
   // ---- head
-  const look: HeadLook = { x: turn * 0.8, y: B.eye, scale: B.head, hat: w.hat, hatTone: w.hatTone, hair: hairdo(t, kind, p.hair), moustache: t.theme === '1900s' && kind === 'man' && p.seed % 3 === 1, hairTone: m[p.hairTone], coat: c, accent: acc, woman, child, beard: p.hair === 'short' && !child && p.seed % 3 === 0, look: turn, seed: p.seed };
+  const look: HeadLook = E
+    ? { x: turn * 0.8, y: B.eye, scale: B.head, hat: w.hat, hatTone: w.hatTone, hair: 'short', moustache: !E.beard, hairTone: E.hair === 'silver' ? m.skate : m.granite, coat: c, accent: acc, woman: false, child: false, beard: E.beard, look: turn, old: true, seed: p.seed }
+    : { x: turn * 0.8, y: B.eye, scale: B.head, hat: w.hat, hatTone: w.hatTone, hair: hairdo(t, kind, p.hair), moustache: t.theme === '1900s' && kind === 'man' && p.seed % 3 === 1, hairTone: m[p.hairTone], coat: c, accent: acc, woman, child, beard: p.hair === 'short' && !child && p.seed % 3 === 0, look: turn, seed: p.seed };
   const nape = B.neck + 1, hidden = H.covered(look);
   let head: string, hairBack = '';
   if (back) head = H.behind(look);
   else {
     const F = H.front(look), h = H.hairFront(look);
     hairBack = hidden ? '' : h.behind;
-    head = (hidden ? H.cowl(look) : F.ear(-1) + F.ear(1)) + b.form(F.face, { tone: m.skin, size: 1.4 * B.head, folds: 0.04, rim: false, lift: 0.12, over: F.on }) + F.beard + (hidden ? H.hairFront({ ...look, hair: 'short' }).over : h.over) + H.hat(look, 'front');
+    // a bent pipe in the corner of the mouth on the side he looks to: the moustache lies over its stem
+    const pipe = E?.pipe ? T.pipe(pipeAt(look)) : '';
+    head = (hidden ? H.cowl(look) : F.ear(-1) + F.ear(1)) + b.form(F.face, { tone: m.skin, size: 1.4 * B.head, folds: 0.04, rim: false, lift: 0.12, over: F.on }) + pipe + F.beard + (hidden ? H.hairFront({ ...look, hair: 'short' }).over : h.over) + H.hat(look, 'front');
   }
-  const figure = rig('legs', [0, -B.hipY], legs) + rig('hairBack', [0, -nape], hairBack, 'head') + rig('torso', [0, -B.hipY], torso) + armL + rig('head', [0, -nape], head, 'torso') + armR + spots;
+  const figure = rig('legs', [0, -B.hipY], legs) + rig('hairBack', [0, -nape], hairBack, 'head') + rig('torso', [0, -B.hipY], torso) + armL + rig('head', [0, -nape], head, 'torso') + cane + armR + spots;
   return svg(120 * k, 192 * k, g(figure, { transform: `scale(${Math.round(k * 1000) / 1000})` }), b.defs);
 }

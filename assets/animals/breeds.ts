@@ -4,7 +4,7 @@ import type { Pace4 } from '../../engine/quadruped.ts';
 import type { Pt } from '../people/brush.ts';
 import type { Joints } from './coat.ts';
 
-export const breedNames = ['retriever', 'husky', 'dachshund', 'terrier', 'poodle'] as const;
+export const breedNames = ['retriever', 'husky', 'dachshund', 'terrier', 'poodle', 'standardPoodle'] as const;
 export type BreedName = (typeof breedNames)[number];
 
 export interface Breed {
@@ -28,7 +28,7 @@ export interface Breed {
   hair: 'smooth' | 'long' | 'thick' | 'rough' | 'curly';
 }
 
-export const breeds: Record<BreedName, Breed> = {
+const drawn: Record<Exclude<BreedName, 'standardPoodle'>, Breed> = {
   retriever: {
     withers: 57, stride: 59, pace: 'walk', bone: 1, hair: 'long',
     fore: [[16, 43], [8, 30], [12, 11.5], [12.4, 3.6], [17.4, 0]], hind: [[-19, 43], [-11.6, 30.5], [-25, 15], [-23.4, 3.6], [-18.4, 0]],
@@ -80,3 +80,21 @@ export const breeds: Record<BreedName, Breed> = {
     collar: [[9.6, 48.4], [23, 44]], jacket: [[14, 45], [5, 43.6], [-4, 42.4], [-11.4, 42.6], [-13.4, 35], [-11.4, 28.4, 1], [-4, 26], [3, 25], [9, 26], [14, 27.6], [21, 32.4], [21.6, 39]],
   },
 };
+
+/** The same dog at another size: every point scales, the stride with it. */
+function grown(b: Breed, withers: number, more: Partial<Breed> = {}): Breed {
+  const k = withers / b.withers, v = ([x, y]: Vec): Vec => [x * k, y * k], pts = (list: readonly Pt[]) => list.map(([x, y, e]): Pt => (e ? [x * k, y * k, e] : [x * k, y * k]));
+  const joints = (j: Joints) => j.map(v) as unknown as Joints;
+  return {
+    ...b, withers, stride: Math.round(b.stride * k), fore: joints(b.fore), hind: joints(b.hind), trunk: pts(b.trunk), neck: pts(b.neck), neckAt: v(b.neckAt), neckLine: [v(b.neckLine[0]), v(b.neckLine[1])],
+    head: pts(b.head), headAt: v(b.headAt), eye: v(b.eye), nose: v(b.nose), mouth: pts(b.mouth), ear: pts(b.ear), earAt: v(b.earAt), tail: pts(b.tail), tailAt: v(b.tailAt), collar: [v(b.collar[0]), v(b.collar[1])], jacket: pts(b.jacket), ...more,
+  };
+}
+
+export const breeds: Record<BreedName, Breed> = {
+  ...drawn,
+  /** The big poodle: the medium one grown to 60 cm, a little lighter in the bone. */
+  standardPoodle: grown(drawn.poodle, 60, { bone: 1.04 }),
+};
+/** Poodles share their coat, colors and the tail they carry high. */
+export const isPoodle = (breed: BreedName) => breed === 'poodle' || breed === 'standardPoodle';

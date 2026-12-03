@@ -3,7 +3,7 @@ import type { StyleTokens, Tone } from '../../styles/schema.ts';
 import type { Vec } from '../../engine/gait.ts';
 import { between, circle, ellipse, line, rig, times } from '../kit.ts';
 import { smooth, type Pt } from '../people/brush.ts';
-import { breeds, type BreedName } from './breeds.ts';
+import { breeds, isPoodle, type BreedName } from './breeds.ts';
 import { legRig, moved, type Coat, type Joints } from './coat.ts';
 
 export interface DogLook {
@@ -29,6 +29,7 @@ export function drawDog(t: StyleTokens, b: Coat, prefix: string, p: DogLook): st
     dachshund: [{ tone: m.woodDark, pale: m.wood }, { tone: m.iron, pale: m.wood }, { tone: m.wood }],
     terrier: [{ tone: m.skate, dark: m.woodDark, patches: true }, { tone: m.skate, dark: m.iron, patches: true }, { tone: m.wood, pale: m.straw }],
     poodle: [{ tone: m.straw }, { tone: m.iron }, { tone: m.skate }],
+    standardPoodle: [{ tone: m.straw }, { tone: m.iron }, { tone: m.skate }],
   }, C = colors[p.breed][p.color % 3], c = C.tone, pale = C.pale, dark = C.dark;
   const size = Math.max(0.55, 1.25 * q), fur = { size, long: rough ? 5 : 3.6, folds: B.hair === 'thick' || B.hair === 'long' ? 0.3 : 0.16 };
   const blurOf = (w: number): 1 | 2 | 3 => (w * q > 5 ? 3 : w * q > 2 ? 2 : 1);
@@ -82,7 +83,7 @@ export function drawDog(t: StyleTokens, b: Coat, prefix: string, p: DogLook): st
   if (B.hair === 'rough') trunk += b.tufts(TT([tr[7], tr[8], tr[9], tr[10], tr[11]]), 12, 2.4, 0.5, c.base, { out: 154, side: 1 });
 
   // ---- tail. A sitting dog lays it on the ground behind itself
-  const root = sitting ? T([...B.tailAt]) : B.tailAt, curled = p.breed === 'husky' || p.breed === 'poodle' || p.breed === 'terrier', ta = sitting ? (curled ? angle * 0.5 : angle * 0.62) : 0, tip = (pts: readonly Pt[]): Pt[] => pts.map(([x, y, e]) => { const a = x - B.tailAt[0], z = y - B.tailAt[1]; return [root[0] + a * Math.cos(ta) - z * Math.sin(ta), Math.max(1.4 * q, root[1] + a * Math.sin(ta) + z * Math.cos(ta)), e]; });
+  const root = sitting ? T([...B.tailAt]) : B.tailAt, curled = p.breed === 'husky' || isPoodle(p.breed) || p.breed === 'terrier', ta = sitting ? (curled ? angle * 0.5 : angle * 0.62) : 0, tip = (pts: readonly Pt[]): Pt[] => pts.map(([x, y, e]) => { const a = x - B.tailAt[0], z = y - B.tailAt[1]; return [root[0] + a * Math.cos(ta) - z * Math.sin(ta), Math.max(1.4 * q, root[1] + a * Math.sin(ta) + z * Math.cos(ta)), e]; });
   const far = Math.max(...B.tail.map(([x]) => B.tailAt[0] - x)) * 0.86, thick = B.hair === 'long' ? 6.4 * q : 3.4 * q ** 0.7, X0 = root[0];
   /** Laid flat on the ground behind the dog, in the order of `B.tail`: along the top to the tip and back below. */
   const laid: Pt[] = [[X0 + 3 * q, root[1] + 1.6 * q], [X0 - far * 0.2, thick * 1.2], [X0 - far * 0.5, thick], [X0 - far * 0.8, thick * 0.8], [X0 - far, 1.4 * q], [X0 - far * 0.94, 0.5 * q], [X0 - far * 0.7, 0.3], [X0 - far * 0.4, 0.3], [X0 - far * 0.1, 0.4], [X0 + 5 * q, 1]];
