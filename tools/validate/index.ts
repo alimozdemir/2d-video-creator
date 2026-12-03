@@ -2,6 +2,9 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { XMLValidator } from 'fast-xml-parser';
 import { catalog, exportName } from '../../assets/catalog.ts';
+import { checkWalk } from './motion.ts';
+import type { Vec } from '../../engine/gait.ts';
+import type { SceneConfig } from '../../engine/types.ts';
 import { activeStyles, allStyles } from '../../styles/active.ts';
 import type { StyleTokens } from '../../styles/schema.ts';
 
@@ -65,6 +68,21 @@ for (const style of allStyles) {
   }
 }
 
+// Every walker in every scene, with the legs exactly as drawn.
+let walkers = 0;
+for (const file of globSync('scenes/**/*.ts', { cwd: root })) {
+  const { scene } = (await import(new URL(file, root).href)) as { scene: SceneConfig };
+  for (const p of scene.placements) {
+    if (!p.travel?.gait) continue;
+    walkers++;
+    const art: string = Object.values(await import(new URL(`assets/${scene.style}/${p.asset}.ts`, root).href) as Record<string, (q?: object) => string>)[0](p.params);
+    const k = Number(art.match(/<g transform="scale\(([^)]+)\)"/)?.[1] ?? 1);
+    const joint = (name: string): Vec => { const [x, y] = art.match(new RegExp(`data-rig="${name}" data-pivot="([^"]+)"`))![1].split(',').map(Number); return [x * k, -y * k]; };
+    const stride = Math.abs(p.travel.distance) * p.travel.cycles / p.travel.gait.cycles / (p.scale ?? 1);
+    for (const n of ['L', 'R']) problems.push(...checkWalk(`${scene.name}, walker at y ${p.y}, leg ${n}`, { hip: joint(`leg${n}`), knee: joint(`shin${n}`), ankle: joint(`foot${n}`) }, stride));
+  }
+}
+
 for (const p of problems) console.log(`FAIL ${p}`);
-console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations checked. Required styles: ${activeStyles.join(', ')}.`);
+console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations and ${walkers} walkers checked. Required styles: ${activeStyles.join(', ')}.`);
 process.exit(problems.length ? 1 : 0);

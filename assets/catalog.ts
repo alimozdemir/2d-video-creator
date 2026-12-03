@@ -15,6 +15,7 @@ export const catalog: CatalogEntry[] = [
   { file: 'townsperson', category: 'characters', variants: [
     {}, { coat: 1, accent: 0, hat: 'beanie', hair: 'short', hold: 'cup', seed: 3 }, { coat: 2, hat: 'fur', hair: 'braid', hairTone: 'straw', hold: 'gift' },
     { coat: 3, hat: 'hood', hold: 'lantern', pose: 'walk' }, { coat: 4, hat: 'none', view: 'back', hold: 'bag' }, { height: 108, coat: 0, accent: 3, hold: 'wave', hair: 'short' }, { coat: 5, apron: true, hairTone: 'wood' } ] },
+  { file: 'walker', category: 'characters', variants: [{}, { coat: 1, accent: 0, hat: 'beanie', hair: 'short', beard: true, height: 180 }, { coat: 4, accent: 5, hat: 'hood', hold: 'gift' }, { coat: 3, accent: 0, hat: 'fur', hair: 'short', hold: 'bag', length: 1 }, { height: 108, coat: 0, accent: 1, hair: 'braid', hairTone: 'straw', hold: 'lantern' }] },
   { file: 'lucia', category: 'characters', variants: [{}, { role: 'lucia' }, { role: 'starboy', hairTone: 'hair' }] },
   { file: 'market-stall', category: 'furniture', variants: [
     {}, { goods: 'cookies', sign: 'PEPPARKAKOR', seed: 2 }, { goods: 'crafts', sign: 'HANTVERK', seed: 3 }, { goods: 'candles', sign: 'LJUS', seed: 4 }, { goods: 'sausage', sign: 'KORV', seed: 5 }, { goods: 'candy', sign: 'POLKAGRIS', seed: 6 } ] },

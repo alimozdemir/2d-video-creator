@@ -75,6 +75,8 @@ The export name is the file name in camelCase.
 
 ## Moving parts
 
+Read `docs/ANIMATION.md` first if any part will move.
+
 Wrap anything that should animate in `rig(name, [pivotX, pivotY], body, parent?)`. Keep rig groups as siblings in draw order. Nest one only when it must be drawn between pieces of its parent, as `page` is inside the reader's `book`, and `lights` and `steam` are inside the market stall's `front`.
 
 - Characters must have `head`, `torso`, `armL` and `armR`, with pivots at the joints.

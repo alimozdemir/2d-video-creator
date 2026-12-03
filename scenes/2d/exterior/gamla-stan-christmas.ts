@@ -10,6 +10,8 @@ const GROUND = 494;
 
 /** On the square, whoever stands lower in the frame is nearer. */
 const depthOf = (y: number) => -y;
+/** People grow evenly toward the viewer. Everyone uses this, so neighbors always match. */
+const sizeAt = (y: number) => Math.round((1.3 - ((y - 50) / 280) * 0.3) * 100) / 100;
 
 // ---- houses ----------------------------------------------------------------
 const houses: [x: number, params: Record<string, unknown>][] = [
@@ -24,50 +26,62 @@ const houses: [x: number, params: Record<string, unknown>][] = [
   [1310, { width: 326, facade: 5, gable: 'stepped', quoins: false, seed: 19, lit: 0.65, floorHeight: 184 }],
   [1630, { width: 310, facade: 2, gable: 'mansard', quoins: false, seed: 20, lit: 0.6, floorHeight: 198 }],
 ];
-houses.forEach(([x, params], i) => {
+houses.forEach(([x, params]) => {
   placements.push({ asset: 'architecture/gable-house', params, layer: 'houses', x, y: GROUND, hide: ['lights'] });
-  // lit windows again above the dusk tint, shimmering like candlelight
-  placements.push({ asset: 'architecture/gable-house', params, layer: 'houses', x, y: GROUND, z: 1100, show: ['lights'], blend: 'boost', strength: 1.25, motions: [{ part: 'lights', kind: 'twinkle', amount: 0.4, cycles: 9 + (i % 4) * 2, size: 90 }] });
+  // lit windows again above the dusk tint. Electric light, so it stays still
+  placements.push({ asset: 'architecture/gable-house', params, layer: 'houses', x, y: GROUND, z: 1100, show: ['lights'], blend: 'boost', strength: 1.25 });
 });
 for (const [from, to, sag] of [[-2020, -1380, 80], [-1380, -698, 84], [-698, -77, 76], [544, 815, 34], [815, 1146, 44], [1146, 1780, 80]]) {
   placements.push({ asset: 'props/string-lights', params: { width: to - from, sag }, layer: 'houses', z: 1200, x: (from + to) / 2, y: 1030 - sag - 70, motions: [{ part: 'lights', kind: 'twinkle', amount: 0.32, cycles: 22, size: 46 }] });
 }
-// chimney smoke
-for (const [x, y] of [[-975, 1445], [-643, 1330], [1084, 1330]]) fx.push({ type: 'steam', layer: 'houses', z: -1, x, y, width: 130, height: 330, cycles: 5, opacity: 0.8 });
+// smoke rises from the left chimney of three houses; same numbers as in gable-house.ts
+for (const i of [2, 3, 7]) {
+  const [x, { width, floorHeight }] = houses[i] as [number, { width: number; floorHeight: number }];
+  fx.push({ type: 'steam', layer: 'houses', z: -1, x: x - width / 2 + width * 0.16 + 19, y: GROUND + 290 + 3 * floorHeight + width * 0.86 * 0.72 + 4, width: 110, height: 230, cycles: 4, opacity: 0.8 });
+}
 
 // ---- people ----------------------------------------------------------------
 type Look = Record<string, unknown>;
-/** Quiet life: breathing, small head movements, a sip or a wave. */
-function idle(seed: number, look: Look): Motion[] {
-  const own: Motion[] = [
-    { part: 'torso', kind: 'breathe', amount: 0.018, cycles: 13 + (seed % 5), phase: (seed % 7) / 7 },
-    { part: 'torso', kind: 'sway', degrees: 0.9, cycles: 3 + (seed % 4), phase: (seed % 11) / 11 },
-    { part: 'head', kind: 'sway', degrees: 4, cycles: 4 + (seed % 5), phase: (seed % 13) / 13 },
+const size = (look: Look) => ((look.height as number | undefined) ?? 170) / 170;
+
+/** Raise the right hand, wave a few times, lower it again. */
+function wave(k: number, at: number[]): Motion[] {
+  return [
+    { part: 'armR', kind: 'reach', elbow: [41 * k, 115 * k], wrist: [46 * k, 136 * k], at, duration: 3.4, hold: 0.6, upright: false },
+    { part: 'foreR', kind: 'swing', degrees: 16, cycles: 84, at, duration: 3.4 },
   ];
-  const first = 4 + (seed * 7) % 22;
-  if (look.hold === 'cup') own.push({ part: 'armR', kind: 'gesture', degrees: -20, at: [first, first + 29], duration: 3.5 }, { part: 'head', kind: 'gesture', degrees: 5, at: [first + 0.4, first + 29.4], duration: 2.8 });
-  if (look.hold === 'wave') own.push({ part: 'armR', kind: 'swing', degrees: 13, cycles: 54 });
-  return own;
 }
-function person(x: number, y: number, look: Look, { scale = 1, flip = false, layer = 'square' } = {}) {
+/** Lift the cup to the mouth, drink, lower it. The head comes down a little to meet it. */
+function sip(k: number, look: number, at: number[]): Motion[] {
+  return [
+    { part: 'armR', kind: 'reach', elbow: [33 * k, 110 * k], wrist: [(look * 5 + 5.5) * k, 123.5 * k], at, duration: 4, hold: 0.35, turn: 10 },
+    { part: 'head', kind: 'gesture', degrees: look > 0 ? -2 : 2, at: at.map((s) => s + 0.5), duration: 3, hold: 0.3 },
+  ];
+}
+/** Quiet life for someone who stands: breathing, shifting weight, and now and then a look to the side that rests there. */
+function idle(seed: number): Motion[] {
+  const at = [(seed * 7) % 17, 20 + (seed * 11) % 15, 41 + (seed * 5) % 12], side = seed % 2 ? 1 : -1;
+  return [
+    { part: 'torso', kind: 'breathe', amount: 0.012, cycles: 14 + (seed % 4), phase: (seed % 7) / 7 },
+    { part: 'torso', kind: 'sway', degrees: 0.6, cycles: 3 + (seed % 3), phase: (seed % 11) / 11 },
+    { part: 'head', kind: 'gesture', degrees: 5 * side, at: [at[0], at[2]], duration: 4.5, hold: 0.6 },
+    { part: 'head', kind: 'gesture', degrees: -4 * side, at: [at[1]], duration: 5.5, hold: 0.7 },
+  ];
+}
+function person(x: number, y: number, look: Look, { layer = 'square', extra = [] as Motion[] } = {}) {
   const seed = (look.seed as number | undefined) ?? Math.round(Math.abs(x) + y);
-  placements.push({ asset: 'characters/townsperson', params: { seed, ...look }, layer, x, y, z: depthOf(y), scale, flip, shadow: 38 * ((look.height as number | undefined) ?? 170) / 170, motions: idle(seed, look) });
+  placements.push({ asset: 'characters/townsperson', params: { seed, ...look }, layer, x, y, z: depthOf(y), scale: sizeAt(y), shadow: 27 * size(look), motions: [...idle(seed), ...extra] });
 }
-/** Someone who walks across the square, out of view at both ends. */
-function walker(y: number, look: Look, { right, cycles, offset, scale = 1.06, layer = 'square' }: { right: boolean; cycles: number; offset: number; scale?: number; layer?: string }) {
-  const height = (look.height as number | undefined) ?? 170;
-  const distance = 3900, start = 1950;
-  const strides = Math.round((distance * cycles) / (height * 0.62 * scale)); // full left-right strides per loop
-  const free = !look.hold || look.hold === 'none';
+/** Someone who walks across the square, out of view at both ends. `pace` is the crossing distance: more means faster. */
+function walker(y: number, look: Look, { right, offset, pace = 3900, layer = 'square' }: { right: boolean; offset: number; pace?: number; layer?: string }) {
+  const k = size(look), scale = sizeAt(y), hold = look.hold as string | undefined;
   placements.push({
-    asset: 'characters/townsperson', params: { look: right ? 0.9 : -0.9, seed: 4, ...look, pose: 'stand' }, layer, z: depthOf(y), y, scale, shadow: 38 * (height / 170),
-    x: right ? -start : start,
-    travel: { distance: right ? distance : -distance, cycles, offset, bob: { height: 3 * (height / 170), cyclesSteps: strides * 2 } },
-    motions: [
-      { part: 'legL', kind: 'swing', degrees: 15, cycles: strides }, { part: 'legR', kind: 'swing', degrees: -15, cycles: strides },
-      { part: 'armL', kind: 'swing', degrees: -11, cycles: strides }, ...(free ? [{ part: 'armR', kind: 'swing', degrees: 11, cycles: strides } as Motion] : []),
-      { part: 'torso', kind: 'swing', degrees: 1.6, cycles: strides, phase: 0.25 }, { part: 'head', kind: 'sway', degrees: 3, cycles: 5 },
-    ],
+    asset: 'characters/walker', params: look, layer, z: depthOf(y), y, scale, flip: !right, shadow: 27 * k,
+    x: right ? -pace / 2 : pace / 2,
+    travel: {
+      distance: right ? pace : -pace, cycles: 1, offset,
+      gait: { cycles: Math.round(pace / (scale * k * 60)), armDegrees: hold === 'gift' ? 0 : hold === 'lantern' ? 5 : hold === 'bag' ? 9 : 19, level: ['handR'] },
+    },
   });
 }
 
@@ -76,11 +90,12 @@ function stall(x: number, y: number, params: Look & { width: number }, vendor: L
   const w = params.width * scale, z = depthOf(y), seed = params.seed as number;
   const steams = params.goods === 'glogg' || params.goods === 'sausage';
   placements.push(
-    { asset: 'furniture/market-stall', params: { ...params, part: 'back' }, layer: 'square', x, y, z: z - 0.3, scale, shadow: params.width * 0.6 },
-    { asset: 'characters/townsperson', params: { apron: true, ...vendor }, layer: 'square', x: x + w * 0.1, y: y + 24, z: z - 0.2, scale, motions: idle(seed * 5, vendor) },
-    { asset: 'furniture/market-stall', params: { ...params, part: 'front' }, layer: 'square', x, y, z: z - 0.1, scale, hide: steams ? ['steam'] : [], motions: [{ part: 'lights', kind: 'twinkle', amount: 0.4, cycles: 17 + (seed % 5), size: 34 }] },
+    { asset: 'furniture/market-stall', params: { ...params, part: 'back' }, layer: 'square', x, y, z: z - 0.3, scale, shadow: params.width * 0.5 },
+    { asset: 'characters/townsperson', params: { apron: true, ...vendor }, layer: 'square', x: x + w * 0.1, y: y + 30, z: z - 0.2, motions: [...idle(seed * 5), ...(params.goods === 'glogg' ? wave(1, [8, 37]) : [])] },
+    { asset: 'furniture/market-stall', params: { ...params, part: 'front' }, layer: 'square', x, y, z: z - 0.1, scale, hide: steams ? ['steam'] : [], motions: [{ part: 'lights', kind: 'twinkle', amount: 0.3, cycles: 17 + (seed % 5), size: 34 }] },
   );
-  const flicker = { seed, strength: params.goods === 'candles' ? 0.16 : 0.06 };
+  // only the candle stall flickers, the others have electric bulbs
+  const flicker = params.goods === 'candles' ? { seed, strength: 0.1 } : undefined;
   fx.push(
     { type: 'light', layer: 'square', z: z - 0.4, x, y: y - 14, width: w * 1.84, height: 184, opacity: 0.75, flicker },
     { type: 'light', layer: 'square', z: z - 0.05, x, y: y + 160 * scale, width: w * 1.5, height: 380, opacity: 0.36, flicker },
@@ -89,22 +104,22 @@ function stall(x: number, y: number, params: Look & { width: number }, vendor: L
 }
 stall(-1395, 372, { goods: 'candles', sign: 'LJUS', seed: 3, width: 290 }, { coat: 4, accent: 1, hat: 'bobble', hairTone: 'straw' });
 stall(-1010, 396, { goods: 'cookies', sign: 'PEPPARKAKOR', seed: 5, width: 320 }, { coat: 3, accent: 0, hat: 'beanie', hair: 'braid', hairTone: 'wood' });
-stall(-622, 396, { goods: 'glogg', sign: 'GLÖGG', seed: 7, width: 310 }, { coat: 1, accent: 0, hat: 'fur', hair: 'short', seed: 3, hold: 'wave' });
+stall(-622, 396, { goods: 'glogg', sign: 'GLÖGG', seed: 7, width: 310 }, { coat: 1, accent: 0, hat: 'fur', hair: 'short', seed: 3 });
 stall(738, 396, { goods: 'crafts', sign: 'HANTVERK', seed: 9, width: 320 }, { coat: 2, accent: 3, hat: 'bobble', hairTone: 'straw' });
 stall(1112, 396, { goods: 'sausage', sign: 'KORV', seed: 11, width: 300 }, { coat: 0, accent: 5, hat: 'beanie', hair: 'short', seed: 6 });
 stall(1476, 372, { goods: 'candy', sign: 'POLKAGRIS', seed: 13, width: 300 }, { coat: 5, accent: 0, hat: 'bobble', hairTone: 'wood' });
 
 // ---- things on the square --------------------------------------------------
 const thing = (asset: string, x: number, y: number, extra: Partial<Placement> = {}) => placements.push({ asset, layer: 'square', x, y, z: depthOf(y), ...extra });
-thing('nature/christmas-tree', 60, 330, { params: { height: 1060, width: 530 }, shadow: 250, motions: [{ part: 'lights', kind: 'twinkle', amount: 0.42, cycles: 26, size: 38 }, { part: 'star', kind: 'flicker', seed: 21, strength: 0.08 }] });
+thing('nature/christmas-tree', 60, 330, { params: { height: 1060, width: 530 }, shadow: 250, motions: [{ part: 'lights', kind: 'twinkle', amount: 0.42, cycles: 26, size: 38 }] });
 thing('props/stone-well', 424, 316, { scale: 0.98, shadow: 140 });
 thing('props/tree-rack', -330, 400, { params: { width: 250, seed: 4 }, scale: 0.95, shadow: 130 });
-for (const x of [-812, 926]) thing('props/street-lamp', x, 352, { params: { height: 440 }, shadow: 26, motions: [{ part: 'lights', kind: 'flicker', seed: 30 + (x > 0 ? 1 : 0), strength: 0.05 }] });
+for (const x of [-812, 926]) thing('props/street-lamp', x, 352, { params: { height: 440 }, shadow: 26 });
 thing('props/julbock', -300, 236, { params: { height: 215 }, scale: 1.05, shadow: 100 });
 thing('props/snowman', 1010, 172, { scale: 1.05, shadow: 50 });
 for (const [x, y] of [[-560, 226], [-806, 186], [1240, 210]]) {
   thing('props/barrel-table', x, y, { scale: 1.08, shadow: 42 });
-  fx.push({ type: 'light', layer: 'square', z: depthOf(y) - 0.5, x, y, width: 380, height: 96, opacity: 0.8, flicker: { seed: y, strength: 0.14 } });
+  fx.push({ type: 'light', layer: 'square', z: depthOf(y) - 0.5, x, y, width: 380, height: 96, opacity: 0.8, flicker: { seed: y, strength: 0.09 } });
   fx.push({ type: 'steam', layer: 'square', z: depthOf(y) + 0.1, x: x - 32, y: y + 120, width: 26, height: 50, cycles: 11, opacity: 0.6 });
 }
 
@@ -120,7 +135,7 @@ for (const [x, y] of [[-560, 226], [-806, 186], [1240, 210]]) {
 ] as [number, number, Look][]).forEach(([x, y, look]) => person(x, y, { view: 'back', ...look }));
 
 // ---- Lucia choir in front of the tree ---------------------------------------
-fx.push({ type: 'light', layer: 'square', z: -240, x: 62, y: 190, width: 680, height: 150, opacity: 0.9, flicker: { seed: 40, strength: 0.12 } });
+fx.push({ type: 'light', layer: 'square', z: -240, x: 62, y: 190, width: 680, height: 150, opacity: 0.9, flicker: { seed: 40, strength: 0.07 } });
 ([[-96, 226, 'starboy', 'hair', 142], [-36, 226, 'maid', 'wood', 148], [162, 226, 'maid', 'hair', 154], [222, 226, 'starboy', 'straw', 142], [108, 214, 'maid', 'straw', 148], [12, 214, 'maid', 'hair', 154], [62, 194, 'lucia', 'straw', 160]] as const)
   .forEach(([x, y, role, hairTone, height], i) => {
     const motions: Motion[] = [
@@ -134,60 +149,63 @@ fx.push({ type: 'light', layer: 'square', z: -240, x: 62, y: 190, width: 680, he
   });
 
 // ---- groups on the square ----------------------------------------------------
-person(-606, 218, { coat: 1, accent: 1, hat: 'beanie', hair: 'short', hold: 'cup', look: 0.8, seed: 3 }, { scale: 1.06 });
-person(-512, 216, { coat: 0, accent: 5, hat: 'bobble', hairTone: 'straw', hold: 'cup', look: 0.8 }, { scale: 1.06, flip: true });
-person(-856, 176, { coat: 3, accent: 0, hat: 'fur', hair: 'short', hold: 'cup', look: 0.8, seed: 6 }, { scale: 1.08 });
-person(-756, 174, { coat: 4, accent: 1, hat: 'hood', hairTone: 'wood', hold: 'cup', look: 0.8 }, { scale: 1.08, flip: true });
-person(-396, 176, { height: 104, coat: 4, accent: 1, hat: 'bobble', hairTone: 'wood', view: 'back', hold: 'wave' }, { scale: 1.08 });
-person(-176, 178, { height: 172, coat: 3, accent: 5, hat: 'beanie', view: 'back', hair: 'short' }, { scale: 1.1 });
-person(330, 166, { coat: 0, accent: 1, hat: 'bobble', view: 'back', hairTone: 'straw' }, { scale: 1.1 });
-person(392, 164, { height: 180, coat: 1, accent: 5, hat: 'fur', view: 'back', hair: 'short' }, { scale: 1.1 });
-person(924, 166, { height: 104, coat: 0, accent: 3, hat: 'bobble', hair: 'short', hold: 'wave', look: 0.8 }, { scale: 1.08 });
-person(1096, 160, { height: 112, coat: 2, accent: 0, hat: 'bobble', hair: 'braid', hairTone: 'straw', look: -0.8 }, { scale: 1.08 });
-person(1190, 200, { coat: 5, accent: 0, hat: 'fur', hair: 'short', hold: 'cup', look: 0.8, seed: 15 }, { scale: 1.07 });
-person(1292, 198, { coat: 1, accent: 1, hat: 'bobble', hairTone: 'straw', hold: 'cup', look: 0.8 }, { scale: 1.07, flip: true });
-person(640, 58, { coat: 3, accent: 1, hat: 'bobble', view: 'back', hairTone: 'straw' }, { scale: 1.34, layer: 'near' });
-person(706, 56, { height: 108, coat: 0, accent: 5, hat: 'bobble', view: 'back', hair: 'braid', hairTone: 'straw' }, { scale: 1.34, layer: 'near' });
-person(776, 60, { height: 180, coat: 4, accent: 2, hat: 'fur', view: 'back', hair: 'short' }, { scale: 1.34, layer: 'near' });
+/** Two people with cups who face each other and never drink at the same moment. */
+function pair(x: number, y: number, a: Look, b: Look, at: number) {
+  person(x - 48, y + 2, { ...a, hold: 'cup', look: 0.8 }, { extra: sip(1, 0.8, [at, at + 31]) });
+  person(x + 48, y, { ...b, hold: 'cup', look: -0.8 }, { extra: sip(1, -0.8, [at + 9, at + 22]) });
+}
+pair(-558, 216, { coat: 1, accent: 1, hat: 'beanie', hair: 'short', seed: 3 }, { coat: 0, accent: 5, hat: 'bobble', hairTone: 'straw' }, 5);
+pair(-806, 174, { coat: 3, accent: 0, hat: 'fur', hair: 'short', seed: 6 }, { coat: 4, accent: 1, hat: 'hood', hairTone: 'wood' }, 14);
+pair(1240, 198, { coat: 5, accent: 0, hat: 'fur', hair: 'short', seed: 15 }, { coat: 1, accent: 1, hat: 'bobble', hairTone: 'straw' }, 25);
+// a child greets the straw goat, two more play by the snowman
+person(-396, 176, { height: 104, coat: 4, accent: 1, hat: 'bobble', hairTone: 'wood', view: 'back' }, { extra: wave(104 / 170, [12, 44]) });
+person(924, 166, { height: 104, coat: 0, accent: 3, hat: 'bobble', hair: 'short', look: 0.8 }, { extra: wave(104 / 170, [21]) });
+person(1096, 160, { height: 112, coat: 2, accent: 0, hat: 'bobble', hair: 'braid', hairTone: 'straw', look: -0.8 }, { extra: wave(112 / 170, [24.5]) });
+// listening to the choir
+person(-176, 178, { height: 172, coat: 3, accent: 5, hat: 'beanie', view: 'back', hair: 'short' });
+person(326, 166, { coat: 0, accent: 1, hat: 'bobble', view: 'back', hairTone: 'straw' });
+person(398, 164, { height: 180, coat: 1, accent: 5, hat: 'fur', view: 'back', hair: 'short' });
+person(630, 58, { coat: 3, accent: 1, hat: 'bobble', view: 'back', hairTone: 'straw' }, { layer: 'near' });
+person(706, 54, { height: 108, coat: 0, accent: 5, hat: 'bobble', view: 'back', hair: 'braid', hairTone: 'straw' }, { layer: 'near' });
+person(786, 60, { height: 180, coat: 4, accent: 2, hat: 'fur', view: 'back', hair: 'short' }, { layer: 'near' });
 
 // ---- passers-by ---------------------------------------------------------------
-// behind the groups, in front of the stalls
-walker(272, { coat: 2, accent: 3, hat: 'bobble', hold: 'bag' }, { right: true, cycles: 1, offset: 0.12 });
-walker(268, { coat: 5, accent: 0, hat: 'beanie', hair: 'short', seed: 9 }, { right: true, cycles: 1, offset: 0.137 });
-walker(264, { height: 106, coat: 0, accent: 1, hat: 'bobble', hair: 'braid', hairTone: 'straw', hold: 'lantern' }, { right: true, cycles: 1, offset: 0.152 });
-walker(280, { coat: 4, accent: 5, hat: 'bobble', hold: 'gift', hairTone: 'wood' }, { right: false, cycles: 1, offset: 0.3 });
-walker(276, { height: 178, coat: 3, accent: 1, hat: 'beanie', hair: 'short', seed: 12 }, { right: false, cycles: 1, offset: 0.317 });
-walker(284, { coat: 0, accent: 5, hat: 'hood', hold: 'bag' }, { right: true, cycles: 1, offset: 0.68 });
-walker(260, { coat: 1, accent: 0, hat: 'fur', hair: 'short', seed: 7, height: 182 }, { right: false, cycles: 1, offset: 0.8 });
-// nearer the viewer
-walker(112, { coat: 2, accent: 5, hat: 'bobble', hairTone: 'hair', hold: 'bag' }, { right: false, cycles: 1, offset: 0.52, scale: 1.24 });
-walker(106, { height: 180, coat: 1, accent: 0, hat: 'beanie', hair: 'short', seed: 8 }, { right: false, cycles: 1, offset: 0.54, scale: 1.24 });
-walker(50, { coat: 5, accent: 2, hat: 'hood', hold: 'gift', hairTone: 'wood' }, { right: true, cycles: 1, offset: 0.9, scale: 1.34, layer: 'near' });
-// a kick-sled glides by, pushed from behind
-placements.push({ asset: 'props/kick-sled', layer: 'near', x: 1950, y: 22, z: depthOf(22) + 0.2, scale: 1.3, shadow: 76, travel: { distance: -3900, cycles: 1, offset: 0.212 } });
-walker(24, { coat: 0, accent: 5, hat: 'beanie', hairTone: 'wood' }, { right: false, cycles: 1, offset: 0.19, scale: 1.32, layer: 'near' });
+// Each direction has its own lane, so nobody walks through anybody.
+// farther lane, to the right: a family with a lantern, later a man alone
+walker(292, { coat: 2, accent: 3, hat: 'bobble', hold: 'bag', length: 0.8 }, { right: true, offset: 0.137 });
+walker(284, { coat: 5, accent: 0, hat: 'beanie', hair: 'short', beard: true, height: 180 }, { right: true, offset: 0.15 });
+walker(288, { height: 108, coat: 0, accent: 1, hat: 'bobble', hair: 'braid', hairTone: 'straw', hold: 'lantern' }, { right: true, offset: 0.17 });
+walker(288, { coat: 1, accent: 0, hat: 'fur', hair: 'short', height: 182, length: 0.2 }, { right: true, offset: 0.68, pace: 4300 });
+// nearer lane, to the left: a couple with a present, later a woman with her shopping
+walker(262, { coat: 4, accent: 5, hat: 'bobble', hold: 'gift', hairTone: 'wood' }, { right: false, offset: 0.3 });
+walker(254, { height: 178, coat: 3, accent: 1, hat: 'beanie', hair: 'short', beard: true }, { right: false, offset: 0.315 });
+walker(258, { coat: 0, accent: 5, hat: 'hood', hold: 'bag', length: 1 }, { right: false, offset: 0.82, pace: 4100 });
+// in front of the groups
+walker(114, { coat: 2, accent: 5, hat: 'bobble', hairTone: 'hair', hold: 'bag' }, { right: false, offset: 0.52 });
+walker(104, { height: 180, coat: 1, accent: 0, hat: 'beanie', hair: 'short' }, { right: false, offset: 0.535 });
+walker(18, { coat: 5, accent: 2, hat: 'hood', hold: 'gift' }, { right: true, offset: 0.9, layer: 'near', pace: 4200 });
 
 // ---- sky, air and light --------------------------------------------------------
 const W = 3700;
 fx.push(
   { type: 'gradient', layer: 'sky', x: 0, y: 900, width: W, height: 1900, color: 'color.skyBottom', stops: [[0, 0], [0.65, 1]] },
-  { type: 'stars', layer: 'sky', x: 0, y: 1480, width: W, height: 720, count: 190, seed: 4 },
-  { type: 'fog', layer: 'sky', x: 0, y: 1380, width: W, height: 700, cycles: 1, opacity: 0.22 },
+  // it is snowing, so the sky is clouded over: no stars
+  { type: 'fog', layer: 'sky', x: 0, y: 1330, width: 4200, height: 1000, cycles: 1, opacity: 0.42 },
   { type: 'gradient', layer: 'roofs', x: 0, y: 900, width: W, height: 1900, stops: [[0.15, 0], [0.6, 0.45]] },
-  { type: 'snow', layer: 'roofs', x: 0, y: 950, width: W, height: 1900, count: 420, radius: [1.6, 2.6], speed: 3, swing: 18, opacity: 0.6, seed: 1 },
+  { type: 'snow', layer: 'roofs', x: 0, y: 890, width: 4100, height: 2080, count: 420, radius: [1.6, 2.6], speed: 3, swing: 18, opacity: 0.6, seed: 1 },
 
   // dusk over the upper floors, warm light from the market below
   { type: 'gradient', layer: 'houses', x: 0, y: 1140, width: W, height: 1320, color: 'color.skyBottom', blend: 'multiply', stops: [[0.1, 0.55], [0.75, 0.12], [1, 0]] },
   { type: 'gradient', layer: 'houses', z: 1010, x: 0, y: 810, width: W, height: 620, color: 'color.glow', blend: 'screen', stops: [[0, 0], [1, 0.42]] },
-  { type: 'snow', layer: 'houses', z: 1300, x: 0, y: 950, width: W, height: 1900, count: 620, radius: [1.8, 3.4], speed: 4, swing: 24, opacity: 0.75, seed: 2 },
+  { type: 'snow', layer: 'houses', z: 1300, x: 0, y: 890, width: 4100, height: 2080, count: 620, radius: [1.8, 3.4], speed: 4, swing: 24, opacity: 0.75, seed: 2 },
 
   { type: 'gradient', layer: 'square', z: -9000, x: 0, y: 250, width: W, height: 540, color: 'color.skyTop', stops: [[0.3, 0], [1, 0.55]] },
-  { type: 'light', layer: 'square', z: -8000, x: 60, y: 320, width: 1120, height: 260, opacity: 0.9, flicker: { seed: 21, strength: 0.05 } },
-  { type: 'light', layer: 'square', z: -329, x: 60, y: 800, width: 960, height: 1240, opacity: 0.18, flicker: { seed: 21, strength: 0.05 } },
-  { type: 'snow', layer: 'square', x: 0, y: 900, width: W, height: 1900, count: 420, radius: [2.2, 4.4], speed: 5, swing: 30, opacity: 0.85, seed: 3 },
+  { type: 'light', layer: 'square', z: -8000, x: 60, y: 320, width: 1120, height: 260, opacity: 0.9 },
+  { type: 'light', layer: 'square', z: -329, x: 60, y: 800, width: 960, height: 1240, opacity: 0.18 },
+  { type: 'snow', layer: 'square', x: 0, y: 890, width: 4100, height: 2080, count: 420, radius: [2.2, 4.4], speed: 5, swing: 30, opacity: 0.85, seed: 3 },
 
   { type: 'light', layer: 'air', x: 0, y: 480, width: 3800, height: 860, opacity: 0.22 },
-  { type: 'snow', layer: 'air', x: 0, y: 900, width: W, height: 2000, count: 90, radius: [5, 9], speed: 8, swing: 60, opacity: 0.8, seed: 5 },
+  { type: 'snow', layer: 'air', x: 0, y: 890, width: 4100, height: 2080, count: 90, radius: [5, 9], speed: 8, swing: 60, opacity: 0.8, seed: 5 },
   { type: 'vignette', layer: 'air', x: 0, y: 900, width: 3400, height: 1960, radius: 0.43, opacity: 0.6 },
 );
 
@@ -207,7 +225,7 @@ export const scene: SceneConfig = {
     { id: 'air', z: 0 },
   ],
   placements: [
-    { asset: 'architecture/rooftops', params: { seed: 8 }, layer: 'roofs', x: 0, y: GROUND - 60, scale: 1.06, motions: [{ part: 'windows', kind: 'twinkle', amount: 0.35, cycles: 7, size: 120 }] },
+    { asset: 'architecture/rooftops', params: { seed: 8 }, layer: 'roofs', x: 0, y: GROUND - 60, scale: 1.06 },
     { asset: 'architecture/church-tower', params: { height: 1650 }, layer: 'roofs', z: 1, x: 680, y: GROUND - 60, scale: 0.76 },
     { asset: 'architecture/cobble-square', params: { depth: 540 }, layer: 'square', z: -10000, x: 0, y: -20 },
     ...placements,

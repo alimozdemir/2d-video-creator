@@ -7,8 +7,11 @@ const TAU = Math.PI * 2;
 export const wave = (phase: number, cycles: number, offset = 0) => Math.sin(TAU * (phase * cycles + offset));
 const smooth = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * u * (u * (u * 6 - 15) + 10); };
 
+/** 0 → 1 → 0 with a pause at the top. `hold` is the share of the time spent there. */
+export const riseAndFall = (u: number, hold = 0) => { const ramp = (1 - hold) / 2; return u < 0 ? 0 : smooth(Math.min(u, 1 - u) / ramp); };
+
 /** Progress 0..1 of the event running now, or -1. Works across the loop seam. */
-function progress(phase: number, loop: number, at: number[], duration: number): number {
+export function progress(phase: number, loop: number, at: number[], duration: number): number {
   for (const start of at) {
     const since = (((phase * loop - start) % loop) + loop) % loop;
     if (since < duration) return since / duration;
@@ -31,9 +34,13 @@ export function applyMotion(motion: Motion, phase: number, loop: number, hinge: 
       // a second, slower wave keeps the swing from looking mechanical
       pose.matrix.multiply(m.makeRotationZ((motion.degrees * Math.PI / 180) * (0.7 * wave(phase, motion.cycles, motion.phase) + 0.3 * wave(phase, Math.max(1, Math.round(motion.cycles / 3)), 0.21))));
       break;
-    case 'swing':
-      pose.matrix.multiply(m.makeRotationZ((motion.degrees * Math.PI / 180) * wave(phase, motion.cycles, motion.phase)));
+    case 'swing': {
+      const on = motion.at ? riseAndFall(progress(phase, loop, motion.at, motion.duration ?? 2), 0.5) : 1;
+      pose.matrix.multiply(m.makeRotationZ((motion.degrees * Math.PI / 180) * wave(phase, motion.cycles, motion.phase) * on));
       break;
+    }
+    case 'reach':
+      break; // moves three parts at once, see engine/arm.ts
     case 'twinkle':
       pose.twinkle = [motion.amount, motion.size, (phase * motion.cycles) % 1];
       break;
@@ -41,8 +48,8 @@ export function applyMotion(motion: Motion, phase: number, loop: number, hinge: 
       pose.brightness *= flicker(phase, motion.seed, motion.strength);
       break;
     case 'gesture': {
-      const u = progress(phase, loop, motion.at, motion.duration);
-      if (u >= 0) pose.matrix.multiply(m.makeRotationZ((motion.degrees * Math.PI / 180) * smooth(u < 0.5 ? u * 2 : 2 - u * 2)));
+      const k = riseAndFall(progress(phase, loop, motion.at, motion.duration), motion.hold);
+      if (k) pose.matrix.multiply(m.makeRotationZ((motion.degrees * Math.PI / 180) * k));
       break;
     }
     case 'pageTurn': {

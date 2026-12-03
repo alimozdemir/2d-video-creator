@@ -1,7 +1,8 @@
 import { loadScene, type LoadedScene } from '../../engine/scene.ts';
 import type { SceneConfig } from '../../engine/types.ts';
 import { activeStyles } from '../../styles/active.ts';
-import { checkSeam } from './seam.ts';
+import { findPops } from './pops.ts';
+import { checkSeam, type Finding } from './seam.ts';
 
 declare global {
   interface Window {
@@ -31,6 +32,34 @@ function show(t: number) {
   $('clock').textContent = `${time.toFixed(2)} s`;
 }
 
+// Looking closer changes the camera only, never the scene.
+const view = { x: 0, y: 0, zoom: 1 };
+let detail = Number(query.get('detail') ?? 1);
+function look() {
+  if (!current) return;
+  const w = current.config.camera.width / view.zoom, full = current.config.camera.width, ratio = current.config.size.height / current.config.size.width;
+  view.x = Math.min((full - w) / 2, Math.max((w - full) / 2, view.x));
+  view.y = Math.min(full * ratio - (w * ratio) / 2, Math.max((w * ratio) / 2, view.y));
+  current.setView(view.x, view.y, view.zoom);
+  $('zoom').textContent = view.zoom === 1 ? 'Scroll to zoom, drag to move' : `${view.zoom.toFixed(1)}× at ${Math.round(view.x)}, ${Math.round(view.y)}`;
+  show(time);
+}
+function inspect(canvas: HTMLCanvasElement) {
+  const unit = () => current!.config.camera.width / view.zoom / canvas.clientWidth;
+  canvas.onwheel = (e) => {
+    e.preventDefault();
+    if (!current) return;
+    const box = canvas.getBoundingClientRect(), dx = e.clientX - box.left - box.width / 2, dy = box.height / 2 - (e.clientY - box.top);
+    const before = unit();
+    view.zoom = Math.min(12, Math.max(1, view.zoom * Math.exp(-e.deltaY * 0.002)));
+    view.x += dx * (before - unit());
+    view.y += dy * (before - unit());
+    look();
+  };
+  canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId);
+  canvas.onpointermove = (e) => { if (e.buttons && current) { view.x -= e.movementX * unit(); view.y += e.movementY * unit(); look(); } };
+}
+
 async function open(config: SceneConfig) {
   window.ready = false;
   message.textContent = 'Loading…';
@@ -42,9 +71,13 @@ async function open(config: SceneConfig) {
   canvas.id = 'canvas';
   $('canvas').replaceWith(canvas);
   try {
-    const loaded = await loadScene(canvas, config, { pixelRatio: Number(query.get('scale') ?? 1) });
+    const loaded = await loadScene(canvas, config, { pixelRatio: Number(query.get('scale') ?? 1), detail });
     if (!query.has('render')) canvas.style.cssText = `aspect-ratio:${config.size.width}/${config.size.height}`;
     current = loaded;
+    const [x, y, zoom] = query.has('view') ? query.get('view')!.split(',').map(Number) : [view.x, view.y || 1, view.zoom];
+    Object.assign(view, { x, y, zoom });
+    look();
+    inspect(canvas);
     window.renderFrame = loaded.renderFrame;
     slider.max = String(config.loopSeconds);
     $('report').replaceChildren();
@@ -56,7 +89,7 @@ async function open(config: SceneConfig) {
       label.append(box, ` ${layer.id} (${layer.z})`);
       return label;
     }));
-    show(Number(query.get('t') ?? 0));
+    show(time || Number(query.get('t') ?? 0));
     message.textContent = '';
     window.ready = true;
   } catch (e) {
@@ -69,7 +102,7 @@ async function open(config: SceneConfig) {
 let last = 0;
 function tick(now: number) {
   if (!playing) return;
-  show(time + (last ? (now - last) / 1000 : 0));
+  show(time + (last ? (now - last) / 1000 : 0) * Number($<HTMLSelectElement>('speed').value));
   last = now;
   requestAnimationFrame(tick);
 }
@@ -83,19 +116,33 @@ function setPlaying(on: boolean) {
 play.onclick = () => setPlaying(!playing);
 slider.oninput = () => { setPlaying(false); show(Number(slider.value)); };
 $('jump').onclick = () => { if (current) { show(current.config.loopSeconds - 3); setPlaying(true); } };
-$('seam').onclick = () => {
-  if (!current) return;
-  setPlaying(false);
-  const keep = time;
-  $('report').replaceChildren(...checkSeam(current, $<HTMLCanvasElement>('canvas')).map(({ ok, text }) => {
+const list = (findings: Finding[]) => $('report').replaceChildren(...findings.map(({ ok, text }) => {
     const li = document.createElement('li');
     li.className = ok ? '' : 'bad';
     li.textContent = `${ok ? 'OK' : 'Problem'}: ${text}`;
     return li;
   }));
+$('seam').onclick = () => {
+  if (!current) return;
+  setPlaying(false);
+  const keep = time;
+  list(checkSeam(current, $<HTMLCanvasElement>('canvas')));
   show(keep);
 };
+$('pops').onclick = async () => {
+  if (!current) return;
+  setPlaying(false);
+  const keep = time;
+  list(await findPops(current, $<HTMLCanvasElement>('canvas'), (done) => { $('report').textContent = `Scanning ${Math.round(done * 100)}%`; }));
+  show(keep);
+};
+const step = (frames: number) => { setPlaying(false); show(time + frames / 30); };
+$('back').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+document.onkeydown = (e) => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
+// reload with finer textures, so a close-up shows the drawing and not the blur
+$('sharp').onclick = () => { if (current) { detail = Math.min(4, Math.max(1, Math.ceil(view.zoom))); void open(scenes.find((s) => s.name === picker.value)!); } };
 picker.replaceChildren(...scenes.map((s) => new Option(s.name, s.name)));
-picker.onchange = () => open(scenes.find((s) => s.name === picker.value)!);
+picker.onchange = () => { detail = 1; time = 0; Object.assign(view, { x: 0, y: 0, zoom: 1 }); void open(scenes.find((s) => s.name === picker.value)!); };
 picker.value = query.get('scene') ?? scenes[0].name;
 void open(scenes.find((s) => s.name === picker.value) ?? scenes[0]);

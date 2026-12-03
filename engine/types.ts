@@ -10,14 +10,19 @@ export type Motion =
   | { part: string; kind: 'breathe'; amount: number; cycles: number; phase?: number }
   /** Swing around the pivot, in degrees. */
   | { part: string; kind: 'sway'; degrees: number; cycles: number; phase?: number }
-  /** Even pendulum swing, for walking legs and waving arms. */
-  | { part: string; kind: 'swing'; degrees: number; cycles: number; phase?: number }
+  /** Even pendulum swing. With `at` and `duration` it only happens then, easing in and out. */
+  | { part: string; kind: 'swing'; degrees: number; cycles: number; phase?: number; at?: number[]; duration?: number }
+  /**
+   * Moves a jointed arm (`arm`, `fore`, `hand` + L or R) to a new pose at the given seconds and back.
+   * elbow and wrist are points in asset units, y up, in the figure's resting pose. `turn` tilts the hand, which otherwise stays upright.
+   */
+  | { part: 'armL' | 'armR'; kind: 'reach'; elbow: [number, number]; wrist: [number, number]; at: number[]; duration: number; hold?: number; turn?: number; upright?: boolean }
   /** Fairy lights: brightness ripples across the part. `size` is the ripple width in cm. */
   | { part: string; kind: 'twinkle'; amount: number; cycles: number; size: number }
   /** Uneven brightness. Lights with the same `seed` flicker together. */
   | { part: string; kind: 'flicker'; seed: number; strength: number }
-  /** Short movements at given seconds: rotate by `degrees` and come back. */
-  | { part: string; kind: 'gesture'; degrees: number; at: number[]; duration: number }
+  /** Short movements at given seconds: rotate by `degrees`, stay for the share `hold` of the time (0..1), come back. */
+  | { part: string; kind: 'gesture'; degrees: number; at: number[]; duration: number; hold?: number }
   /** For parts with a hinge: turn over at the given seconds. */
   | { part: string; kind: 'pageTurn'; at: number[]; duration: number };
 
@@ -48,9 +53,10 @@ export interface Placement {
   shadow?: number;
   /**
    * Crosses the frame: x runs from `x` to `x + distance`, `cycles` times per loop, and must start and end out of view.
-   * `steps` are up-and-down bobs per loop.
+   * With `gait` the figure walks: its legs are solved so that planted feet never slide. `cycles` are full strides per loop.
+   * The figure must have the parts of `characters/walker` and face the way it goes.
    */
-  travel?: { distance: number; cycles: number; offset: number; bob?: { height: number; cyclesSteps: number } };
+  travel?: { distance: number; cycles: number; offset: number; gait?: { cycles: number; armDegrees: number; /** Hands that carry something and must hang straight. */ level?: ('handL' | 'handR')[] } };
 }
 
 interface FxBase { id?: string; layer: string; z?: number; x: number; y: number; color?: ColorRole; opacity?: number }

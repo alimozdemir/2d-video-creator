@@ -10,14 +10,16 @@ const round = `uniform vec3 color; uniform float opacity; varying vec2 vUv; vary
 export function snow(fx: FxOf<'snow'>, tokens: StyleTokens): FxInstance {
   const r = rng(fx.seed), [small, large] = fx.radius;
   const uniforms = { ...baseUniforms(fx, tokens, 'material.snow.light'), area: { value: [fx.width, fx.height] }, swing: { value: fx.swing } };
-  // a: x, start, falls per loop, radius — b: swings per loop, swing offset, opacity, sideways passes per loop
+  // a: x, start, falls per loop, radius — b: swings per loop, swing offset, opacity, how much the wind moves it
   const mesh = quads(fx.count, () => {
     const near = r() ** 2;
-    return [[r(), r(), fx.speed + Math.floor(near * fx.speed * 0.8 + r() * 2), small + near * (large - small)], [5 + Math.floor(r() * 12), r(), between(r, 0.55, 1), r() < 0.35 ? 1 : 0]];
+    return [[r(), r(), fx.speed + Math.floor(near * fx.speed * 0.8 + r() * 2), small + near * (large - small)], [5 + Math.floor(r() * 12), r(), between(r, 0.55, 1), 0.7 + near * 0.6]];
   }, material(`
     attribute vec4 a; attribute vec4 b; uniform float phase; uniform vec2 area; uniform float swing; varying vec2 vUv; varying float vA;
     void main() {
-      float x = (fract(a.x + b.w * phase) - 0.5) * area.x + swing * sin(6.2832 * (b.x * phase + b.y));
+      // one wind for every flake, plus a small swing of its own
+      float wind = 3.0 * sin(6.2832 * (2.0 * phase + 0.1)) + 1.4 * sin(6.2832 * (5.0 * phase + 0.4));
+      float x = (a.x - 0.5) * area.x + swing * (wind * b.w + 0.6 * sin(6.2832 * (b.x * phase + b.y)));
       float y = (0.5 - fract(a.y + a.z * phase)) * area.y;
       vUv = uv * 2.0 - 1.0; vA = b.z;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(x + position.x * 2.0 * a.w, y + position.y * 2.0 * a.w, 0.0, 1.0);

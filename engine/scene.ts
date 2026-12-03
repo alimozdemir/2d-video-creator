@@ -3,6 +3,8 @@ import { createFx, type FxInstance } from '../fx/index.ts';
 import { tileNoise } from '../fx/shared.ts';
 import type { StyleTokens } from '../styles/schema.ts';
 import { loadTokens, renderAsset, sliceAsset } from './assets.ts';
+import { reachPose } from './arm.ts';
+import { bodyDrop, legPose, type LegShape, type Vec } from './gait.ts';
 import { material, roleColor, planeVertex, shadowFragment } from './materials.ts';
 import { applyMotion, wave, type Pose } from './motion.ts';
 import type { Motion, Placement, SceneConfig } from './types.ts';
@@ -13,23 +15,33 @@ const spriteFragment = `
   ${tileNoise}
   void main() {
     vec4 c = texture2D(map, vUv);
-    vec3 rgb = mix(c.rgb, tint * c.a, tintAmount) * brightness;
-    float glow = 1.0;
-    if (twinkle.x > 0.0) glow = 1.0 - twinkle.x * (0.5 + 0.5 * sin(6.2832 * (twinkle.z + 4.0 * tileNoise(vPos / twinkle.y + 64.0, vec2(128.0)))));
-    gl_FragColor = vec4(min(rgb, vec3(c.a)) * strength, c.a) * opacity * glow;
+    vec3 rgb = mix(c.rgb, tint * c.a, tintAmount);
+    float glow = brightness;
+    if (twinkle.x > 0.0) glow *= 1.0 - twinkle.x * (0.5 + 0.5 * sin(6.2832 * (twinkle.z + 4.0 * tileNoise(vPos / twinkle.y + 64.0, vec2(128.0)))));
+    // halos fade as a whole; solid things only get darker, they never turn see-through
+    float solid = smoothstep(0.6, 0.95, c.a);
+    vec4 halo = vec4(rgb, c.a) * min(glow, 1.2), body = vec4(rgb * mix(1.0, glow, 0.5), c.a);
+    vec4 lit = mix(halo, body, solid);
+    gl_FragColor = vec4(min(lit.rgb, vec3(min(lit.a, 1.0))) * strength, min(lit.a, 1.0)) * opacity;
   }`;
 
-interface RigNode { group: Group; offset: Vector3; hinge: number[] | null; motions: Motion[]; materials: ShaderMaterial[] }
+/** Extra joint matrices that belong to a whole limb, refreshed before each frame. */
+type Limb = (phase: number, loop: number) => void;
+interface RigNode { extra: Matrix4 | null; group: Group; offset: Vector3; hinge: number[] | null; motions: Motion[]; materials: ShaderMaterial[] }
 
 export interface LoadedScene {
   config: SceneConfig;
   /** Draws the scene at `t` seconds. The picture depends on `t` alone. */
   renderFrame(t: number): void;
   setLayerVisible(id: string, visible: boolean): void;
+  /** Inspection only: hides every effect of a type, e.g. snow while looking for jumps. */
+  setFxVisible(type: string, visible: boolean): void;
+  /** Inspection only: look at a point (world cm) with magnification. The next renderFrame uses it. */
+  setView(x: number, y: number, zoom: number): void;
   dispose(): void;
 }
 
-export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, { pixelRatio = 1 } = {}): Promise<LoadedScene> {
+export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, { pixelRatio = 1, detail = 1 } = {}): Promise<LoadedScene> {
   // a round trip through JSON keeps scene configs honest: plain data only
   const config: SceneConfig = JSON.parse(JSON.stringify(source));
   const tokens = await loadTokens(config.style);
@@ -54,8 +66,10 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
 
   const nodes: RigNode[] = [];
   const travelers: { object: Group; p: Placement }[] = [];
+  const limbs: Limb[] = [];
   const effects: FxInstance[] = [];
-  const pixelsPerUnit = (width * pixelRatio * 2) / viewW; // twice the output size, for smooth slow motion
+  const effectOf = new Map<unknown, FxInstance>();
+  const pixelsPerUnit = (width * pixelRatio * 2 * detail) / viewW; // twice the output size, for smooth slow motion
 
   // one paint order for pictures and effects together
   const items = [...config.placements.map((item) => ({ item, fx: false as const })), ...config.fx.map((item) => ({ item, fx: true as const }))]
@@ -71,11 +85,13 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
       fx.object.traverse((o) => { if (o instanceof Mesh) { o.renderOrder = order++; o.frustumCulled = false; } });
       group.add(fx.object);
       effects.push(fx);
+      effectOf.set(entry.item, fx);
     } else {
       const placed = build[i]!;
       for (const mesh of placed.meshes) mesh.renderOrder = order++;
       group.add(placed.object);
       nodes.push(...placed.nodes);
+      limbs.push(...placed.limbs);
       if (entry.item.travel) travelers.push({ object: placed.object, p: entry.item });
     }
   });
@@ -88,11 +104,12 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
     for (const { group, shift } of layers.values()) group.position.set(-cx * shift, -cy * shift, 0);
     for (const { object, p: { x, y, travel } } of travelers) {
       const u = phase * travel!.cycles + travel!.offset;
-      const bob = travel!.bob ? travel!.bob.height * Math.abs(wave(phase, travel!.bob.cyclesSteps / 2)) : 0;
-      object.position.set(x + travel!.distance * (u - Math.floor(u)), y + bob, 0);
+      object.position.set(x + travel!.distance * (u - Math.floor(u)), y, 0);
     }
+    for (const limb of limbs) limb(phase, loop);
     for (const node of nodes) {
       const pose: Pose = { matrix: new Matrix4().makeTranslation(node.offset), brightness: 1, opacity: 1, twinkle: [0, 1, 0] };
+      if (node.extra) pose.matrix.multiply(node.extra);
       for (const motion of node.motions) applyMotion(motion, phase, loop, node.hinge, pose);
       node.group.matrix.copy(pose.matrix);
       for (const m of node.materials) { m.uniforms.brightness.value = pose.brightness; m.uniforms.opacity.value = pose.opacity; m.uniforms.twinkle.value = pose.twinkle; }
@@ -104,6 +121,13 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
   return {
     config,
     renderFrame,
+    setFxVisible(type, visible) { config.fx.forEach((fx) => { if (fx.type === type) effectOf.get(fx)!.object.visible = visible; }); },
+    setView(x, y, zoom) {
+      const w = viewW / zoom, h = viewH / zoom;
+      const cx = Math.min(viewW / 2 - w / 2, Math.max(w / 2 - viewW / 2, x)), cy = Math.min(viewH - h / 2, Math.max(h / 2, y));
+      Object.assign(camera, { left: cx - w / 2, right: cx + w / 2, top: cy + h / 2, bottom: cy - h / 2 });
+      camera.updateProjectionMatrix();
+    },
     setLayerVisible(id, visible) { layerOf(id).group.visible = visible; },
     dispose() {
       scene.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); o.material.uniforms.map?.value.dispose(); o.material.dispose(); } });
@@ -114,12 +138,15 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
 
 async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pixelsPerUnit: number) {
   const motions = p.motions ?? [], scale = p.scale ?? 1;
-  const { parts, slices } = await sliceAsset(await renderAsset(config.style, p.asset, p.params), new Set(motions.map((m) => m.part)), pixelsPerUnit * scale, p)
+  const { parts, slices } = await sliceAsset(await renderAsset(config.style, p.asset, p.params), new Set([...motions.flatMap((m) => m.kind === 'reach' ? limbParts(m.part) : [m.part]), ...(p.travel?.gait ? GAIT_PARTS : [])]), pixelsPerUnit * scale, p)
     .catch((e: Error) => fail(`${p.asset}: ${e.message}`));
   const object = new Group();
   object.position.set(p.x, p.y, 0);
   object.scale.set(p.flip ? -scale : scale, scale, 1);
 
+  // the shadow stays on the ground, everything else may bob
+  const body = new Group();
+  object.add(body);
   const nodes = new Map<string, RigNode>();
   const used = new Set(slices.map((s) => s.part));
   const nodeFor = (name: string): RigNode => {
@@ -129,8 +156,8 @@ async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pix
     const parent = info.parent && parts.some((q) => q.name === info.parent) ? { node: nodeFor(info.parent), pivot: parts.find((q) => q.name === info.parent)!.pivot } : null;
     const group = new Group();
     group.matrixAutoUpdate = false;
-    const node: RigNode = { group, offset: new Vector3(info.pivot[0] - (parent?.pivot[0] ?? 0), info.pivot[1] - (parent?.pivot[1] ?? 0), 0), hinge: info.hinge, motions: motions.filter((m) => m.part === name), materials: [] };
-    (parent?.node.group ?? object).add(group);
+    const node: RigNode = { extra: null, group, offset: new Vector3(info.pivot[0] - (parent?.pivot[0] ?? 0), info.pivot[1] - (parent?.pivot[1] ?? 0), 0), hinge: info.hinge, motions: motions.filter((m) => m.part === name), materials: [] };
+    (parent?.node.group ?? body).add(group);
     nodes.set(name, node);
     return node;
   };
@@ -143,17 +170,58 @@ async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pix
     const mat = material(planeVertex, spriteFragment, { map: { value: s.texture }, brightness: { value: 1 }, opacity: { value: 1 }, tint: { value: tint }, tintAmount: { value: p.tint?.amount ?? 0 }, twinkle: { value: [0, 1, 0] }, strength: { value: p.strength ?? 1 } }, p.blend);
     const mesh = new Mesh(new PlaneGeometry(s.width, s.height), mat);
     mesh.position.set(s.x - pivot[0], s.y - pivot[1], 0);
-    (node?.group ?? object).add(mesh);
+    (node?.group ?? body).add(mesh);
     node?.materials.push(mat);
     return mesh;
   });
+  const limbs: Limb[] = [];
+  const pivot = (name: string): Vec => (parts.find((q) => q.name === name) ?? fail(`${p.asset}: no part "${name}"`)).pivot;
+  for (const arm of ['armL', 'armR'] as const) {
+    const reaches = motions.filter((m) => m.kind === 'reach').filter((m) => m.part === arm);
+    if (!reaches.length) continue;
+    const names = limbParts(arm), [s, e, w] = names.map(pivot), joints = names.map(nodeFor);
+    limbs.push((phase, loop) => {
+      let pose: ReturnType<typeof reachPose> = null;
+      for (const reach of reaches) pose ??= reachPose(reach, phase, loop, s, e, w);
+      joints.forEach((n, i) => { n.extra = pose?.[i] ?? null; });
+    });
+  }
+  const gait = p.travel?.gait;
+  if (gait) {
+    const stride = Math.abs(p.travel!.distance) * p.travel!.cycles / gait.cycles / scale;
+    const legs = (['R', 'L'] as const).map((n, i) => ({ shift: i / 2, shape: { hip: pivot(`leg${n}`), knee: pivot(`shin${n}`), ankle: pivot(`foot${n}`) } as LegShape, nodes: [`leg${n}`, `shin${n}`, `foot${n}`].map(nodeFor) }));
+    for (let i = 0; i < 200; i++) if (legPose(i / 200, stride, legs[0].shape).stretch > 0.999) fail(`${p.asset}: a stride of ${stride.toFixed(0)} cm is too long for these legs, raise gait.cycles`);
+    const { hip, ankle } = legs[0].shape, swing = gait.armDegrees * Math.PI / 180;
+    const set = (name: string, angle: number) => { const n = nodeFor(name); n.extra = (n.extra ?? new Matrix4()).makeRotationZ(angle); };
+    limbs.push((phase) => {
+      const u = phase * gait.cycles;
+      body.position.y = bodyDrop(u, hip[1] - ankle[1]);
+      for (const leg of legs) {
+        const pose = legPose(u + leg.shift, stride, leg.shape);
+        [pose.leg, pose.shin, pose.foot].forEach((a, i) => { leg.nodes[i].extra = (leg.nodes[i].extra ?? new Matrix4()).makeRotationZ(a); });
+      }
+      // each arm swings against the leg on its side, the elbow follows a little late
+      for (const [n, side] of [['R', -1], ['L', 1]] as const) {
+        const a = side * swing * Math.cos(Math.PI * 2 * u), b = swing * (0.35 + 0.35 * side * Math.cos(Math.PI * 2 * (u - 0.06)));
+        set(`arm${n}`, a);
+        set(`fore${n}`, b);
+        set(`hand${n}`, gait.level?.includes(`hand${n}`) ? -(a + b) + 0.04 * Math.sin(Math.PI * 2 * u) : 0);
+      }
+      const lean = 0.012 * Math.sin(Math.PI * 4 * u);
+      set('torso', lean - 0.02);
+      set('head', 0.02 - lean);
+    });
+  }
   if (p.shadow) {
     const shadow = new Mesh(new PlaneGeometry(p.shadow * 2, p.shadow * 0.24), material(planeVertex, shadowFragment, { color: { value: roleColor(tokens, 'color.ink') }, opacity: { value: 0.4 } }));
     object.add(shadow);
     meshes.unshift(shadow);
   }
-  return { object, meshes, nodes: [...nodes.values()] };
+  return { object, meshes, limbs, nodes: [...nodes.values()] };
 }
+
+const limbParts = (arm: 'armL' | 'armR') => [arm, `fore${arm[3]}`, `hand${arm[3]}`];
+const GAIT_PARTS = ['R', 'L'].flatMap((n) => ['leg', 'shin', 'foot', 'arm', 'fore', 'hand'].map((q) => q + n)).concat('torso', 'head');
 
 /** Anything that repeats must repeat a whole number of times per loop, and nothing may jump in view. */
 function checkConfig(config: SceneConfig): void {
@@ -166,7 +234,7 @@ function checkConfig(config: SceneConfig): void {
   check({ camera: config.camera, fx: config.fx, motions: config.placements.map((p) => p.motions), travel: config.placements.map((p) => p.travel) }, config.name);
   const edge = config.camera.width / 2 + config.camera.drift.x * 1.5 + 100;
   for (const p of config.placements) if (p.travel && (Math.abs(p.x) < edge || Math.abs(p.x + p.travel.distance) < edge || Math.sign(p.x) === Math.sign(p.x + p.travel.distance))) fail(`${p.asset}: travel must start and end on opposite sides, at least ${Math.round(edge)} cm from the center`);
-  for (const p of config.placements) for (const m of p.motions ?? []) if ('at' in m && m.duration >= config.loopSeconds) fail(`${p.asset}: ${m.kind} is longer than the loop`);
+  for (const p of config.placements) for (const m of p.motions ?? []) if ('at' in m && (m.duration ?? 0) >= config.loopSeconds) fail(`${p.asset}: ${m.kind} is longer than the loop`);
 }
 
 function fail(message: string): never {
