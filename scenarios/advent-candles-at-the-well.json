@@ -1,0 +1,234 @@
+{
+  "name": "advent-candles-at-the-well",
+  "title": "First Evening of Advent: Candles by the Old Well",
+  "idea": "Neighbors buy the first Advent candle at one small stall by the old well, stay for a hot drink in the fresh snow, and carry the light home in lanterns.",
+  "framing": "medium",
+  "setting": {
+    "background": "street",
+    "ground": "snow",
+    "hour": "evening",
+    "weather": "light-snow",
+    "fog": "none",
+    "stringLights": true
+  },
+  "buildings": [
+    {
+      "form": "triangle",
+      "wall": "mustard",
+      "windows": "bright"
+    },
+    {
+      "form": "bell",
+      "wall": "green",
+      "windows": "bright"
+    },
+    {
+      "form": "stepped",
+      "wall": "rose",
+      "windows": "some"
+    },
+    {
+      "form": "mansard",
+      "wall": "cream",
+      "windows": "bright"
+    },
+    {
+      "form": "bell",
+      "wall": "red",
+      "windows": "bright"
+    },
+    {
+      "form": "triangle",
+      "wall": "slate",
+      "windows": "some"
+    },
+    {
+      "form": "stepped",
+      "wall": "orange",
+      "windows": "bright"
+    }
+  ],
+  "center": "stone-well",
+  "stalls": [
+    {
+      "goods": "candles",
+      "sign": "ADVENTSLJUS",
+      "side": "left",
+      "vendor": {
+        "age": "adult",
+        "coat": "green",
+        "accent": "cream",
+        "hat": "beanie",
+        "hair": "short",
+        "hairColor": "auburn",
+        "beard": true
+      },
+      "customers": [
+        {
+          "age": "adult",
+          "coat": "red",
+          "accent": "cream",
+          "hat": "bobble",
+          "hair": "long",
+          "hairColor": "dark",
+          "beard": false
+        },
+        {
+          "age": "child",
+          "coat": "blue",
+          "accent": "yellow",
+          "hat": "bobble",
+          "hair": "braid",
+          "hairColor": "blond",
+          "beard": false
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "street-lamp",
+      "side": "left",
+      "row": "back"
+    },
+    {
+      "kind": "light-tree",
+      "side": "right",
+      "row": "back"
+    },
+    {
+      "kind": "bench",
+      "side": "right",
+      "row": "back"
+    }
+  ],
+  "groups": [
+    {
+      "doing": "drinking",
+      "side": "left",
+      "row": "middle",
+      "members": [
+        {
+          "age": "adult",
+          "coat": "purple",
+          "accent": "yellow",
+          "hat": "bobble",
+          "hair": "long",
+          "hairColor": "auburn",
+          "beard": false
+        },
+        {
+          "age": "adult",
+          "coat": "beige",
+          "accent": "green",
+          "hat": "fur",
+          "hair": "short",
+          "hairColor": "dark",
+          "beard": false
+        }
+      ]
+    },
+    {
+      "doing": "playing",
+      "side": "right",
+      "row": "middle",
+      "members": [
+        {
+          "age": "child",
+          "coat": "red",
+          "accent": "green",
+          "hat": "bobble",
+          "hair": "braid",
+          "hairColor": "dark",
+          "beard": false
+        },
+        {
+          "age": "child",
+          "coat": "yellow",
+          "accent": "blue",
+          "hat": "beanie",
+          "hair": "short",
+          "hairColor": "auburn",
+          "beard": false
+        }
+      ]
+    }
+  ],
+  "walkers": [
+    {
+      "direction": "right",
+      "near": false,
+      "members": [
+        {
+          "age": "adult",
+          "coat": "blue",
+          "accent": "cream",
+          "hat": "hood",
+          "hair": "long",
+          "hairColor": "blond",
+          "beard": false,
+          "carries": "lantern"
+        },
+        {
+          "age": "child",
+          "coat": "green",
+          "accent": "red",
+          "hat": "bobble",
+          "hair": "short",
+          "hairColor": "dark",
+          "beard": false,
+          "carries": "nothing"
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "near": true,
+      "members": [
+        {
+          "age": "adult",
+          "coat": "red",
+          "accent": "yellow",
+          "hat": "beanie",
+          "hair": "short",
+          "hairColor": "dark",
+          "beard": true,
+          "carries": "nothing"
+        },
+        {
+          "age": "adult",
+          "coat": "green",
+          "accent": "purple",
+          "hat": "bobble",
+          "hair": "long",
+          "hairColor": "blond",
+          "beard": false,
+          "carries": "lantern"
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "near": false,
+      "members": [
+        {
+          "age": "adult",
+          "coat": "yellow",
+          "accent": "blue",
+          "hat": "fur",
+          "hair": "short",
+          "hairColor": "blond",
+          "beard": false,
+          "carries": "lantern"
+        }
+      ]
+    }
+  ],
+  "skaters": [],
+  "visitors": [],
+  "wishes": [
+    "a four-candle Advent candlestick with one candle lit",
+    "lanterns standing on the edge of the well",
+    "church bells"
+  ]
+}

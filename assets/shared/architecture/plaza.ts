@@ -22,7 +22,8 @@ export function plazaArt(t: StyleTokens) {
         const b = bare(x, y) + between(r, -0.12, 0.12);
         if (b > cover - 0.45) s += rect(x + 1, y + 1, w - 2, h - 2, r() < 0.25 ? m.granite.light : m.granite.base, 2);
         if (b < cover + 0.15) rim += ellipse(x + w / 2, y + h / 2, w * between(r, 0.72, 0.95), h * between(r, 0.9, 1.15), m.snow.shade);
-        if (b < cover) snow += ellipse(x + w / 2, y + h * 0.4, w * between(r, 0.74, 0.98), h * between(r, 0.9, 1.15), m.snow.base);
+        // Taller than a row, so that snow two rows apart overlaps. If it only touched, a thin spike of paving would stay between.
+        if (b < cover) snow += ellipse(x + w / 2, y + h * 0.4, w * between(r, 0.74, 0.98), h * between(r, 1.2, 1.4), m.snow.base);
       }
       y += h;
       row++;
