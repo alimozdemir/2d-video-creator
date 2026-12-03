@@ -7,6 +7,8 @@
     "gallery": "vite --config tools/gallery/vite.config.ts",
     "validate": "node tools/validate/index.ts",
     "typecheck": "tsc --noEmit",
+    "scenario": "node tools/scenario/index.ts",
+    "look": "node tools/look/index.ts",
     "showcase": "tools/showcase/shot.sh gamla-stan 2d && tools/showcase/shot.sh bookshop 2d"
   },
   "devDependencies": {
@@ -17,6 +19,8 @@
     "vite": "^8.4.1"
   },
   "dependencies": {
-    "three": "^0.187.0"
+    "@anthropic-ai/sdk": "^1.16.0",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
   }
 }

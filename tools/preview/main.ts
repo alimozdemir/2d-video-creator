@@ -1,5 +1,7 @@
 import { loadScene, type LoadedScene } from '../../engine/scene.ts';
 import type { SceneConfig } from '../../engine/types.ts';
+import { compose } from '../../scenario/compose.ts';
+import type { Scenario } from '../../scenario/schema.ts';
 import { activeStyles } from '../../styles/active.ts';
 import { findPops } from './pops.ts';
 import { checkSeam, type Finding } from './seam.ts';
@@ -14,7 +16,10 @@ declare global {
 }
 
 const files = import.meta.glob<{ scene: SceneConfig }>('../../scenes/*/*/*.ts', { eager: true });
-const scenes = Object.values(files).map((f) => f.scene).filter((s) => activeStyles.includes(s.style));
+const written = Object.values(files).map((f) => f.scene).filter((s) => activeStyles.includes(s.style));
+// scenarios are composed into scenes right here, so a changed JSON file shows up at once
+const scenarios = import.meta.glob<{ default: Scenario }>('../../scenarios/*.json', { eager: true });
+const scenes = [...written, ...Object.values(scenarios).map((f) => compose(f.default).scene)];
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const picker = $<HTMLSelectElement>('scene'), slider = $<HTMLInputElement>('time'), play = $<HTMLButtonElement>('play'), message = $('message');
 const query = new URLSearchParams(location.search);
@@ -92,6 +97,8 @@ async function open(config: SceneConfig) {
     show(time || Number(query.get('t') ?? 0));
     message.textContent = '';
     window.ready = true;
+    // for npm run look --motion: check everything and leave the result in the page
+    if (query.has('motion')) list([...checkSeam(loaded, canvas), ...await findPops(loaded, canvas, () => {})]);
   } catch (e) {
     message.textContent = `Could not load the scene.\n${(e as Error).message}`;
     throw e;
@@ -144,5 +151,7 @@ document.onkeydown = (e) => { if (e.target instanceof HTMLInputElement || e.targ
 $('sharp').onclick = () => { if (current) { detail = Math.min(4, Math.max(1, Math.ceil(view.zoom))); void open(scenes.find((s) => s.name === picker.value)!); } };
 picker.replaceChildren(...scenes.map((s) => new Option(s.name, s.name)));
 picker.onchange = () => { detail = 1; time = 0; Object.assign(view, { x: 0, y: 0, zoom: 1 }); void open(scenes.find((s) => s.name === picker.value)!); };
-picker.value = query.get('scene') ?? scenes[0].name;
-void open(scenes.find((s) => s.name === picker.value) ?? scenes[0]);
+const wanted = query.get('scene') ?? scenes[0].name, first = scenes.find((s) => s.name === wanted);
+picker.value = first?.name ?? scenes[0].name;
+if (!first) console.error(`Error: there is no scene "${wanted}"`);
+void open(first ?? scenes[0]);

@@ -1,0 +1,34 @@
+/** Everything that can be checked about a scene without drawing it. Used for hand-written scenes and for scenarios. */
+import { existsSync } from 'node:fs';
+import type { Vec } from '../../engine/gait.ts';
+import type { SceneConfig } from '../../engine/types.ts';
+import { checkCrowd } from './crowd.ts';
+import { checkWalk } from './motion.ts';
+
+const root = new URL('../../', import.meta.url);
+
+export async function checkScene(scene: SceneConfig): Promise<{ problems: string[]; walkers: number }> {
+  const problems = new Set<string>(checkCrowd(scene)), layers = new Set(scene.layers.map((l) => l.id)), drawn = new Map<string, string>();
+  let walkers = 0;
+  const note = (text: string) => problems.add(`${scene.name}: ${text}`);
+  if (JSON.stringify(scene) !== JSON.stringify(JSON.parse(JSON.stringify(scene)))) note('is not plain data');
+  for (const fx of scene.fx) if (!layers.has(fx.layer)) note(`effect ${fx.type} is on unknown layer "${fx.layer}"`);
+  for (const p of scene.placements) {
+    if (!layers.has(p.layer)) note(`${p.asset} is on unknown layer "${p.layer}"`);
+    if ([p.x, p.y, p.scale ?? 1, p.z ?? 0].some((v) => !Number.isFinite(v))) note(`${p.asset} has a position that is not a number`);
+    const file = new URL(`assets/${scene.style}/${p.asset}.ts`, root), key = p.asset + JSON.stringify(p.params);
+    if (!existsSync(file)) { note(`asset "${p.asset}" does not exist`); continue; }
+    if (!drawn.has(key)) drawn.set(key, Object.values(await import(file.href) as Record<string, (q?: object) => string>)[0](p.params));
+    const art = drawn.get(key)!;
+    if (/NaN|undefined/.test(art)) note(`${p.asset} draws an undefined value with ${JSON.stringify(p.params)}`);
+    const parts = new Map([...art.matchAll(/data-rig="([^"]+)" data-pivot="([^"]+)"/g)].map((m) => [m[1], m[2]]));
+    for (const part of [...(p.motions ?? []).map((m) => m.part), ...(p.show ?? []), ...(p.hide ?? [])]) if (!parts.has(part)) note(`${p.asset} has no part "${part}"`);
+    if (!p.travel?.gait) continue;
+    walkers++;
+    const k = Number(art.match(/<g transform="scale\(([^)]+)\)"/)?.[1] ?? 1);
+    const joint = (name: string): Vec => { const [x, y] = parts.get(name)!.split(',').map(Number); return [x * k, -y * k]; };
+    const stride = Math.abs(p.travel.distance) * p.travel.cycles / p.travel.gait.cycles / (p.scale ?? 1);
+    for (const n of ['L', 'R']) for (const text of checkWalk(`walker at y ${p.y}, leg ${n}`, { hip: joint(`leg${n}`), knee: joint(`shin${n}`), ankle: joint(`foot${n}`) }, stride)) note(text);
+  }
+  return { problems: [...problems], walkers };
+}

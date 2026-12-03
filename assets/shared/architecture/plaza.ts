@@ -2,8 +2,8 @@ import type { StyleTokens } from '../../../styles/schema.ts';
 import { between, d, ellipse, line, merged, rect, rng, svg, times } from '../../kit.ts';
 
 /** Snow-covered city square with paving slabs showing through where people walk. */
-export interface PlazaParams { width: number; depth: number; seed: number }
-export const defaults: PlazaParams = { width: 3200, depth: 900, seed: 1 };
+export interface PlazaParams { width: number; depth: number; /** 0: untouched snow, 1: wide patches of paving where people walk. */ trodden: number; seed: number }
+export const defaults: PlazaParams = { width: 3200, depth: 900, trodden: 1, seed: 1 };
 
 export function plazaArt(t: StyleTokens) {
   const m = t.material, o = t.shading.opacity;
@@ -12,15 +12,17 @@ export function plazaArt(t: StyleTokens) {
     const p = { ...defaults, ...params };
     const r = rng(p.seed), L = -p.width / 2;
     let s = rect(L, -p.depth, p.width, p.depth, m.granite.shade), y = -p.depth, row = 0, rim = '', snow = '';
+    /** Snow lies wherever `bare` is below this. */
+    const cover = 1.35 + (1 - p.trodden) * 1.9;
     /** High where people have trodden the snow away. */
     const bare = (x: number, yy: number) => Math.sin(x * 0.0041 + p.seed) + Math.sin(yy * 0.019 + x * 0.0017) + Math.sin(x * 0.0097 - yy * 0.011);
     while (y < 0) {
       const u = (y + p.depth) / p.depth, h = 8 + u * 15, w = 30 + u * 42;
       for (let x = L - (row % 2) * w * 0.5; x < -L; x += w) {
         const b = bare(x, y) + between(r, -0.12, 0.12);
-        if (b > 0.9) s += rect(x + 1, y + 1, w - 2, h - 2, r() < 0.25 ? m.granite.light : m.granite.base, 2);
-        if (b < 1.5) rim += ellipse(x + w / 2, y + h / 2, w * between(r, 0.72, 0.95), h * between(r, 0.9, 1.15), m.snow.shade);
-        if (b < 1.35) snow += ellipse(x + w / 2, y + h * 0.4, w * between(r, 0.74, 0.98), h * between(r, 0.9, 1.15), m.snow.base);
+        if (b > cover - 0.45) s += rect(x + 1, y + 1, w - 2, h - 2, r() < 0.25 ? m.granite.light : m.granite.base, 2);
+        if (b < cover + 0.15) rim += ellipse(x + w / 2, y + h / 2, w * between(r, 0.72, 0.95), h * between(r, 0.9, 1.15), m.snow.shade);
+        if (b < cover) snow += ellipse(x + w / 2, y + h * 0.4, w * between(r, 0.74, 0.98), h * between(r, 0.9, 1.15), m.snow.base);
       }
       y += h;
       row++;

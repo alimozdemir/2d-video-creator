@@ -1,0 +1,350 @@
+{
+  "name": "giant-straw-goat",
+  "title": "The Giant Straw Goat, Snowy Evening in Town",
+  "idea": "A giant straw goat has been put up on the square, and families come after dinner to look at it.",
+  "framing": "wide",
+  "setting": {
+    "background": "street",
+    "ground": "snow",
+    "hour": "evening",
+    "weather": "light-snow",
+    "fog": "none",
+    "stringLights": false
+  },
+  "buildings": [
+    {
+      "form": "block",
+      "wall": "rose",
+      "windows": "some"
+    },
+    {
+      "form": "tall-block",
+      "wall": "slate",
+      "windows": "bright"
+    },
+    {
+      "form": "clock-tower",
+      "wall": "mustard",
+      "windows": "some"
+    },
+    {
+      "form": "block",
+      "wall": "granite",
+      "windows": "some"
+    },
+    {
+      "form": "stepped",
+      "wall": "red",
+      "windows": "bright"
+    },
+    {
+      "form": "bell",
+      "wall": "orange",
+      "windows": "some"
+    }
+  ],
+  "center": "straw-goat",
+  "stalls": [
+    {
+      "goods": "sausage",
+      "sign": "KORV",
+      "side": "left",
+      "vendor": {
+        "age": "adult",
+        "coat": "red",
+        "accent": "cream",
+        "hat": "beanie",
+        "hair": "short",
+        "hairColor": "dark",
+        "beard": true
+      },
+      "customers": [
+        {
+          "age": "adult",
+          "coat": "blue",
+          "accent": "green",
+          "hat": "fur",
+          "hair": "short",
+          "hairColor": "auburn",
+          "beard": false
+        },
+        {
+          "age": "child",
+          "coat": "yellow",
+          "accent": "blue",
+          "hat": "bobble",
+          "hair": "short",
+          "hairColor": "blond",
+          "beard": false
+        }
+      ]
+    },
+    {
+      "goods": "candy",
+      "sign": "POLKAGRIS",
+      "side": "right",
+      "vendor": {
+        "age": "adult",
+        "coat": "green",
+        "accent": "red",
+        "hat": "bobble",
+        "hair": "long",
+        "hairColor": "blond",
+        "beard": false
+      },
+      "customers": [
+        {
+          "age": "adult",
+          "coat": "purple",
+          "accent": "yellow",
+          "hat": "bobble",
+          "hair": "long",
+          "hairColor": "dark",
+          "beard": false
+        },
+        {
+          "age": "child",
+          "coat": "red",
+          "accent": "cream",
+          "hat": "bobble",
+          "hair": "braid",
+          "hairColor": "blond",
+          "beard": false
+        }
+      ]
+    },
+    {
+      "goods": "crafts",
+      "sign": "HANTVERK",
+      "side": "right",
+      "vendor": {
+        "age": "adult",
+        "coat": "yellow",
+        "accent": "blue",
+        "hat": "bobble",
+        "hair": "braid",
+        "hairColor": "auburn",
+        "beard": false
+      },
+      "customers": [
+        {
+          "age": "adult",
+          "coat": "beige",
+          "accent": "purple",
+          "hat": "hood",
+          "hair": "long",
+          "hairColor": "dark",
+          "beard": false
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "light-tree",
+      "side": "left",
+      "row": "back"
+    },
+    {
+      "kind": "globe-lamp",
+      "side": "left",
+      "row": "back"
+    },
+    {
+      "kind": "globe-lamp",
+      "side": "right",
+      "row": "back"
+    },
+    {
+      "kind": "bench",
+      "side": "right",
+      "row": "middle"
+    }
+  ],
+  "groups": [
+    {
+      "doing": "watching",
+      "side": "center",
+      "row": "middle",
+      "members": [
+        {
+          "age": "adult",
+          "coat": "blue",
+          "accent": "cream",
+          "hat": "beanie",
+          "hair": "short",
+          "hairColor": "dark",
+          "beard": false
+        },
+        {
+          "age": "child",
+          "coat": "red",
+          "accent": "yellow",
+          "hat": "bobble",
+          "hair": "braid",
+          "hairColor": "blond",
+          "beard": false
+        },
+        {
+          "age": "adult",
+          "coat": "green",
+          "accent": "red",
+          "hat": "bobble",
+          "hair": "long",
+          "hairColor": "auburn",
+          "beard": false
+        }
+      ]
+    },
+    {
+      "doing": "playing",
+      "side": "left",
+      "row": "middle",
+      "members": [
+        {
+          "age": "child",
+          "coat": "purple",
+          "accent": "yellow",
+          "hat": "bobble",
+          "hair": "short",
+          "hairColor": "dark",
+          "beard": false
+        },
+        {
+          "age": "child",
+          "coat": "yellow",
+          "accent": "red",
+          "hat": "bobble",
+          "hair": "braid",
+          "hairColor": "auburn",
+          "beard": false
+        }
+      ]
+    },
+    {
+      "doing": "drinking",
+      "side": "right",
+      "row": "middle",
+      "members": [
+        {
+          "age": "adult",
+          "coat": "red",
+          "accent": "green",
+          "hat": "bobble",
+          "hair": "long",
+          "hairColor": "blond",
+          "beard": false
+        },
+        {
+          "age": "adult",
+          "coat": "beige",
+          "accent": "blue",
+          "hat": "fur",
+          "hair": "short",
+          "hairColor": "dark",
+          "beard": true
+        }
+      ]
+    },
+    {
+      "doing": "watching",
+      "side": "left",
+      "row": "front",
+      "members": [
+        {
+          "age": "adult",
+          "coat": "purple",
+          "accent": "cream",
+          "hat": "bobble",
+          "hair": "long",
+          "hairColor": "dark",
+          "beard": false
+        },
+        {
+          "age": "child",
+          "coat": "blue",
+          "accent": "red",
+          "hat": "bobble",
+          "hair": "short",
+          "hairColor": "blond",
+          "beard": false
+        }
+      ]
+    }
+  ],
+  "walkers": [
+    {
+      "direction": "right",
+      "near": false,
+      "members": [
+        {
+          "age": "adult",
+          "coat": "yellow",
+          "accent": "blue",
+          "hat": "bobble",
+          "hair": "long",
+          "hairColor": "dark",
+          "beard": false,
+          "carries": "bag"
+        },
+        {
+          "age": "adult",
+          "coat": "blue",
+          "accent": "red",
+          "hat": "beanie",
+          "hair": "short",
+          "hairColor": "dark",
+          "beard": true,
+          "carries": "nothing"
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "near": false,
+      "members": [
+        {
+          "age": "adult",
+          "coat": "red",
+          "accent": "cream",
+          "hat": "hood",
+          "hair": "long",
+          "hairColor": "auburn",
+          "beard": false,
+          "carries": "present"
+        }
+      ]
+    },
+    {
+      "direction": "left",
+      "near": true,
+      "members": [
+        {
+          "age": "adult",
+          "coat": "green",
+          "accent": "yellow",
+          "hat": "fur",
+          "hair": "short",
+          "hairColor": "dark",
+          "beard": false,
+          "carries": "nothing"
+        },
+        {
+          "age": "child",
+          "coat": "beige",
+          "accent": "red",
+          "hat": "bobble",
+          "hair": "braid",
+          "hairColor": "blond",
+          "beard": false,
+          "carries": "lantern"
+        }
+      ]
+    }
+  ],
+  "skaters": [],
+  "visitors": [],
+  "wishes": [
+    "a low fence around the goat"
+  ]
+}

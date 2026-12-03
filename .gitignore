@@ -3,3 +3,5 @@ dist
 .DS_Store
 # built from tools/showcase/gamla-stan.ts
 tools/showcase/*.html
+# pictures from npm run look
+looks

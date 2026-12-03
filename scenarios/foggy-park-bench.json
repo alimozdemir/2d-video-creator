@@ -1,0 +1,106 @@
+{
+  "name": "foggy-park-bench",
+  "title": "Foggy Winter Park with Warm Lights",
+  "idea": "Thick fog in the park, one great tree full of lights, an empty bench, and now and then someone on the way home.",
+  "framing": "close",
+  "setting": {
+    "background": "park",
+    "ground": "snow",
+    "hour": "evening",
+    "weather": "light-snow",
+    "fog": "thick",
+    "stringLights": false
+  },
+  "buildings": [],
+  "center": "light-tree",
+  "stalls": [],
+  "props": [
+    {
+      "kind": "bench",
+      "side": "left",
+      "row": "middle"
+    },
+    {
+      "kind": "globe-lamp",
+      "side": "right",
+      "row": "back"
+    }
+  ],
+  "groups": [
+    {
+      "doing": "chatting",
+      "side": "right",
+      "row": "middle",
+      "members": [
+        {
+          "age": "adult",
+          "coat": "red",
+          "accent": "cream",
+          "hat": "bobble",
+          "hair": "long",
+          "hairColor": "dark",
+          "beard": false
+        },
+        {
+          "age": "adult",
+          "coat": "blue",
+          "accent": "yellow",
+          "hat": "beanie",
+          "hair": "short",
+          "hairColor": "blond",
+          "beard": false
+        }
+      ]
+    }
+  ],
+  "walkers": [
+    {
+      "direction": "left",
+      "near": false,
+      "members": [
+        {
+          "age": "adult",
+          "coat": "green",
+          "accent": "red",
+          "hat": "hood",
+          "hair": "long",
+          "hairColor": "dark",
+          "beard": false,
+          "carries": "bag"
+        }
+      ]
+    },
+    {
+      "direction": "right",
+      "near": true,
+      "members": [
+        {
+          "age": "child",
+          "coat": "yellow",
+          "accent": "blue",
+          "hat": "bobble",
+          "hair": "braid",
+          "hairColor": "blond",
+          "beard": false,
+          "carries": "lantern"
+        },
+        {
+          "age": "adult",
+          "coat": "purple",
+          "accent": "cream",
+          "hat": "bobble",
+          "hair": "long",
+          "hairColor": "blond",
+          "beard": false,
+          "carries": "nothing"
+        }
+      ]
+    }
+  ],
+  "skaters": [],
+  "visitors": [],
+  "wishes": [
+    "a dog on a lead",
+    "someone who sits on the bench"
+  ]
+}

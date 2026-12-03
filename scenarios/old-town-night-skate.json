@@ -1,0 +1,274 @@
+{
+  "name": "old-town-night-skate",
+  "title": "Night Skating in the Old Town",
+  "idea": "A clear, late evening on a small rink between old houses. Only a few couples, a lone figure skater and some friends are left on the ice.",
+  "framing": "wide",
+  "setting": {
+    "background": "street",
+    "ground": "snow",
+    "hour": "late-night",
+    "weather": "clear",
+    "fog": "none",
+    "stringLights": true
+  },
+  "buildings": [
+    {
+      "form": "stepped",
+      "wall": "red",
+      "windows": "some"
+    },
+    {
+      "form": "bell",
+      "wall": "cream",
+      "windows": "dark"
+    },
+    {
+      "form": "triangle",
+      "wall": "green",
+      "windows": "some"
+    },
+    {
+      "form": "stepped",
+      "wall": "mustard",
+      "windows": "bright"
+    },
+    {
+      "form": "mansard",
+      "wall": "rose",
+      "windows": "dark"
+    },
+    {
+      "form": "bell",
+      "wall": "slate",
+      "windows": "some"
+    },
+    {
+      "form": "triangle",
+      "wall": "orange",
+      "windows": "some"
+    }
+  ],
+  "center": "ice-rink",
+  "stalls": [],
+  "props": [],
+  "groups": [
+    {
+      "doing": "watching",
+      "side": "left",
+      "row": "front",
+      "members": [
+        {
+          "age": "adult",
+          "coat": "beige",
+          "accent": "blue",
+          "hat": "beanie",
+          "hair": "short",
+          "hairColor": "dark",
+          "beard": false
+        }
+      ]
+    },
+    {
+      "doing": "watching",
+      "side": "right",
+      "row": "middle",
+      "members": [
+        {
+          "age": "adult",
+          "coat": "blue",
+          "accent": "cream",
+          "hat": "bobble",
+          "hair": "long",
+          "hairColor": "blond",
+          "beard": false
+        },
+        {
+          "age": "child",
+          "coat": "yellow",
+          "accent": "red",
+          "hat": "bobble",
+          "hair": "short",
+          "hairColor": "dark",
+          "beard": false
+        }
+      ]
+    }
+  ],
+  "walkers": [
+    {
+      "direction": "right",
+      "near": false,
+      "members": [
+        {
+          "age": "adult",
+          "coat": "purple",
+          "accent": "red",
+          "hat": "bobble",
+          "hair": "long",
+          "hairColor": "dark",
+          "beard": false,
+          "carries": "nothing"
+        },
+        {
+          "age": "adult",
+          "coat": "green",
+          "accent": "yellow",
+          "hat": "fur",
+          "hair": "short",
+          "hairColor": "dark",
+          "beard": false,
+          "carries": "nothing"
+        }
+      ]
+    }
+  ],
+  "skaters": [
+    {
+      "look": {
+        "age": "adult",
+        "coat": "purple",
+        "accent": "cream",
+        "hat": "none",
+        "hair": "braid",
+        "hairColor": "blond",
+        "beard": false
+      },
+      "style": "pirouettes"
+    },
+    {
+      "look": {
+        "age": "adult",
+        "coat": "red",
+        "accent": "blue",
+        "hat": "bobble",
+        "hair": "long",
+        "hairColor": "dark",
+        "beard": false
+      },
+      "style": "with-partner"
+    },
+    {
+      "look": {
+        "age": "adult",
+        "coat": "blue",
+        "accent": "yellow",
+        "hat": "beanie",
+        "hair": "short",
+        "hairColor": "dark",
+        "beard": false
+      },
+      "style": "with-partner"
+    },
+    {
+      "look": {
+        "age": "adult",
+        "coat": "green",
+        "accent": "cream",
+        "hat": "bobble",
+        "hair": "long",
+        "hairColor": "auburn",
+        "beard": false
+      },
+      "style": "with-partner"
+    },
+    {
+      "look": {
+        "age": "adult",
+        "coat": "beige",
+        "accent": "red",
+        "hat": "beanie",
+        "hair": "short",
+        "hairColor": "auburn",
+        "beard": false
+      },
+      "style": "with-partner"
+    },
+    {
+      "look": {
+        "age": "adult",
+        "coat": "yellow",
+        "accent": "green",
+        "hat": "beanie",
+        "hair": "short",
+        "hairColor": "dark",
+        "beard": false
+      },
+      "style": "hands-behind-back"
+    },
+    {
+      "look": {
+        "age": "adult",
+        "coat": "purple",
+        "accent": "yellow",
+        "hat": "bobble",
+        "hair": "long",
+        "hairColor": "dark",
+        "beard": false
+      },
+      "style": "relaxed"
+    },
+    {
+      "look": {
+        "age": "child",
+        "coat": "red",
+        "accent": "cream",
+        "hat": "bobble",
+        "hair": "braid",
+        "hairColor": "blond",
+        "beard": false
+      },
+      "style": "arms-out"
+    },
+    {
+      "look": {
+        "age": "adult",
+        "coat": "blue",
+        "accent": "cream",
+        "hat": "none",
+        "hair": "short",
+        "hairColor": "blond",
+        "beard": false
+      },
+      "style": "relaxed"
+    }
+  ],
+  "visitors": [
+    {
+      "age": "adult",
+      "coat": "yellow",
+      "accent": "blue",
+      "hat": "bobble",
+      "hair": "long",
+      "hairColor": "blond",
+      "beard": false
+    },
+    {
+      "age": "adult",
+      "coat": "green",
+      "accent": "red",
+      "hat": "beanie",
+      "hair": "short",
+      "hairColor": "dark",
+      "beard": false
+    },
+    {
+      "age": "child",
+      "coat": "purple",
+      "accent": "green",
+      "hat": "bobble",
+      "hair": "braid",
+      "hairColor": "auburn",
+      "beard": false
+    },
+    {
+      "age": "adult",
+      "coat": "red",
+      "accent": "yellow",
+      "hat": "bobble",
+      "hair": "long",
+      "hairColor": "dark",
+      "beard": false
+    }
+  ],
+  "wishes": []
+}

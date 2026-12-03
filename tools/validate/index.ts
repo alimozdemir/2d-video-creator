@@ -2,9 +2,9 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { XMLValidator } from 'fast-xml-parser';
 import { catalog, exportName } from '../../assets/catalog.ts';
-import { checkCrowd } from './crowd.ts';
-import { checkWalk } from './motion.ts';
-import type { Vec } from '../../engine/gait.ts';
+import { compose } from '../../scenario/compose.ts';
+import { Scenario } from '../../scenario/schema.ts';
+import { checkScene } from './scene.ts';
 import type { SceneConfig } from '../../engine/types.ts';
 import { activeStyles, allStyles } from '../../styles/active.ts';
 import type { StyleTokens } from '../../styles/schema.ts';
@@ -15,7 +15,7 @@ const problems: string[] = [];
 let checked = 0;
 
 // Source rules: no raw colors, no hidden sources of change.
-for (const file of globSync('{assets,engine,fx,scenes}/**/*.ts', { cwd: root })) {
+for (const file of globSync('{assets,engine,fx,scenes,scenario}/**/*.ts', { cwd: root })) {
   const source = readFileSync(new URL(file, root), 'utf8');
   if (/['"`]#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(/i.test(source)) problems.push(`${file}: raw color in source`);
   if (/Math\.random|Date\.now|new Date|performance\.now|requestAnimationFrame|setTimeout|setInterval/.test(source)) problems.push(`${file}: non-deterministic call`);
@@ -69,23 +69,23 @@ for (const style of allStyles) {
   }
 }
 
-// Every walker in every scene, with the legs exactly as drawn.
-let walkers = 0, figureCount = 0;
-for (const file of globSync('scenes/**/*.ts', { cwd: root })) {
-  const { scene } = (await import(new URL(file, root).href)) as { scene: SceneConfig };
-  problems.push(...new Set(checkCrowd(scene)));
-  figureCount += scene.figures?.length ?? 0;
-  for (const p of scene.placements) {
-    if (!p.travel?.gait) continue;
-    walkers++;
-    const art: string = Object.values(await import(new URL(`assets/${scene.style}/${p.asset}.ts`, root).href) as Record<string, (q?: object) => string>)[0](p.params);
-    const k = Number(art.match(/<g transform="scale\(([^)]+)\)"/)?.[1] ?? 1);
-    const joint = (name: string): Vec => { const [x, y] = art.match(new RegExp(`data-rig="${name}" data-pivot="([^"]+)"`))![1].split(',').map(Number); return [x * k, -y * k]; };
-    const stride = Math.abs(p.travel.distance) * p.travel.cycles / p.travel.gait.cycles / (p.scale ?? 1);
-    for (const n of ['L', 'R']) problems.push(...checkWalk(`${scene.name}, walker at y ${p.y}, leg ${n}`, { hip: joint(`leg${n}`), knee: joint(`shin${n}`), ankle: joint(`foot${n}`) }, stride));
-  }
+// Every scene, and every scenario turned into a scene.
+let walkers = 0, skaters = 0, scenes = 0;
+const toCheck: { scene: SceneConfig; problems: string[] }[] = [];
+for (const file of globSync('scenes/**/*.ts', { cwd: root })) toCheck.push({ scene: ((await import(new URL(file, root).href)) as { scene: SceneConfig }).scene, problems: [] });
+for (const file of globSync('scenarios/*.json', { cwd: root })) {
+  const parsed = Scenario.safeParse(JSON.parse(readFileSync(new URL(file, root), 'utf8')));
+  if (parsed.success) toCheck.push(compose(parsed.data));
+  else problems.push(`${file}: ${parsed.error.issues.map((q) => `${q.path.join('.')} ${q.message}`).join('; ')}`);
+}
+for (const { scene, problems: own } of toCheck) {
+  const result = await checkScene(scene);
+  problems.push(...own.map((q) => `${scene.name}: ${q}`), ...result.problems);
+  walkers += result.walkers;
+  skaters += scene.figures?.length ?? 0;
+  scenes++;
 }
 
 for (const p of problems) console.log(`FAIL ${p}`);
-console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations, ${walkers} walkers and ${figureCount} skaters checked. Required styles: ${activeStyles.join(', ')}.`);
+console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations, ${scenes} scenes with ${walkers} walkers and ${skaters} skaters checked. Required styles: ${activeStyles.join(', ')}.`);
 process.exit(problems.length ? 1 : 0);
