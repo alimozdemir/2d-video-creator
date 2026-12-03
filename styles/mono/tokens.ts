@@ -17,6 +17,7 @@ export function makeTokens(hue: number): StyleTokens {
   return {
     name: 'mono',
     theme: 'pastel',
+  people: 'storybook',
     material: {
       wall: tone(4),
       panel: tone(3),

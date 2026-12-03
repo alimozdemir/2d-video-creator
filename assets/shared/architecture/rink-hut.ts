@@ -1,5 +1,6 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { between, circle, clipped, d, ellipse, g, icicles, lettering, line, path, pick, rect, rig, rng, snowCap, svg, times, type Rnd } from '../../kit.ts';
+import { seller } from '../../people/seller.ts';
 import { kiosk, sellerHead } from '../../eras/stalls.ts';
 
 /** Timber kiosk by the rink: skate rental or hot chocolate. */
@@ -58,6 +59,7 @@ export function rinkHutArt(t: StyleTokens) {
       for (let x = x0 + 14; x < x0 + w - 10; x += between(r, 19, 25)) s += g(path('M-5 -12H3V-4Q10 -4 10 2H-5Z', pick(r, [m.skate.light, m.skate.light, m.iron.base, t.coats[1].base, t.accents[0]])) + rect(-6, 3.4, 17, 1.6, m.granite.light, 0.6) + line('M0 -9h3M0 -6h3', m.granite.base, 0.7), { transform: d`translate(${x} ${y})` });
     }
     const cx = x0 + w * 0.62; // attendant
+    if (t.people === 'painted') { const q = seller(t, cx, -sill, { hat: 'beanie', hair: 'short', hairTone: m.hair, coat: 0, accent: 3, apron: false, seed: 4 }); return s + `<defs>${q.defs}</defs>` + q.body + q.head; }
     s += path(d`M${cx - 24} ${sill}Q${cx - 24} ${sill - 36} ${cx} ${sill - 36}T${cx + 24} ${sill}Z`, t.coats[0].base) + path(d`M${cx + 5} ${sill - 35}Q${cx + 24} ${sill - 33} ${cx + 24} ${sill}H${cx + 8}Z`, t.coats[0].shade) + rect(cx - 11, sill - 41, 22, 9, t.accents[5], 4);
     return s + rig('head', [cx, sill - 38], t.theme !== 'pastel' ? sellerHead(t, cx, sill - 52, 'beanie', 'short', m.hair, t.coats[0], t.accents[3]) : circle(cx, sill - 52, 15, m.skin.base) + path(d`M${cx - 16} ${sill - 55}Q${cx - 15} ${sill - 76} ${cx} ${sill - 76}T${cx + 16} ${sill - 55}Z`, t.accents[3]) + rect(cx - 17, sill - 60, 34, 7, m.ceramic.base, 3) + circle(cx - 5, sill - 50, 1.6, t.color.ink) + circle(cx + 5, sill - 50, 1.6, t.color.ink) + line(d`M${cx - 3.4} ${sill - 44}q3.4 3 6.800 0`, m.fabricA.shade, 1.3));
   }
@@ -70,8 +72,10 @@ export function rinkHutArt(t: StyleTokens) {
     let s = rect(x0, top + 42, w, 4, m.wood.light);
     for (let x = x0 + 8; x < x0 + w - 16; x += between(r, 16, 22)) s += rect(x, top + 24, 12, 18, pick(r, [t.accents[0], m.ceramic.light, t.accents[1], t.coats[3].base]), 2) + rect(x + 1.5, top + 30, 9, 6, m.paper.light);
     const cx = x0 + w * 0.4;
+    if (t.people === 'painted') { const q = seller(t, cx, -sill, { hat: 'none', hair: 'long', hairTone: m.straw, coat: 3, accent: 0, apron: true, seed: 5 }); s += `<defs>${q.defs}</defs>` + q.body + q.head; } else {
     s += path(d`M${cx - 24} ${sill}Q${cx - 24} ${sill - 36} ${cx} ${sill - 36}T${cx + 24} ${sill}Z`, t.coats[3].base) + rect(cx - 13, sill - 26, 26, 26, m.paper.base, 2) + rect(cx - 11, sill - 41, 22, 9, t.accents[0], 4);
     s += rig('head', [cx, sill - 38], t.theme !== 'pastel' ? sellerHead(t, cx, sill - 52, 'none', 'long', m.straw, t.coats[3], t.accents[0]) : path(d`M${cx - 15} ${sill - 54}Q${cx - 20} ${sill - 34} ${cx - 13} ${sill - 28}H${cx + 13}Q${cx + 20} ${sill - 34} ${cx + 15} ${sill - 54}Z`, m.straw.base) + circle(cx, sill - 52, 15, m.skin.base) + path(d`M${cx - 16} ${sill - 50}Q${cx - 15} ${sill - 71} ${cx} ${sill - 71}T${cx + 16} ${sill - 50}Q${cx + 4} ${sill - 60} ${cx - 16} ${sill - 50}Z`, m.straw.light) + circle(cx - 5, sill - 50, 1.6, t.color.ink) + circle(cx + 5, sill - 50, 1.6, t.color.ink) + line(d`M${cx - 3.4} ${sill - 44}q3.4 3 6.800 0`, m.fabricA.shade, 1.3));
+    }
     s += rect(x0 + w - 62, sill - 44, 30, 44, m.pot.base, 4) + rect(x0 + w - 44, sill - 44, 12, 44, m.pot.shade, 4) + ellipse(x0 + w - 47, sill - 44, 16, 4, m.pot.light) + rect(x0 + w - 52, sill - 14, 8, 4, m.metal.light);
     return s + times(6, (i) => { const x = x0 + 10 + i * 13; return i === 5 ? '' : path(d`M${x} ${sill - 13}h10l-1.600 13h-6.800Z`, i % 2 ? t.accents[0] : m.ceramic.light) + ellipse(x + 5, sill - 13, 5, 1.4, m.ceramic.base); });
   }

@@ -3,6 +3,7 @@
  * (`t.material.wood.base`), never to colors, which is what makes a scene
  * able to swap styles.
  */
+import type { PeopleName } from './people.ts';
 import type { ThemeName } from './themes.ts';
 
 /** Light comes from the upper left in every style. */
@@ -30,6 +31,8 @@ export interface StyleTokens {
   name: '2d' | 'mat' | 'mono';
   /** What things look like, see themes.ts. The token files say `pastel`; drawings ask this to choose their shapes. */
   theme: ThemeName;
+  /** How people are drawn, see people.ts. The token files hold the style's own choice. */
+  people: PeopleName;
 
   material: Record<MaterialName, Tone>;
 

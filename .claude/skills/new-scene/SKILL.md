@@ -32,7 +32,7 @@ You are the LLM of the scenario engine: you write the scenario, the composer pla
 
 ## Another theme or filter
 
-A theme changes shapes and clothes (`docs/THEMES.md`), a filter changes colors and picture quality (`docs/FILTERS.md`). Any scene works with any pair. To show choices, render the same moment with `--theme <theme> --filter <filter>` and send the pictures; the JSON keeps what the user picks in `theme` and `filter`. A scene in another theme gets its own close-ups in step 5, because the people are drawn differently.
+A theme changes shapes and clothes (`docs/THEMES.md`), a filter changes colors and picture quality (`docs/FILTERS.md`), and `people` is `painted` unless the user wants storybook figures (`docs/PEOPLE.md`). Any scene works with any pair. To show choices, render the same moment with `--theme <theme> --filter <filter>` and send the pictures; the JSON keeps what the user picks in `theme` and `filter`. A scene in another theme gets its own close-ups in step 5, because the people are drawn differently.
 
 ## Beyond the vocabulary
 

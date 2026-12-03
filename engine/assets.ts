@@ -2,15 +2,16 @@
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace } from 'three';
 import type { StyleTokens } from '../styles/schema.ts';
 import type { FilterName } from '../styles/filters/index.ts';
+import type { PeopleName } from '../styles/people.ts';
 import { dressed, type ThemeName } from '../styles/themes.ts';
 
 const assetFiles = import.meta.glob<Record<string, (params?: unknown, tokens?: StyleTokens) => string>>('../assets/{2d,mat,mono}/*/*.ts');
 const tokenFiles = import.meta.glob<{ tokens: StyleTokens }>('../styles/*/tokens.ts');
 
-export async function loadTokens(style: string, theme?: ThemeName, filter?: FilterName): Promise<StyleTokens> {
+export async function loadTokens(style: string, theme?: ThemeName, filter?: FilterName, people?: PeopleName): Promise<StyleTokens> {
   const load = tokenFiles[`../styles/${style}/tokens.ts`];
   if (!load) throw new Error(`Unknown style "${style}"`);
-  return dressed((await load()).tokens, theme, filter);
+  return dressed((await load()).tokens, theme, filter, people);
 }
 
 export async function renderAsset(style: string, asset: string, params: Record<string, unknown> | undefined, tokens: StyleTokens): Promise<string> {

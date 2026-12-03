@@ -9,6 +9,7 @@ import type { SceneConfig } from '../../engine/types.ts';
 import { activeStyles, allStyles } from '../../styles/active.ts';
 import type { StyleTokens } from '../../styles/schema.ts';
 import { dressed, themeNames } from '../../styles/themes.ts';
+import { peopleNames } from '../../styles/people.ts';
 import { filterNames } from '../../styles/filters/index.ts';
 
 const root = new URL('../../', import.meta.url);
@@ -26,8 +27,8 @@ for (const file of globSync('{assets,engine,fx,scenes,scenario}/**/*.ts', { cwd:
 /** The same asset must have the same size and parts in every style. */
 const reference = new Map<string, { size: string; parts: string[] }>();
 
-for (const style of allStyles) for (const [theme, filter] of activeStyles.includes(style) ? [...themeNames.map((n) => [n, 'none'] as const), ...filterNames.slice(1).map((n) => ['pastel', n] as const)] : [['pastel', 'none'] as const]) {
-  const tokens: StyleTokens = dressed((await import(new URL(`styles/${style}/tokens.ts`, root).href)).tokens, theme, filter), plain = theme === 'pastel' && filter === 'none';
+for (const style of allStyles) for (const [theme, filter] of activeStyles.includes(style) ? [...themeNames.map((n) => [n, 'none'] as const), ...filterNames.slice(1).map((n) => ['pastel', n] as const)] : [['pastel', 'none'] as const]) for (const people of activeStyles.includes(style) && filter === 'none' ? peopleNames : [undefined]) {
+  const tokens: StyleTokens = dressed((await import(new URL(`styles/${style}/tokens.ts`, root).href)).tokens, theme, filter, people), plain = theme === 'pastel' && filter === 'none' && people !== 'storybook';
   const colors = new Set((JSON.stringify(tokens).match(/#[0-9a-f]{6}/gi) ?? []).map((c) => c.toUpperCase()));
   const opacities = new Set(Object.values(tokens.shading.opacity));
 
@@ -68,7 +69,7 @@ for (const style of allStyles) for (const [theme, filter] of activeStyles.includ
       // a theme may add a part, such as a long skirt, but motions written for one look must work in all
       else if (missing.length) found.add(`parts missing: ${missing.join(', ')}`);
 
-      for (const p of found) problems.push(`${path} variant ${i}, theme ${theme}, filter ${filter}: ${p}`);
+      for (const p of found) problems.push(`${path} variant ${i}, theme ${theme}, filter ${filter}${people ? `, people ${people}` : ''}: ${p}`);
     });
   }
 }
@@ -91,5 +92,5 @@ for (const { scene, problems: own } of toCheck) {
 }
 
 for (const p of problems) console.log(`FAIL ${p}`);
-console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations in ${themeNames.length} themes and ${filterNames.length} filters, ${scenes} scenes with ${walkers} walkers and ${skaters} skaters checked. Required styles: ${activeStyles.join(', ')}.`);
+console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations in ${themeNames.length} themes, ${filterNames.length} filters and ${peopleNames.length} kinds of people, ${scenes} scenes with ${walkers} walkers and ${skaters} skaters checked. Required styles: ${activeStyles.join(', ')}.`);
 process.exit(problems.length ? 1 : 0);

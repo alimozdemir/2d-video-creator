@@ -3,7 +3,7 @@ import type { Vec } from './gait.ts';
 import { progress, riseAndFall } from './motion.ts';
 import type { Motion } from './types.ts';
 
-type Reach = Extract<Motion, { kind: 'reach' }>;
+type Reach = Omit<Extract<Motion, { kind: 'reach' }>, 'elbow' | 'wrist'> & { elbow: Vec; wrist: Vec };
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const bone = (a: Vec, b: Vec) => ({ angle: Math.atan2(b[1] - a[1], b[0] - a[0]), length: Math.hypot(b[0] - a[0], b[1] - a[1]) });
 

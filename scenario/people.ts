@@ -33,11 +33,11 @@ export function idle(seed: number): Motion[] {
     { part: 'head', kind: 'gesture', degrees: -4 * side, at: [at[1]], duration: 5.5, hold: 0.7 },
   ];
 }
-export const wave = (k: number, at: number[]): Motion[] => [
-  { part: 'armR', kind: 'reach', elbow: [41 * k, 115 * k], wrist: [46 * k, 136 * k], at, duration: 3.4, hold: 0.6, upright: false },
+export const wave = (at: number[]): Motion[] => [
+  { part: 'armR', kind: 'reach', elbow: 'waveElbow', wrist: 'waveWrist', at, duration: 3.4, hold: 0.6, upright: false },
   { part: 'foreR', kind: 'swing', degrees: 16, cycles: 84, at, duration: 3.4 },
 ];
-export const sip = (k: number, look: number, at: number[]): Motion[] => [
-  { part: 'armR', kind: 'reach', elbow: [33 * k, 110 * k], wrist: [(look * 5 + 5.5) * k, 123.5 * k], at, duration: 4, hold: 0.35, turn: 10 },
+export const sip = (look: number, at: number[]): Motion[] => [
+  { part: 'armR', kind: 'reach', elbow: 'sipElbow', wrist: 'sipWrist', at, duration: 4, hold: 0.35, turn: 10 },
   { part: 'head', kind: 'gesture', degrees: look > 0 ? -2 : 2, at: at.map((s) => s + 0.5), duration: 3, hold: 0.3 },
 ];

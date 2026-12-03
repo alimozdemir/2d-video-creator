@@ -5,7 +5,7 @@ Storybook cut-paper look. Warm saturated interior against a deep blue night.
 - **Outline:** none. Forms separate by color contrast. `stroke.detail` is for small marks only (seams, page lines, facial features), in `color.ink` or the material's `shade`.
 - **Shading:** flat fills only, no gradients. Each form is `base` plus ONE hard-edged `shade` shape on its lower right. Add one `light` shape on the upper left only for forms larger than 20 cm.
 - **Shape:** chunky and rounded. Multiply thin parts by `proportions.chunk`. No sharp corners: use at least `radius.s`.
-- **Character:** big head (1/5 of standing height), thick limbs, dot eyes, no nose outline.
+- **People:** `painted` by default: real proportions, modelled faces, soft shading under loose brush strokes (`assets/people/`, `docs/PEOPLE.md`). `storybook` is the older kind: big head (1/5 of standing height), thick limbs, dot eyes, no nose outline.
 - **Color:** neighboring forms use different materials. Accents appear on books and small props only.
 - **Avoid:** texture, hatching, outlines, more than 3 tones per material.
 

@@ -1,6 +1,7 @@
 /** Scene configs are plain data: everything here must survive JSON.stringify. */
 import type { Figure, Rink } from './figure-types.ts';
 import type { StyleName } from '../styles/active.ts';
+import type { PeopleName } from '../styles/people.ts';
 import type { ThemeName } from '../styles/themes.ts';
 import type { FilterName } from '../styles/filters/index.ts';
 
@@ -19,7 +20,7 @@ export type Motion =
    * Moves a jointed arm (`arm`, `fore`, `hand` + L or R) to a new pose at the given seconds and back.
    * elbow and wrist are points in asset units, y up, in the figure's resting pose. `turn` tilts the hand, which otherwise stays upright.
    */
-  | { part: 'armL' | 'armR'; kind: 'reach'; elbow: [number, number]; wrist: [number, number]; at: number[]; duration: number; hold?: number; turn?: number; upright?: boolean }
+  | { part: 'armL' | 'armR'; kind: 'reach'; elbow: [number, number] | string; wrist: [number, number] | string; at: number[]; duration: number; hold?: number; turn?: number; upright?: boolean }
   /** Fairy lights: brightness ripples across the part. `size` is the ripple width in cm. */
   | { part: string; kind: 'twinkle'; amount: number; cycles: number; size: number }
   /** Uneven brightness. Lights with the same `seed` flicker together. */
@@ -92,6 +93,8 @@ export interface SceneConfig {
   style: StyleName;
   /** What people and things look like, see styles/themes.ts. Default pastel. */
   theme?: ThemeName;
+  /** How people are drawn, see styles/people.ts. Default: the style's own, painted in 2d. */
+  people?: PeopleName;
   /** Colors and picture quality, see styles/filters/. Default none. Any scene works in any theme with any filter. */
   filter?: FilterName;
   type: 'interior' | 'exterior';

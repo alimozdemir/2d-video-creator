@@ -4,6 +4,7 @@ import { createFinish, type FinishPass } from '../../engine/finish.ts';
 import { activeStyles } from '../../styles/active.ts';
 import type { StyleTokens } from '../../styles/schema.ts';
 import { filterNames, filters, type FilterName } from '../../styles/filters/index.ts';
+import { peopleNames, peopleStyles, type PeopleName } from '../../styles/people.ts';
 import { dressed, themeNames, themes, type ThemeName } from '../../styles/themes.ts';
 
 const tokenFiles = import.meta.glob<{ tokens: StyleTokens }>('../../styles/*/tokens.ts', { eager: true });
@@ -11,10 +12,10 @@ const styles: Record<string, StyleTokens> = Object.fromEntries(activeStyles.map(
 const modules = import.meta.glob<Record<string, (params: object, tokens?: StyleTokens) => string>>(['../../assets/2d/**/*.ts', '../../assets/mat/**/*.ts', '../../assets/mono/**/*.ts'], { eager: true });
 
 /** `all` puts every asset side by side. */
-const themeViews = [...themeNames, 'all'] as const, filterViews = [...filterNames, 'all'] as const, categories = ['all', ...new Set(catalog.map((a) => a.category))];
+const peopleViews = [...peopleNames, 'all'] as const, themeViews = [...themeNames, 'all'] as const, filterViews = [...filterNames, 'all'] as const, categories = ['all', ...new Set(catalog.map((a) => a.category))];
 const query = new URLSearchParams(location.hash.slice(1));
 const pick = <T extends string>(key: string, options: readonly T[]): T => options.find((o) => o === query.get(key)) ?? options[0];
-const state = { style: pick('style', activeStyles), theme: pick('theme', themeViews), filter: pick('filter', filterViews), category: pick('category', categories), finish: query.get('finish') !== 'off' };
+const state = { style: pick('style', activeStyles), people: pick('people', peopleViews), theme: pick('theme', themeViews), filter: pick('filter', filterViews), category: pick('category', categories), finish: query.get('finish') !== 'off' };
 
 // One WebGL canvas finishes every card, with the same pass the scenes use.
 const STAGE = 300, PAD = 14, ratio = Math.min(2, devicePixelRatio || 1);
@@ -37,14 +38,14 @@ function applyFinish(canvas: HTMLCanvasElement, name: FilterName) {
 const waiting = new Map<Element, () => void>();
 const watcher = new IntersectionObserver((seen) => seen.forEach((e) => { if (e.isIntersecting) { watcher.unobserve(e.target); waiting.get(e.target)?.(); waiting.delete(e.target); } }), { rootMargin: '600px' });
 
-function card(entry: CatalogEntry, theme: ThemeName, filter: FilterName, params: Record<string, unknown>, caption: string): HTMLElement {
+function card(entry: CatalogEntry, people: PeopleName, theme: ThemeName, filter: FilterName, params: Record<string, unknown>, caption: string): HTMLElement {
   const figure = document.createElement('figure'), path = `assets/${state.style}/${entry.category}/${entry.file}.ts`;
   const make = modules[`../../${path}`]?.[exportName(entry.file)];
   if (!make) {
     figure.textContent = `${state.style}: no ${exportName(entry.file)} in ${path}`;
     return figure;
   }
-  const tokens = dressed(styles[state.style], theme, filter), canvas = document.createElement('canvas'), text = document.createElement('figcaption');
+  const tokens = dressed(styles[state.style], theme, filter, people), canvas = document.createElement('canvas'), text = document.createElement('figcaption');
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `${entry.file}, ${themes[theme].label}, ${filters[filter].label}`);
   canvas.style.background = tokens.color.skyBottom;
@@ -94,27 +95,29 @@ function palette(theme: ThemeName, filter: FilterName): HTMLElement {
 }
 
 function render() {
-  history.replaceState(null, '', `#${new URLSearchParams({ style: state.style, theme: state.theme, filter: state.filter, category: state.category, finish: state.finish ? 'on' : 'off' })}`);
+  history.replaceState(null, '', `#${new URLSearchParams({ style: state.style, people: state.people, theme: state.theme, filter: state.filter, category: state.category, finish: state.finish ? 'on' : 'off' })}`);
   watcher.disconnect();
   waiting.clear();
   if (activeStyles.length > 1) buttons('views', activeStyles.map((s) => [s, s] as const), state.style, (v) => { state.style = v as typeof state.style; render(); });
-  buttons('themes', [...themeNames.map((n) => [n, themes[n].label, themes[n].about] as const), ['all', 'Side by side', 'Every asset in all themes']], state.theme, (v) => { state.theme = v as typeof state.theme; if (v === 'all' && state.filter === 'all') state.filter = 'none'; render(); });
-  buttons('filters', [...filterNames.map((n) => [n, filters[n].label, filters[n].about] as const), ['all', 'Side by side', 'Every asset with all filters']], state.filter, (v) => { state.filter = v as typeof state.filter; if (v === 'all' && state.theme === 'all') state.theme = 'pastel'; render(); });
+  buttons('people', [...peopleNames.map((n) => [n, peopleStyles[n].label, peopleStyles[n].about] as const), ['all', 'Side by side', 'Every person in both ways']], state.people, (v) => { state.people = v as typeof state.people; if (v === 'all') { if (state.theme === 'all') state.theme = 'pastel'; if (state.filter === 'all') state.filter = 'none'; state.category = 'characters'; } render(); });
+  buttons('themes', [...themeNames.map((n) => [n, themes[n].label, themes[n].about] as const), ['all', 'Side by side', 'Every asset in all themes']], state.theme, (v) => { state.theme = v as typeof state.theme; if (v === 'all') { if (state.filter === 'all') state.filter = 'none'; if (state.people === 'all') state.people = 'painted'; } render(); });
+  buttons('filters', [...filterNames.map((n) => [n, filters[n].label, filters[n].about] as const), ['all', 'Side by side', 'Every asset with all filters']], state.filter, (v) => { state.filter = v as typeof state.filter; if (v === 'all') { if (state.theme === 'all') state.theme = 'pastel'; if (state.people === 'all') state.people = 'painted'; } render(); });
   buttons('categories', categories.map((c) => [c, c] as const), state.category, (v) => { state.category = v; render(); });
   const box = document.getElementById('finish') as HTMLInputElement, about = document.getElementById('about')!;
   box.checked = state.finish;
   box.onchange = () => { state.finish = box.checked; render(); };
-  const { theme, filter } = state;
+  const { theme, filter } = state, people = state.people === 'all' ? 'painted' : state.people;
   about.replaceChildren(...(theme === 'all' ? ['Every asset in its default look, in all themes.'] : filter === 'all' ? ['Every asset in its default look, with all filters.'] : [themes[theme].about, ...(filter === 'none' ? [] : [filters[filter].about]), palette(theme, filter)]));
   const main = document.getElementById('main')!;
   main.replaceChildren();
   for (const entry of catalog.filter((a) => state.category === 'all' || a.category === state.category)) {
     const title = document.createElement('h2'), row = document.createElement('div');
     title.textContent = entry.file;
-    row.className = theme === 'all' ? 'row four' : filter === 'all' ? 'row compare' : 'row';
-    if (theme === 'all') row.append(...entry.variants.flatMap((v, i) => themeNames.map((n) => card(entry, n, filter as FilterName, v, i ? `${themes[n].label}, variation ${i + 1}` : themes[n].label))));
-    else if (filter === 'all') row.append(...filterNames.map((n) => card(entry, theme, n, entry.variants[0], filters[n].label)));
-    else row.append(...entry.variants.map((v) => card(entry, theme, filter, v, Object.entries(v).map(([k, x]) => `${k}: ${typeof x === 'object' ? JSON.stringify(x) : x}`).join(', ') || 'default')));
+    row.className = theme === 'all' || state.people === 'all' ? 'row four' : filter === 'all' ? 'row compare' : 'row';
+    if (state.people === 'all') row.append(...entry.variants.flatMap((v, i) => [...peopleNames].reverse().map((n) => card(entry, n, theme as ThemeName, filter as FilterName, v, `${peopleStyles[n].label}, variation ${i + 1}`))));
+    else if (theme === 'all') row.append(...entry.variants.flatMap((v, i) => themeNames.map((n) => card(entry, people, n, filter as FilterName, v, i ? `${themes[n].label}, variation ${i + 1}` : themes[n].label))));
+    else if (filter === 'all') row.append(...filterNames.map((n) => card(entry, people, theme, n, entry.variants[0], filters[n].label)));
+    else row.append(...entry.variants.map((v) => card(entry, people, theme, filter, v, Object.entries(v).map(([k, x]) => `${k}: ${typeof x === 'object' ? JSON.stringify(x) : x}`).join(', ') || 'default')));
     main.append(title, row);
   }
   for (const canvas of waiting.keys()) watcher.observe(canvas);

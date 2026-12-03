@@ -1,5 +1,6 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { circle, clipped, d, ellipse, g, hinge, line, path, rect, rig, scaleAbout, svg, times } from '../../kit.ts';
+import { seated } from '../../people/seated.ts';
 import { readerClothes } from '../../eras/interior.ts';
 
 /**
@@ -23,6 +24,7 @@ export function readerArt(t: StyleTokens) {
 
   function reader(params: Partial<ReaderParams> = {}): string {
     const p = { ...defaults, ...params };
+    if (t.people === 'painted') return seated(t, p);
     const c = t.coats[p.top], hair = m[p.hairTone], cover = t.facades[p.book];
 
     // ---- legs: thighs along the seat, shins down, wool socks and slippers

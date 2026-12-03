@@ -5,6 +5,7 @@
  */
 import type { FilterName } from './filters/index.ts';
 import { filtered } from './filters/index.ts';
+import { withPeople, type PeopleName } from './people.ts';
 import type { StyleTokens } from './schema.ts';
 
 export const themeNames = ['pastel', '1900s', '1950s', '1990s'] as const;
@@ -45,5 +46,5 @@ export function inTheme(tokens: StyleTokens, name: ThemeName = 'pastel'): StyleT
   return made.get(name)!;
 }
 
-/** Shapes first, then colors. */
-export const dressed = (tokens: StyleTokens, theme?: ThemeName, filter?: FilterName): StyleTokens => filtered(inTheme(tokens, theme), filter);
+/** People, then shapes, then colors. */
+export const dressed = (tokens: StyleTokens, theme?: ThemeName, filter?: FilterName, people?: PeopleName): StyleTokens => filtered(inTheme(withPeople(tokens, people), theme), filter);

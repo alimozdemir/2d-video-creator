@@ -2,6 +2,7 @@ import type { StyleTokens } from '../../../styles/schema.ts';
 import { circle, d, ellipse, g, line, path, rect, rig, scaleAbout, svg, times } from '../../kit.ts';
 import { legParts, shopping, sideClothes } from '../../eras/clothes.ts';
 import { headdress, isLady, moustache } from '../../eras/hats.ts';
+import { walking } from '../../people/walking.ts';
 
 /**
  * A figure in winter clothes seen from the side, facing right, built to walk.
@@ -29,6 +30,7 @@ export function walkerArt(t: StyleTokens) {
 
   function walker(params: Partial<WalkerParams> = {}): string {
     const p = { ...defaults, ...params };
+    if (t.people === 'painted') return walking(t, p);
     const c = t.coats[p.coat], acc = t.accents[p.accent], hair = m[p.hairTone];
     const k = p.height / 170, child = p.height < 135, q = child ? 21 : 16.5, x = 2, y = -132.5 - q + (child ? 9 : 0);
     const seed = Math.round(p.height) + p.coat * 3 + p.accent, look = { hat: p.hat, hair: p.hair, hairTone: hair, coat: c, accent: acc, child, seed, x, y, r: q, view: 'side' as const, look: 1 }, lady = isLady(look);

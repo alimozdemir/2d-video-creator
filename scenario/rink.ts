@@ -48,7 +48,7 @@ export function composeRink(s: Scenario, problems: string[]): Composed {
     if (x === null) { problems.push(`There is no room for watching group ${i + 1}. Use fewer.`); return; }
     g.members.slice(0, 3).forEach((m, j, all) => {
       const n = (seed += 4), k = heightOf(m, n) / 170, depth = (front ? -985 : 925) - (j % 2) * 6, at = [6 + i * 7, 35 + i * 4];
-      const motions: Motion[] = [...idle(n), ...(j === 0 ? wave(k, at) : [])];
+      const motions: Motion[] = [...idle(n), ...(j === 0 ? wave(at) : [])];
       put('characters/townsperson', x + (j - (all.length - 1) / 2) * 62, depth, { params: standing(m, n, front ? { view: 'back' } : { look: x > 0 ? -0.4 : 0.4 }), scale: 1 - depth * 0.000118, shadow: 27 * k, motions });
     });
   });
@@ -96,7 +96,7 @@ export function composeRink(s: Scenario, problems: string[]): Composed {
   return {
     problems,
     scene: {
-      name: s.name, style: '2d', theme: s.theme, filter: s.filter, type: 'exterior', loopSeconds: 60, size: { width: 1920, height: 1080 },
+      name: s.name, style: '2d', theme: s.theme, filter: s.filter, people: s.people, type: 'exterior', loopSeconds: 60, size: { width: 1920, height: 1080 },
       camera: { width: W, depth: 3000, drift: { x: 40, y: 6, cyclesX: 1, cyclesY: 2 } },
       layers: [{ id: 'sky', z: -9000 }, { id: 'city', z: -1100 }, { id: 'back', z: 0 }, { id: 'square', z: 0 }, { id: 'air', z: 0 }],
       placements: [{ asset: 'architecture/plaza', params: { width: W + 600, depth: 880 }, layer: 'back', x: 0, y: -24, z: -10000 }, ...placements], fx, rink, figures,

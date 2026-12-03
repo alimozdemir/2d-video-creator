@@ -212,7 +212,7 @@ function composeSquare(s: Scenario, problems: string[]): Composed {
     const n = 3 + i * 2, z = plane(y), steams = q.goods === 'glogg' || q.goods === 'sausage', params = { goods: q.goods, sign: q.sign, seed: n, width };
     const flicker = q.goods === 'candles' ? { seed: n, strength: 0.1 } : undefined;
     put('furniture/market-stall', x, y, { params: { ...params, part: 'back' }, z: z - 0.3, scale, shadow: width * 0.5 });
-    put('characters/townsperson', x + w * 0.1, y + 30, { params: standing({ ...q.vendor, age: 'adult' }, n, { apron: true }), z: z - 0.2, motions: [...idle(n * 5), ...(i % 3 === 0 ? wave(heightOf({ ...q.vendor, age: 'adult' }, n) / 170, [8 + i * 5, 37 + i * 3]) : [])] });
+    put('characters/townsperson', x + w * 0.1, y + 30, { params: standing({ ...q.vendor, age: 'adult' }, n, { apron: true }), z: z - 0.2, motions: [...idle(n * 5), ...(i % 3 === 0 ? wave([8 + i * 5, 37 + i * 3]) : [])] });
     put('furniture/market-stall', x, y, { params: { ...params, part: 'front' }, z: z - 0.1, scale, hide: steams ? ['steam'] : [], motions: twinkle(0.3, 17 + (n % 5), 34) });
     pool(x, y - 14, w * 1.84, 184, 0.75, z - 0.4, flicker);
     pool(x, y + 160 * scale, w * 1.5, 380, 0.36, z - 0.05, flicker);
@@ -248,13 +248,13 @@ function composeSquare(s: Scenario, problems: string[]): Composed {
     const n = g.members.length, row = g.row === 'front' && g.doing === 'watching' ? front : middle;
     const w = { drinking: 232, chatting: 168, playing: n === 1 ? 250 : 330, watching: 72 * n + 20 }[g.doing], x = row.place(w, g.side, 14, row === front ? middle.taken : counters), y = row === front ? 56 : groundRow[i % 2], t = 4 + i * 6;
     if (x === null) { problems.push(`There is no room for group ${i + 1} (${g.doing}) in the ${g.row} row. Use fewer groups or middle-row props, or wider framing.`); return; }
-    if (g.doing === 'watching') g.members.forEach((m, j) => person(x + (j - (n - 1) / 2) * 76, y - (j % 2) * 4, m, { view: 'back' }, (k) => (m.age === 'child' ? wave(k, [t + 5, t + 33]) : []), row === front ? 'near' : 'square'));
+    if (g.doing === 'watching') g.members.forEach((m, j) => person(x + (j - (n - 1) / 2) * 76, y - (j % 2) * 4, m, { view: 'back' }, (k) => (m.age === 'child' ? wave([t + 5, t + 33]) : []), row === front ? 'near' : 'square'));
     else if (g.doing === 'playing') {
       put('props/snowman', x, y, { scale: 1.05, shadow: 50 });
-      g.members.forEach((m, j) => person(x + (j ? 90 : -88), y - 7, m, { look: j ? -0.8 : 0.8 }, (k) => wave(k, [t + j * 4, t + 30 + j * 5])));
+      g.members.forEach((m, j) => person(x + (j ? 90 : -88), y - 7, m, { look: j ? -0.8 : 0.8 }, (k) => wave([t + j * 4, t + 30 + j * 5])));
     } else g.members.slice(0, 2).forEach((m, j) => {
       const look = j ? -0.8 : 0.8, cup = g.doing === 'drinking';
-      person(x + (j ? 1 : -1) * (cup ? 50 : 44), y + (j ? 0 : 2), m, { look, hold: cup ? 'cup' : 'none' }, (k) => (cup ? sip(k, look, j ? [t + 9, t + 22] : [t, t + 31]) : j ? [] : wave(k, [t + 14])));
+      person(x + (j ? 1 : -1) * (cup ? 50 : 44), y + (j ? 0 : 2), m, { look, hold: cup ? 'cup' : 'none' }, (k) => (cup ? sip(look, j ? [t + 9, t + 22] : [t, t + 31]) : j ? [] : wave([t + 14])));
     });
     if (g.doing === 'drinking') {
       put('props/barrel-table', x, y + 11, { scale: 1.08, shadow: 42 });
@@ -280,7 +280,7 @@ function composeSquare(s: Scenario, problems: string[]): Composed {
   return {
     problems,
     scene: {
-      name: s.name, style: '2d', theme: s.theme, filter: s.filter, type: 'exterior', loopSeconds: 60, size: { width: 1920, height: 1080 },
+      name: s.name, style: '2d', theme: s.theme, filter: s.filter, people: s.people, type: 'exterior', loopSeconds: 60, size: { width: 1920, height: 1080 },
       camera: { width: W, depth: 3000, drift: { x: W * 0.019, y: 8, cyclesX: 1, cyclesY: 2 } },
       layers: [{ id: 'sky', z: -9000 }, { id: 'roofs', z: -2500 }, { id: 'houses', z: -600 }, { id: 'square', z: 0 }, { id: 'near', z: 350 }, { id: 'air', z: 0 }],
       placements, fx,

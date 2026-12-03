@@ -49,7 +49,7 @@ export interface LoadedScene {
 export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, { pixelRatio = 1, detail = 1 } = {}): Promise<LoadedScene> {
   // a round trip through JSON keeps scene configs honest: plain data only
   const config: SceneConfig = JSON.parse(JSON.stringify(source));
-  const tokens = await loadTokens(config.style, config.theme, config.filter);
+  const tokens = await loadTokens(config.style, config.theme, config.filter, config.people);
   const { width, height } = config.size;
   const viewW = config.camera.width, viewH = (viewW * height) / width;
   checkConfig(config);
@@ -220,7 +220,8 @@ async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pix
   const limbs: Limb[] = [];
   const pivot = (name: string): Vec => (parts.find((q) => q.name === name) ?? fail(`${p.asset}: no part "${name}"`)).pivot;
   for (const arm of ['armL', 'armR'] as const) {
-    const reaches = motions.filter((m) => m.kind === 'reach').filter((m) => m.part === arm);
+    // a goal can be an empty part of the drawing, such as `sipWrist`, so it fits every kind of figure
+    const spot = (q: Vec | string): Vec => (typeof q === 'string' ? pivot(q) : q), reaches = motions.filter((m) => m.kind === 'reach').filter((m) => m.part === arm).map((m) => ({ ...m, elbow: spot(m.elbow), wrist: spot(m.wrist) }));
     if (!reaches.length) continue;
     const names = limbParts(arm), [s, e, w] = names.map(pivot), joints = names.map(nodeFor);
     limbs.push((phase, loop) => {

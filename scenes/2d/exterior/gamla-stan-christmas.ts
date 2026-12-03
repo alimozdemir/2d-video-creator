@@ -45,16 +45,16 @@ type Look = Record<string, unknown>;
 const size = (look: Look) => ((look.height as number | undefined) ?? 170) / 170;
 
 /** Raise the right hand, wave a few times, lower it again. */
-function wave(k: number, at: number[]): Motion[] {
+function wave(at: number[]): Motion[] {
   return [
-    { part: 'armR', kind: 'reach', elbow: [41 * k, 115 * k], wrist: [46 * k, 136 * k], at, duration: 3.4, hold: 0.6, upright: false },
+    { part: 'armR', kind: 'reach', elbow: 'waveElbow', wrist: 'waveWrist', at, duration: 3.4, hold: 0.6, upright: false },
     { part: 'foreR', kind: 'swing', degrees: 16, cycles: 84, at, duration: 3.4 },
   ];
 }
 /** Lift the cup to the mouth, drink, lower it. The head comes down a little to meet it. */
-function sip(k: number, look: number, at: number[]): Motion[] {
+function sip(look: number, at: number[]): Motion[] {
   return [
-    { part: 'armR', kind: 'reach', elbow: [33 * k, 110 * k], wrist: [(look * 5 + 5.5) * k, 123.5 * k], at, duration: 4, hold: 0.35, turn: 10 },
+    { part: 'armR', kind: 'reach', elbow: 'sipElbow', wrist: 'sipWrist', at, duration: 4, hold: 0.35, turn: 10 },
     { part: 'head', kind: 'gesture', degrees: look > 0 ? -2 : 2, at: at.map((s) => s + 0.5), duration: 3, hold: 0.3 },
   ];
 }
@@ -91,7 +91,7 @@ function stall(x: number, y: number, params: Look & { width: number }, vendor: L
   const steams = params.goods === 'glogg' || params.goods === 'sausage';
   placements.push(
     { asset: 'furniture/market-stall', params: { ...params, part: 'back' }, layer: 'square', x, y, z: z - 0.3, scale, shadow: params.width * 0.5 },
-    { asset: 'characters/townsperson', params: { apron: true, ...vendor }, layer: 'square', x: x + w * 0.1, y: y + 30, z: z - 0.2, motions: [...idle(seed * 5), ...(params.goods === 'glogg' ? wave(1, [8, 37]) : [])] },
+    { asset: 'characters/townsperson', params: { apron: true, ...vendor }, layer: 'square', x: x + w * 0.1, y: y + 30, z: z - 0.2, motions: [...idle(seed * 5), ...(params.goods === 'glogg' ? wave([8, 37]) : [])] },
     { asset: 'furniture/market-stall', params: { ...params, part: 'front' }, layer: 'square', x, y, z: z - 0.1, scale, hide: steams ? ['steam'] : [], motions: [{ part: 'lights', kind: 'twinkle', amount: 0.3, cycles: 17 + (seed % 5), size: 34 }] },
   );
   // only the candle stall flickers, the others have electric bulbs
@@ -151,16 +151,16 @@ fx.push({ type: 'light', layer: 'square', z: -240, x: 62, y: 190, width: 680, he
 // ---- groups on the square ----------------------------------------------------
 /** Two people with cups who face each other and never drink at the same moment. */
 function pair(x: number, y: number, a: Look, b: Look, at: number) {
-  person(x - 48, y + 2, { ...a, hold: 'cup', look: 0.8 }, { extra: sip(1, 0.8, [at, at + 31]) });
-  person(x + 48, y, { ...b, hold: 'cup', look: -0.8 }, { extra: sip(1, -0.8, [at + 9, at + 22]) });
+  person(x - 48, y + 2, { ...a, hold: 'cup', look: 0.8 }, { extra: sip(0.8, [at, at + 31]) });
+  person(x + 48, y, { ...b, hold: 'cup', look: -0.8 }, { extra: sip(-0.8, [at + 9, at + 22]) });
 }
 pair(-558, 216, { coat: 1, accent: 1, hat: 'beanie', hair: 'short', seed: 3 }, { coat: 0, accent: 5, hat: 'bobble', hairTone: 'straw' }, 5);
 pair(-806, 174, { coat: 3, accent: 0, hat: 'fur', hair: 'short', seed: 6 }, { coat: 4, accent: 1, hat: 'hood', hairTone: 'wood' }, 14);
 pair(1240, 198, { coat: 5, accent: 0, hat: 'fur', hair: 'short', seed: 15 }, { coat: 1, accent: 1, hat: 'bobble', hairTone: 'straw' }, 25);
 // a child greets the straw goat, two more play by the snowman
-person(-396, 176, { height: 104, coat: 4, accent: 1, hat: 'bobble', hairTone: 'wood', view: 'back' }, { extra: wave(104 / 170, [12, 44]) });
-person(924, 166, { height: 104, coat: 0, accent: 3, hat: 'bobble', hair: 'short', look: 0.8 }, { extra: wave(104 / 170, [21]) });
-person(1096, 160, { height: 112, coat: 2, accent: 0, hat: 'bobble', hair: 'braid', hairTone: 'straw', look: -0.8 }, { extra: wave(112 / 170, [24.5]) });
+person(-396, 176, { height: 104, coat: 4, accent: 1, hat: 'bobble', hairTone: 'wood', view: 'back' }, { extra: wave([12, 44]) });
+person(924, 166, { height: 104, coat: 0, accent: 3, hat: 'bobble', hair: 'short', look: 0.8 }, { extra: wave([21]) });
+person(1096, 160, { height: 112, coat: 2, accent: 0, hat: 'bobble', hair: 'braid', hairTone: 'straw', look: -0.8 }, { extra: wave([24.5]) });
 // listening to the choir
 person(-176, 178, { height: 172, coat: 3, accent: 5, hat: 'beanie', view: 'back', hair: 'short' });
 person(326, 166, { coat: 0, accent: 1, hat: 'bobble', view: 'back', hairTone: 'straw' });

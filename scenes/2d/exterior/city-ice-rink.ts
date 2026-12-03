@@ -51,22 +51,22 @@ const idle = (seed: number): Motion[] => [
   { part: 'head', kind: 'gesture', degrees: seed % 2 ? 5 : -5, at: [(seed * 7) % 17, 38 + (seed * 5) % 14], duration: 4.5, hold: 0.6 },
 ];
 const person = (x: number, depth: number, seed: number, look: Record<string, unknown>, extra: Motion[] = []) => put('characters/townsperson', x, depth, { params: { seed, ...look }, scale: 1 - depth * 0.000118, shadow: 27 * (((look.height as number | undefined) ?? 170) / 170), motions: [...idle(seed), ...extra] });
-/** Raise the right hand, wave, lower it. `k` is the figure's height over 170. */
-const wave = (k: number, at: number[]): Motion[] => [{ part: 'armR', kind: 'reach', elbow: [41 * k, 115 * k], wrist: [46 * k, 136 * k], at, duration: 3.4, hold: 0.6, upright: false }, { part: 'foreR', kind: 'swing', degrees: 16, cycles: 84, at, duration: 3.4 }];
+/** Raise the right hand, wave, lower it. */
+const wave = (at: number[]): Motion[] => [{ part: 'armR', kind: 'reach', elbow: 'waveElbow', wrist: 'waveWrist', at, duration: 3.4, hold: 0.6, upright: false }, { part: 'foreR', kind: 'swing', degrees: 16, cycles: 84, at, duration: 3.4 }];
 // watching from the far side, faces toward the ice
 person(-430, 925, 3, { coat: 1, accent: 0, hat: 'beanie', hair: 'short', look: 0.4 });
-person(-374, 920, 8, { coat: 4, accent: 5, hat: 'bobble', hairTone: 'straw', look: 0.3 }, wave(1, [13]));
+person(-374, 920, 8, { coat: 4, accent: 5, hat: 'bobble', hairTone: 'straw', look: 0.3 }, wave([13]));
 person(330, 935, 5, { coat: 3, accent: 1, hat: 'fur', hair: 'short', look: -0.4 });
-person(384, 930, 10, { height: 112, coat: 0, accent: 3, hat: 'bobble', hair: 'braid', hairTone: 'straw', look: -0.4 }, wave(112 / 170, [34]));
+person(384, 930, 10, { height: 112, coat: 0, accent: 3, hat: 'bobble', hair: 'braid', hairTone: 'straw', look: -0.4 }, wave([34]));
 // queue at the skate hut and at the chocolate hut
 person(-1215, -330, 7, { view: 'back', coat: 2, accent: 5, hat: 'bobble', hairTone: 'wood' });
 person(-1290, -345, 12, { view: 'back', coat: 5, accent: 3, hat: 'beanie', hair: 'short', height: 180 });
 person(1130, -330, 9, { view: 'back', coat: 0, accent: 5, hat: 'bobble', hairTone: 'straw' });
 person(1205, -335, 14, { view: 'back', coat: 3, accent: 1, hat: 'fur', hair: 'short', height: 180 });
 // two friends with hot chocolate, and a parent watching from the front
-person(560, -985, 6, { coat: 4, accent: 1, hat: 'hood', hairTone: 'hair', hold: 'cup', look: 0.8 }, [{ part: 'armR', kind: 'reach', elbow: [33, 110], wrist: [9.5, 123.5], at: [9, 40], duration: 4, hold: 0.35, turn: 10 }]);
-person(654, -990, 15, { coat: 1, accent: 5, hat: 'bobble', hairTone: 'straw', hold: 'cup', look: -0.8 }, [{ part: 'armR', kind: 'reach', elbow: [33, 110], wrist: [1.5, 123.5], at: [22, 51], duration: 4, hold: 0.35, turn: 10 }]);
-person(-560, -985, 11, { view: 'back', coat: 5, accent: 0, hat: 'beanie', hair: 'short', height: 178 }, wave(178 / 170, [27]));
+person(560, -985, 6, { coat: 4, accent: 1, hat: 'hood', hairTone: 'hair', hold: 'cup', look: 0.8 }, [{ part: 'armR', kind: 'reach', elbow: 'sipElbow', wrist: 'sipWrist', at: [9, 40], duration: 4, hold: 0.35, turn: 10 }]);
+person(654, -990, 15, { coat: 1, accent: 5, hat: 'bobble', hairTone: 'straw', hold: 'cup', look: -0.8 }, [{ part: 'armR', kind: 'reach', elbow: 'sipElbow', wrist: 'sipWrist', at: [22, 51], duration: 4, hold: 0.35, turn: 10 }]);
+person(-560, -985, 11, { view: 'back', coat: 5, accent: 0, hat: 'beanie', hair: 'short', height: 178 }, wave([27]));
 // passers-by on the far pavement
 for (const [y, right, offset, look] of [
   [806, true, 0.1, { coat: 2, accent: 3, hat: 'bobble', hold: 'bag' }], [802, true, 0.112, { coat: 1, accent: 0, hat: 'beanie', hair: 'short', beard: true, height: 180 }], [794, false, 0.45, { coat: 0, accent: 5, hat: 'hood', hold: 'gift' }], [797, false, 0.8, { coat: 3, accent: 1, hat: 'fur', hair: 'short', length: 1, height: 180 }],

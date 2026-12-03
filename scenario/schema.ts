@@ -4,6 +4,7 @@
  * The descriptions below are part of the prompt, so write them for the LLM.
  */
 import { z } from 'zod';
+import { peopleNames, peopleStyles } from '../styles/people.ts';
 import { themeNames, themes } from '../styles/themes.ts';
 import { filterNames, filters } from '../styles/filters/index.ts';
 
@@ -72,6 +73,7 @@ export const Scenario = z.object({
   framing: z.enum(['wide', 'medium', 'close']).describe('wide shows whole houses and a large square. medium shows the stalls and people larger. close is intimate, with few things. Use wide when the center is an ice rink.'),
   theme: z.enum(themeNames).describe(`What people, stalls, lamps and buildings look like. Use pastel unless the request names an era. ${themeNames.map((n) => `${n}: ${themes[n].about}`).join(' ')}`),
   filter: z.enum(filterNames).describe(`Colors and film effects over the finished picture, chosen apart from the theme. Use none unless the request names a kind of film or print, or a mood that one of these fits. ${filterNames.map((n) => `${n}: ${filters[n].about}`).join(' ')}`),
+  people: z.enum(peopleNames).default('painted').describe(`How people are drawn. Use painted unless the request asks for storybook or toy-like figures. ${peopleNames.map((n) => `${n}: ${peopleStyles[n].about}`).join(' ')}`),
   setting: z.object({
     background: z.enum(['street', 'park']).describe('street: the buildings listed below. park: lit trees and lamps with distant roofs, buildings is ignored and may be empty.'),
     ground: z.enum(['cobbles', 'snow']).describe('cobbles with snow drifts, or a snowy square. An ice rink always lies on snow.'),

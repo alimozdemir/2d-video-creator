@@ -1,4 +1,5 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
+import { singer } from '../../people/singer.ts';
 import { circle, d, ellipse, g, line, path, rect, rig, scaleAbout, svg, times } from '../../kit.ts';
 
 /** Singer in a Lucia procession: white gown, red sash, candles. */
@@ -9,6 +10,7 @@ export function luciaArt(t: StyleTokens) {
   const m = t.material, c = m.ceramic, o = t.shading.opacity;
   function lucia(params: Partial<LuciaParams> = {}): string {
     const p = { ...defaults, ...params };
+    if (t.people === 'painted') return singer(t, p);
     const k = p.height / 150, hair = m[p.hairTone];
     const flame = (x: number, y: number, halo: number) => circle(x, y, halo, t.color.glow, { opacity: o.glow }) + ellipse(x, y, 2.2, 4.2, t.color.glow) + ellipse(x, y + 0.8, 1.3, 2.8, t.color.bulb);
     let torso = path('M-12 -112Q-21 -108 -23 -84L-33 -2Q0 5 33 -2L23 -84Q21 -108 12 -112Z', c.light) + path('M12 -112Q21 -108 23 -84L33 -2Q24 1 13 1Q16 -70 6 -112Z', c.base);

@@ -35,7 +35,7 @@ Rules that keep every scene working in every theme:
 ## Add one
 
 1. Add it to `styles/themes.ts`.
-2. Give it its branch in each file of `assets/eras/`. A drawing without one falls back to the last branch, so look at the whole gallery "Side by side".
+2. Give it its branch in `assets/people/outfit.ts` (painted people) and in each file of `assets/eras/`. A drawing without one falls back to the last branch, so look at the whole gallery "Side by side".
 3. Dress the skaters in `engine/figure-pose.ts`.
 4. Look at `gamla-stan-christmas`, `city-ice-rink` and a close-up of a walker, then run `npm run look -- <scene> --theme <name> --motion` and `npm run validate`.
 

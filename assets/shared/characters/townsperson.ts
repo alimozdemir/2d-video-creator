@@ -2,6 +2,7 @@ import type { StyleTokens } from '../../../styles/schema.ts';
 import { circle, d, ellipse, g, line, path, rect, rig, rng, scaleAbout, svg, times } from '../../kit.ts';
 import { frontClothes, shopping } from '../../eras/clothes.ts';
 import { headdress, isLady, moustache } from '../../eras/hats.ts';
+import { standing } from '../../people/standing.ts';
 
 /** A standing figure in winter clothes. Children are the same asset with a smaller height. */
 export interface TownspersonParams {
@@ -27,6 +28,7 @@ export function townspersonArt(t: StyleTokens) {
   const m = t.material;
   function townsperson(params: Partial<TownspersonParams> = {}): string {
     const p = { ...defaults, ...params };
+    if (t.people === 'painted') return standing(t, p);
     const r = rng(p.seed);
     const c = t.coats[p.coat], acc = t.accents[p.accent], hair = m[p.hairTone];
     const child = p.height < 135;
@@ -129,7 +131,8 @@ export function townspersonArt(t: StyleTokens) {
 
     const sized = (part: string) => scaleAbout(part, hy + hr, t.proportions.headRatio / 0.2);
     const body = rig('legs', [0, -60], legs) + rig('hairBack', [0, hy + hr], sized(hairBack), 'head') + rig('torso', [0, -60], torso) + armL + rig('head', [0, hy + hr], sized(head), 'torso') + armR + (era?.cape ? rig('torso', [0, -60], era.cape) : '');
-    return svg(120 * k, (H + 14) * k, g(body, { transform: `scale(${Math.round(k * 1000) / 1000})` }));
+    const spots = rig('waveElbow', [41, -115], '') + rig('waveWrist', [46, -136], '') + rig('sipElbow', [33, -110], '') + rig('sipWrist', [p.look * 5 + 5.5, -123.5], '');
+    return svg(120 * k, (H + 14) * k, g(body + spots, { transform: `scale(${Math.round(k * 1000) / 1000})` }));
   }
 
   return { townsperson };

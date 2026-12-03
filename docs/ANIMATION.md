@@ -50,7 +50,7 @@ All motions live in `engine/types.ts`. Cycles are whole numbers per loop.
 | Shifting weight | `sway` on `torso` | under 1° |
 | Looking aside | `gesture` on `head` with `hold` | turn, rest there for seconds, return. Constant head swinging looks mechanical |
 | Waving | `reach` + `swing` on `foreR`, same `at` and `duration` | raise, wave a few times, lower. Never wave all the time |
-| Lifting a cup | `reach` on `armR` | the hand stays upright by itself, `turn` tilts it at the mouth |
+| Lifting a cup | `reach` on `armR` | the hand stays upright by itself, `turn` tilts it at the mouth. Goals are empty parts of the figure: `sipElbow`, `sipWrist`, `waveElbow`, `waveWrist`. Never type coordinates: painted and storybook people have their mouths at different heights |
 | Walking | `travel` with `gait`, asset `characters/walker` | see below |
 | Singing together | `swing` with one shared phase | a choir moves as one |
 | Flame | `flicker` | give its `light` effect the same `seed`, so glow and flame agree |

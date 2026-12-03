@@ -24,12 +24,13 @@ export async function findPops(scene: LoadedScene, canvas: HTMLCanvasElement, re
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, now);
     const next = change.shift()!.fill(0);
     change.push(next);
-    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+    // every row: a straight edge that rises one pixel per frame would otherwise show only every second frame
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x += 2) {
       const at = (y * w + x) * 4;
       next[Math.floor(y / TILE) * cols + Math.floor(x / TILE)] += Math.abs(now[at] - before[at]) + Math.abs(now[at + 1] - before[at + 1]) + Math.abs(now[at + 2] - before[at + 2]);
     }
     if (i >= 1) for (let k = 0; k < next.length; k++) {
-      const size = change[1][k] / (TILE * TILE * 0.75), around = Math.max(change[0][k], next[k]) / (TILE * TILE * 0.75);
+      const size = change[1][k] / (TILE * TILE * 1.5), around = Math.max(change[0][k], next[k]) / (TILE * TILE * 1.5);
       if (size > 6 && size > around * 3) found.push({ t: (i - 1) / fps, x: ((k % cols) + 0.5) * TILE, y: h - (Math.floor(k / cols) + 0.5) * TILE, size });
     }
     if (i % 30 === 0) { report(Math.max(0, i) / frames); await breathe(); }

@@ -62,6 +62,7 @@ npm run scenario -- "quiet evenings in the old town" --count 5
 Defined in `scenario/schema.ts`; the descriptions there are part of the prompt.
 
 - **Framing:** wide, medium or close.
+- **People:** `painted` (default) or `storybook`, see [PEOPLE.md](PEOPLE.md).
 - **Theme:** what people and things look like, see [THEMES.md](THEMES.md). `pastel` unless you name an era.
 - **Filter:** colors and film effects, see [FILTERS.md](FILTERS.md). `none` unless you name a kind of film or print, or a mood.
 - **Setting:** street or park, cobbles or snow, dusk, evening or late night, clear, light or heavy snow, fog, string lights.
