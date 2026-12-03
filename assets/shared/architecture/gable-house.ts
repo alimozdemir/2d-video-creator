@@ -187,7 +187,12 @@ export function gableHouseArt(t: StyleTokens) {
         s += path(d`M${cx - 26} ${by}L${cx} ${by - 22}L${cx + 26} ${by}h-7L${cx} ${by - 15}L${cx - 19} ${by}Z`, m.falu.base);
         s += times(7, (i) => { const k = i - 3, y = by - 22 + Math.abs(k) * 7; return rect(cx + k * 8 - 1.6, y - 15, 3.2, 16, m.paper.light) + ellipse(cx + k * 8, y - 19, 2.2, 4, t.color.bulb) + circle(cx + k * 8, y - 18, 6, t.color.bulb, { opacity: o.glow }); });
       } else if (kind < 0.9) { // someone looking out
-        s += path(d`M${cx - 20} ${top + h}q0 -38 20 -38t20 38Z`, m.woodDark.base) + circle(cx, top + h - 48, 12, m.woodDark.base);
+        const by = top + h;
+        if (t.people === 'storybook') s += path(d`M${cx - 20} ${by}q0 -38 20 -38t20 38Z`, m.woodDark.base) + circle(cx, by - 48, 12, m.woodDark.base);
+        else { // against the light: head, neck and sloping shoulders, with a lit edge toward the room
+          const q = Math.round(cx) % 2 ? 1 : -1, bust = d`M${cx - 21} ${by}C${cx - 21} ${by - 20} ${cx - 17} ${by - 27} ${cx - 5} ${by - 31}V${by - 38}C${cx - 10} ${by - 43} ${cx - 10} ${by - 60} ${cx + q} ${by - 61}C${cx + 10} ${by - 60} ${cx + 10} ${by - 43} ${cx + 5} ${by - 38}V${by - 31}C${cx + 17} ${by - 27} ${cx + 21} ${by - 20} ${cx + 21} ${by}Z`;
+          s += (q > 0 ? path(d`M${cx - 10} ${by - 49}C${cx - 12} ${by - 64} ${cx + 12} ${by - 66} ${cx + 10} ${by - 48}C${cx + 14} ${by - 38} ${cx + 12} ${by - 30} ${cx + 9} ${by - 27}H${cx - 10}C${cx - 13} ${by - 33} ${cx - 12} ${by - 40} ${cx - 10} ${by - 49}Z`, m.woodDark.shade) : '') + path(bust, m.woodDark.base) + path(d`M${cx + 3} ${by - 30}C${cx + 14} ${by - 27} ${cx + 21} ${by - 20} ${cx + 21} ${by}H${cx + 8}C${cx + 10} ${by - 14} ${cx + 8} ${by - 24} ${cx + 3} ${by - 30}Z`, m.woodDark.shade) + line(d`M${cx - 20} ${by - 4}C${cx - 19} ${by - 20} ${cx - 15} ${by - 26} ${cx - 6} ${by - 30}M${cx - 7.6} ${by - 45}C${cx - 8.6} ${by - 54} ${cx - 5} ${by - 59} ${cx} ${by - 60}`, m.woodDark.light, 1.4);
+        }
       } else s += path(d`M${cx - 9} ${top + h}v-15h18v15Z`, m.pot.base) + times(7, (i) => ellipse(cx + (i - 3) * 5, top + h - 24 - (i % 3) * 7, 5, 9, i % 2 ? m.leaf.shade : m.leaf.base));
     } else {
       s += rect(x, top + h * 0.5, w, h * 0.5, t.color.skyBottom, 0, { opacity: o.glow });

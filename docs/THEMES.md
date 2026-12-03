@@ -23,7 +23,7 @@ Pairs that suit each other: `1900s` with the filter `1900s`, `1950s` with `vinta
 
 - `styles/themes.ts` lists the themes and their general rules: rounded corners (`corners`), straight cuts instead of curves (`cut`), head size and limb thickness. `assets/finish.ts` applies the first two to every asset, so a new asset follows the theme without extra work.
 - A drawing asks `t.theme` when it needs another shape. Those shapes are in `assets/eras/`: `clothes.ts`, `hats.ts`, `street.ts`, `stalls.ts`, `buildings.ts`, `interior.ts`.
-- Skaters turn in 3D, so their clothes are in `engine/figure-pose.ts` and `engine/figure-draw.ts`.
+- Storybook skaters have their clothes in `engine/figure-pose.ts` and `engine/figure-draw.ts`. Painted ones wear what `assets/people/outfit.ts` says.
 
 Rules that keep every scene working in every theme:
 
@@ -36,7 +36,7 @@ Rules that keep every scene working in every theme:
 
 1. Add it to `styles/themes.ts`.
 2. Give it its branch in `assets/people/outfit.ts` (painted people) and in each file of `assets/eras/`. A drawing without one falls back to the last branch, so look at the whole gallery "Side by side".
-3. Dress the skaters in `engine/figure-pose.ts`.
+3. Painted skaters take their clothes from `outfit.ts`. Dress the storybook ones in `engine/figure-pose.ts`.
 4. Look at `gamla-stan-christmas`, `city-ice-rink` and a close-up of a walker, then run `npm run look -- <scene> --theme <name> --motion` and `npm run validate`.
 
 ## Limits

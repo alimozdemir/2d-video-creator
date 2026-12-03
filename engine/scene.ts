@@ -7,6 +7,7 @@ import { reachPose } from './arm.ts';
 import { createFinish, grainFrame } from './finish.ts';
 import { filters } from '../styles/filters/index.ts';
 import { createFigure } from './figure-draw.ts';
+import { createPaintedFigure } from './skater-paint.ts';
 import { bodyDrop, legPose, type LegShape, type Vec } from './gait.ts';
 import { material, roleColor, planeVertex, shadowFragment } from './materials.ts';
 import { applyMotion, wave, type Pose } from './motion.ts';
@@ -106,7 +107,7 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
   });
 
   // figures slot into their layer by the height they stand on, so they pass behind and in front of things
-  const rink = config.rink, figures = (rink ? config.figures ?? [] : []).map((f, i) => createFigure(f, rink!, tokens, config.loopSeconds, i));
+  const rink = config.rink, figures = (rink ? config.figures ?? [] : []).map((f, i) => (tokens.people === 'painted' ? createPaintedFigure : createFigure)(f, rink!, tokens, config.loopSeconds, i));
   const slots: { z: number; order: number }[] = [];
   let iceOrder = 0;
   if (rink) {
@@ -170,7 +171,7 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
     },
     setLayerVisible(id, visible) { layerOf(id).group.visible = visible; },
     dispose() {
-      scene.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); o.material.uniforms.map?.value.dispose(); o.material.dispose(); } });
+      scene.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); for (const m of [o.material].flat() as ShaderMaterial[]) { m.uniforms.map?.value.dispose(); m.dispose(); } } });
       pass?.dispose();
       picture?.dispose();
       renderer.dispose();

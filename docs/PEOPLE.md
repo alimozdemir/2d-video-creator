@@ -28,7 +28,18 @@ A form is painted in this order: base tone, a gradient that turns it away from t
 
 Coordinates in these files are `[x, height above the ground]` for a person of 170 cm. A third value `1` marks a sharp corner.
 
-Skaters turn in 3D, so they are painted by the shader in `engine/figure-draw.ts` with the bones in `engine/figure-pose.ts`.
+Skaters turn all the way round, so they are real 3D bodies. They wear the same outfits from `outfit.ts` and have the same measurements from `body.ts`:
+
+| File in `engine/` | Holds |
+|---|---|
+| `figure-pose.ts` | `skeleton`: the joints of every skater. `pose`: the storybook body |
+| `skater-body.ts` | Surfaces around the joints: coat, skirt, sleeves, trousers, skates, head, hair, hats |
+| `skater-paint.ts` | Paints them: light, brush strokes, folds, buttons, lapels, faces, ink outline, reflection |
+| `figure-draw.ts` | The storybook skaters |
+
+- Cloth below the hips is a ring around both legs at each height (`ringAt`), so a long skirt follows a kicked-back leg and lies over the knees on a bench.
+- `(u, v)` on a coat is (distance from the front middle, height above the ground) as in `standing.ts`, so buttons and pockets use the same numbers.
+- A body and its ink outline are two passes of one mesh. Keep it that way: as two objects, figures at the same depth paint over each other.
 
 ## Rules
 
@@ -40,10 +51,10 @@ Skaters turn in 3D, so they are painted by the shader in `engine/figure-draw.ts`
 
 ## Add clothes
 
-Add or change an entry in `outfit.ts`. `standing.ts` and `walking.ts` both draw from it. A new kind of collar, closure or hat needs its branch in both views.
+Add or change an entry in `outfit.ts`. `standing.ts` and `walking.ts` both draw from it. A new kind of collar, closure or hat needs its branch in both views, and in `skater-body.ts` and `skater-paint.ts` for skaters.
 
 ## Limits
 
-- Skaters are simpler than the others in close-ups: no lapels, plain faces.
+- Skaters have softer strokes than the others in close-ups, and no herringbone cloth.
 - There is one skin tone, because the tokens have one.
 - `mat` and `mono` still use storybook people. Nobody has looked at painted ones there.

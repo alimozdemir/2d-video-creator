@@ -83,8 +83,9 @@ Sliding feet are the first thing people notice. Walking is solved, not drawn:
 A flat SVG cannot turn without popping between views. Skaters on a round rink therefore use **figures** (`scene.figures`), not assets:
 
 - `engine/figure-path.ts` says where a figure is, which way it faces and how fast it goes.
-- `engine/figure-pose.ts` places the joints in 3D (forward, right, up) and adds coat, scarf and skates.
-- `engine/figure-draw.ts` draws them in the flat style. Face, buttons and hat pattern wrap around the body, and the light stays at the upper left whichever way the figure faces.
+- `engine/figure-pose.ts` places the joints in 3D (forward, right, up).
+- `engine/skater-body.ts` and `engine/skater-paint.ts` build and paint the body, see [PEOPLE.md](PEOPLE.md).
+- `engine/figure-draw.ts` draws the storybook kind in the flat style. Face, buttons and hat pattern wrap around the body, and the light stays at the upper left whichever way the figure faces.
 
 Rules learned on the ice rink:
 
