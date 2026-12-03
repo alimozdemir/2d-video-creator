@@ -1,5 +1,7 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { between, circle, clipped, d, ellipse, g, hang, hangLine, icicles, line, move, path, pick, rect, rig, rng, snowCap, star, svg, times, type Rnd } from '../../kit.ts';
+import { shopSign, signLight, trappings, windowLife } from '../../eras/buildings.ts';
+import { bulbColor } from '../../eras/street.ts';
 
 /** A narrow plastered town house in the manner of Stortorget, Gamla Stan. */
 export interface GableHouseParams {
@@ -120,8 +122,8 @@ export function gableHouseArt(t: StyleTokens) {
       top += rect(L - 4, eaves - 3, 34, 10, m.stone.light) + rect(-L - 30, eaves - 3, 34, 10, m.stone.base);
     }
 
-    const street = groundFloor(L, W, tone, p, r);
-    return svg(W + 60, H, back + wall + top + street + rig('lights', [0, -GROUND], lights));
+    const street = trappings(t, L, W, eaves, GROUND, p.seed) + groundFloor(L, W, tone, p, r);
+    return svg(W + 60, H, back + wall + top + street + rig('lights', [0, -GROUND], lights + signLight(t, p.seed % 2 ? -W * 0.26 : W * 0.26, L, W, GROUND, p.seed)));
   }
 
 
@@ -176,8 +178,9 @@ export function gableHouseArt(t: StyleTokens) {
         s += path(d`M${x} ${top}h${w * 0.46}q${-w * 0.06} ${h * 0.45} ${-w * 0.42} ${h * 0.62}l-2 ${h * 0.38}h${-w * 0.02}Z`, c.base) + path(d`M${x + w} ${top}h${-w * 0.46}q${w * 0.06} ${h * 0.45} ${w * 0.42} ${h * 0.62}l2 ${h * 0.38}h${w * 0.02}Z`, c.shade);
         s += line(d`M${x + w * 0.16} ${top + 4}q-1 ${h * 0.36} -${w * 0.12} ${h * 0.5}M${x + w * 0.3} ${top + 4}q-3 ${h * 0.3} -${w * 0.17} ${h * 0.46}`, c.shade, 1.6);
       }
-      const kind = r();
-      if (kind < 0.36) { // advent star
+      const kind = r(), other = windowLife(t, kind, cx, top, w, h, Math.round(cx));
+      if (other !== null) s += other;
+      else if (kind < 0.36) { // advent star
         s += line(d`M${cx} ${top}v${h * 0.3}`, m.iron.base, 1.2) + path(star(cx, top + h * 0.42, 21, 9, 7), m.falu.base) + path(star(cx, top + h * 0.42, 16, 7, 7), t.accents[0]) + circle(cx, top + h * 0.42, 6, t.color.bulb);
       } else if (kind < 0.78) { // electric advent candles
         const by = top + h - 5;
@@ -252,8 +255,9 @@ export function gableHouseArt(t: StyleTokens) {
     s += rect(sx - 2.5, st, 5, 146, door.base) + path(d`M${sx - sw / 2} ${st + 118}L${sx + sw * 0.2} ${st}h22L${sx - sw / 2} ${st + 140}Z`, t.color.glass, { opacity: o.glass });
     // striped awning
     const aw = sw + 32, ax = sx - aw / 2, n = Math.round(aw / 22), q = aw / n;
-    s += times(n, (i) => path(d`M${ax + 10 + (i * (aw - 20)) / n} ${st - 34}h${(aw - 20) / n}L${ax + (i + 1) * q} ${st + 14}q${-q / 2} 15 ${-q} 0Z`, i % 2 ? m.ceramic.base : t.coats[p.facade % 4].base));
-    s += snowCap(ax + 10, st - 33, aw - 20, 10, m.snow, r);
+    if (t.theme !== 'pastel') s += shopSign(t, sx, sw, st, p.seed, door, r);
+    else s += times(n, (i) => path(d`M${ax + 10 + (i * (aw - 20)) / n} ${st - 34}h${(aw - 20) / n}L${ax + (i + 1) * q} ${st + 14}q${-q / 2} 15 ${-q} 0Z`, i % 2 ? m.ceramic.base : t.coats[p.facade % 4].base));
+    if (t.theme === 'pastel') s += snowCap(ax + 10, st - 33, aw - 20, 10, m.snow, r);
 
     // fir garland with bulbs along the whole cornice
     const y = G + 6;
@@ -262,7 +266,7 @@ export function gableHouseArt(t: StyleTokens) {
     s += times(swags, (i) => {
       const x = L + i * sl, pts = hang(x, y, x + sl, y, 13, 18);
       return line(hangLine(x, y, x + sl, y, 13), m.fir.shade, 9) + pts.map(([a, b], j) => line(d`M${a - 4} ${b + between(r, 2, 8)}L${a} ${b}L${a + 4} ${b + between(r, 2, 8)}`, j % 2 ? m.fir.base : m.fir.light, 2.6)).join('')
-        + pts.filter((_, j) => j % 3 === 1).map(([a, b]) => circle(a, b + 3, 7, t.color.glow, { opacity: o.glow }) + circle(a, b + 3, 2.5, t.color.bulb)).join('');
+        + (t.theme === '1900s' ? [] : pts.filter((_, j) => j % 3 === 1)).map(([a, b], j) => { const c = t.theme === 'pastel' ? t.color.bulb : bulbColor(t, j + i); return circle(a, b + 3, 7, t.theme === 'pastel' ? t.color.glow : c, { opacity: o.glow }) + circle(a, b + 3, t.theme === '1950s' ? 3.4 : 2.5, c); }).join('');
     });
     s += times(swags - 1, (i) => bow(L + (i + 1) * sl, y + 2));
     return s;

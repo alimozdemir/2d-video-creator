@@ -1,5 +1,6 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { circle, clipped, d, ellipse, line, path, rect, rig, svg, times } from '../../kit.ts';
+import * as era from '../../eras/interior.ts';
 
 /** Reading armchair seen from the side, facing right. Seat top is 45 cm up at x = 0. */
 export interface ChairParams {
@@ -17,6 +18,7 @@ export function chairArt(t: StyleTokens) {
   function chair(params: Partial<ChairParams> = {}): string {
     const p = { ...defaults, ...params };
     const c = t.facades[p.fabric];
+    if (t.theme !== 'pastel') return era.chair(t, c, p.pillow, p.part);
     const leg = (x: number, lean: number, tone: string) => path(d`M${x - 2.6 * k} -16H${x + 2.6 * k}L${x + lean + 1.4 * k} 0H${x + lean - 1.4 * k}Z`, tone) + rect(x + lean - 1.5 * k, -2.4, 3 * k, 2.4, m.metal.base, 0.4);
 
     let back = ellipse(0, -1, 50, 3.4, t.color.ink, { opacity: o.shadow }) + leg(-26, -3, m.woodDark.shade) + leg(34, 2, m.woodDark.shade);

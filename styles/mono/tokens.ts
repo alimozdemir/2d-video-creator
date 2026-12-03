@@ -16,6 +16,7 @@ export function makeTokens(hue: number): StyleTokens {
   const tone = (base: number): Tone => ({ light: r[base + 1], base: r[base], shade: r[base - 1] });
   return {
     name: 'mono',
+    theme: 'pastel',
     material: {
       wall: tone(4),
       panel: tone(3),

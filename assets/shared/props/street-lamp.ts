@@ -1,5 +1,6 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { circle, d, ellipse, line, path, rect, rig, rng, snowCap, svg, times } from '../../kit.ts';
+import * as era from '../../eras/street.ts';
 
 /** Cast-iron street lamp with wreath and bow. */
 export interface StreetLampParams { height: number }
@@ -10,6 +11,7 @@ export function streetLampArt(t: StyleTokens) {
   const glow = (x: number, y: number, r: number) => circle(x, y, r * 0.8, t.color.glow, { opacity: o.faint }) + circle(x, y, r * 0.45, t.color.glow, { opacity: o.glow });
   function streetLamp(params: Partial<StreetLampParams> = {}): string {
     const { height } = { ...defaults, ...params };
+    if (t.theme !== 'pastel') return era.streetLamp(t, height);
     const r = rng(2), y = -height + 74;
     let s = path('M-20 0q2 -14 10 -16v-26h20v26q8 2 10 16Z', m.iron.base) + path('M4 -42h6v26q8 2 10 16h-12Z', m.iron.shade) + rect(-5, y, 10, -y - 40, m.iron.base) + rect(-5, y, 3, -y - 40, m.iron.light);
     for (const q of [-62, -130, y + 60]) s += rect(-8, q, 16, 6, m.iron.light, 2);

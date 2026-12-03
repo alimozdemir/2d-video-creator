@@ -280,7 +280,7 @@ function composeSquare(s: Scenario, problems: string[]): Composed {
   return {
     problems,
     scene: {
-      name: s.name, style: '2d', type: 'exterior', loopSeconds: 60, size: { width: 1920, height: 1080 },
+      name: s.name, style: '2d', theme: s.theme, filter: s.filter, type: 'exterior', loopSeconds: 60, size: { width: 1920, height: 1080 },
       camera: { width: W, depth: 3000, drift: { x: W * 0.019, y: 8, cyclesX: 1, cyclesY: 2 } },
       layers: [{ id: 'sky', z: -9000 }, { id: 'roofs', z: -2500 }, { id: 'houses', z: -600 }, { id: 'square', z: 0 }, { id: 'near', z: 350 }, { id: 'air', z: 0 }],
       placements, fx,

@@ -6,7 +6,7 @@ import { pose, type Shape, type V3 } from './figure-pose.ts';
 import type { Figure, Rink } from './figure-types.ts';
 import { material, planeVertex, roleColor, shadowFragment } from './materials.ts';
 
-const MAX = 40;
+const MAX = 52;
 
 const vertex = `
   attribute vec4 ends; attribute vec4 form; attribute vec4 face; uniform float unit;
@@ -19,7 +19,7 @@ const vertex = `
   }`;
 
 const fragment = `
-  uniform vec3 pal[24]; uniform vec3 ink; uniform vec3 pattern; uniform vec3 cheek; uniform vec3 mouth; uniform vec3 button;
+  uniform vec3 pal[27]; uniform vec3 ink; uniform float outline; uniform vec3 pattern; uniform vec3 cheek; uniform vec3 mouth; uniform vec3 button;
   uniform float opacity; uniform float mirror; uniform vec2 iceCenter; uniform vec2 iceRadius; uniform float tall; uniform float tilt; uniform vec3 hatColor;
   varying vec2 vP; varying vec4 vEnds; varying vec4 vForm; varying vec4 vFace;
   float edge(float d) { return clamp(0.5 - d / max(fwidth(d), 1e-4), 0.0, 1.0); }
@@ -37,7 +37,7 @@ const fragment = `
   void main() {
     int slot = int(vForm.w + 0.5); float type = vForm.z, d; vec3 col;
     vec2 a = vEnds.xy, b = vEnds.zw; float ra = vForm.x, rb = vForm.y, cy = cos(vFace.x), sy = sin(vFace.x);
-    if (type < 0.5 || type > 2.5) {
+    if (type < 0.5 || (type > 2.5 && type < 3.5)) {
       d = cone(vP, a, b, ra, rb);
       vec2 ba = b - a; float t = clamp(dot(vP - a, ba) / max(dot(ba, ba), 0.01), 0.0, 1.0);
       float away = dot((vP - a - ba * t) / mix(ra, rb, t), AWAY);
@@ -46,6 +46,8 @@ const fragment = `
       float along = dot(vP - a, ba) / max(length(ba), 0.1);
       if (type < 0.5 && vFace.y > 0.0) col = mix(col, pal[18], edge(length(ba) - vFace.y - along));
       if (type < 0.5 && vFace.y < 0.0) { col = mix(col, pal[18], edge(along + vFace.y)); d = max(d, -along - 1.2); }
+    } else if (type > 3.5) { // a brim: flat, seen from slightly above
+      vec2 e = (vP - a) / vec2(ra, rb); d = (length(e) - 1.0) * rb; col = mix(pal[slot], pal[slot - 1], edge((length(e + vec2(0.2, -0.5)) - 0.8) * rb));
     } else if (type < 1.5) {
       // coat: a turned shape, so seams and buttons go round with the body
       vec2 ba = b - a; float L = max(length(ba), 1.0); vec2 dir = ba / L; vec2 q = vP - a;
@@ -59,9 +61,13 @@ const fragment = `
       if (nf > 0.0) {
         col = mix(col, pal[slot + 2], edge(abs(nr) * R - 0.7));
         float row = mod(along - 6.0, 12.0) - 6.0;
-        if (along > 6.0 && along < L - 4.0 && bulge > 0.3) col = mix(col, button, edge(length(vec2((nr - 0.26) * R, row)) - 1.6));
+        if (vFace.y < 0.5 && along > 6.0 && along < L - 4.0 && bulge > 0.3) col = mix(col, button, edge(length(vec2((nr - 0.26) * R, row)) - 1.6));
       } else col = mix(col, pal[slot + 2], edge(max(abs(nr) - 0.5, (abs(along - L * 0.45) - 2.0) * 0.05)));
-      col = mix(col, pal[18], edge(low - 3.6));
+      if (vFace.y > 1.5) { // quilted jacket with a yoke in the second color
+        col = mix(col, mix(pal[15], pal[15] * 0.78, edge(0.4 - w)), edge(L * 0.66 - along));
+        col = mix(col, pal[slot + 2], 0.8 * edge(abs(mod(along, 10.5) - 5.2 + 0.8 * w * w) - 0.7));
+        col = mix(col, pal[slot + 2], edge(low - 4.0));
+      } else col = mix(col, vFace.y > 0.5 ? pal[15] : pal[18], edge(low - 3.6));
     } else {
       // head: a ball with face, hair and hat wrapped around it, seen slightly from above
       vec2 q = (vP - a) / ra; float up = mirror > 0.5 ? -1.0 : 1.0; q.y *= up;
@@ -96,6 +102,7 @@ const fragment = `
       }
       if (band < 0.1) { vec3 knit = mix(pal[18], pal[19], edge(0.45 - q.x)); col = mix(col, mix(knit, pal[20], edge(abs(fract(q.x * 4.0) - 0.5) * 0.25 - 0.025) * step(abs(q.y - 0.36), 0.12)), edge(band)); }
     }
+    if (outline > 0.0 && mirror < 0.5 && ra > 1.5) col = mix(ink, col, edge(d + outline));
     float k = edge(d) * opacity;
     if (mirror > 0.5) { vec2 e = (vP - iceCenter) / iceRadius; k *= step(dot(e, e), 1.0) * (1.0 - smoothstep(tall * 0.1, tall, -vP.y)); if (k < 0.004) discard; }
     else if (k < 0.004) discard;
@@ -118,8 +125,10 @@ export function createFigure(figure: Figure, rink: Rink, tokens: StyleTokens, lo
   const { look, move } = figure, m = tokens.material, vec = (hex: string) => { const n = parseInt(hex.slice(1), 16); return new Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
   const tones = (t: Tone) => [vec(t.light), vec(t.base), vec(t.shade)], accent = vec(tokens.accents[look.accent]), ink = roleColor(tokens, 'color.ink');
   const dark = accent.clone().lerp(ink, tokens.shading.opacity.shadow);
-  const pal = [...tones(tokens.coats[look.coat]), ...tones(m.clothBottom), ...tones(m.skin), ...tones(m[look.hairTone]), ...tones(look.darkSkates ? m.iron : m.skate), accent, accent, dark, vec(m.ceramic.base), vec(m.paper.shade), vec(m.ceramic.shade), vec(m.granite.light), vec(m.granite.light), vec(m.granite.base)];
-  const shared = { pal: { value: pal }, ink: { value: ink }, pattern: { value: vec(m.ceramic.light) }, cheek: { value: vec(m.fabricA.light) }, mouth: { value: vec(m.fabricA.shade) }, button: { value: vec(m.metal.light) }, hatColor: { value: accent }, tilt: { value: rink.tilt }, unit: { value: 1 }, tall: { value: look.height * 0.85 }, iceCenter: { value: [0, 0] }, iceRadius: { value: [rink.radius - 4, (rink.radius - 4) * rink.tilt] } };
+  const pal = [...tones(tokens.coats[look.coat]), ...tones(m.clothBottom), ...tones(m.skin), ...tones(m[look.hairTone]), ...tones(look.darkSkates ? m.iron : m.skate), accent, accent, dark, vec(m.ceramic.base), vec(m.paper.shade), vec(m.ceramic.shade), vec(m.granite.light), vec(m.granite.light), vec(m.granite.base), ...(tokens.theme === '1990s' ? [accent, accent, dark] : tones(index % 2 ? m.woodDark : tokens.theme === '1950s' ? m.granite : m.iron))];
+  const trousers = tokens.theme === '1900s' || tokens.theme === '1950s' ? (look.hair === 'short' ? m.granite : m.iron) : null;
+  if (trousers) pal.splice(3, 3, ...tones(trousers));
+  const shared = { pal: { value: pal }, ink: { value: ink }, outline: { value: tokens.stroke.outline }, pattern: { value: tokens.theme === '1990s' ? accent : vec(m.ceramic.light) }, cheek: { value: vec(m.fabricA.light) }, mouth: { value: vec(m.fabricA.shade) }, button: { value: vec(m.metal.light) }, hatColor: { value: accent }, tilt: { value: rink.tilt }, unit: { value: 1 }, tall: { value: look.height * 0.85 }, iceCenter: { value: [0, 0] }, iceRadius: { value: [rink.radius - 4, (rink.radius - 4) * rink.tilt] } };
   const body = shapeMesh({ ...shared, opacity: { value: 1 }, mirror: { value: 0 } });
   const glass = shapeMesh({ ...shared, opacity: { value: 0.3 }, mirror: { value: 1 } });
   // each pixel of a reflection is drawn once, so overlapping parts do not add up
@@ -136,7 +145,7 @@ export function createFigure(figure: Figure, rink: Rink, tokens: StyleTokens, lo
       const at = track(phase);
       object.visible = at !== null;
       if (!at) return null;
-      const size = sizeAt(rink, at.depth), c = Math.cos(at.yaw), s = Math.sin(at.yaw), shapes = pose(figure, at, phase, strokeLength);
+      const size = sizeAt(rink, at.depth), c = Math.cos(at.yaw), s = Math.sin(at.yaw), shapes = pose(figure, at, phase, strokeLength, tokens.theme);
       /** forward, right, up → right on screen, away from the viewer, up */
       const turn = ([f, r, u]: V3): V3 => [f * c + r * s, f * s - r * c, u];
       const placed = shapes.map((q: Shape) => { const a = turn(q.a), b = turn(q.b), [, depth, up] = q.anchor ? turn(q.anchor) : [0, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; return { q, a, b, key: depth - 0.39 * up - q.bias }; }).sort((p, q) => q.key - p.key);

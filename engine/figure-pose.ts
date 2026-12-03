@@ -2,11 +2,12 @@
 import { footAt } from './gait.ts';
 import type { Track } from './figure-path.ts';
 import type { Figure, HandHold } from './figure-types.ts';
+import { themes, type ThemeName } from '../styles/themes.ts';
 
 export type V3 = [number, number, number];
 /** Colors by slot, see `palette` in figure-draw.ts. */
-export const C = { coat: 0, legs: 3, skin: 6, hair: 9, skate: 12, accent: 15, trim: 18, blade: 21 } as const;
-export const SHAPE = { limb: 0, torso: 1, head: 2, plain: 3 } as const;
+export const C = { coat: 0, legs: 3, skin: 6, hair: 9, skate: 12, accent: 15, trim: 18, blade: 21, hat: 24 } as const;
+export const SHAPE = { limb: 0, torso: 1, head: 2, plain: 3, /** A flat ellipse, `ra` wide and `rb` high, for brims. */ disc: 4 } as const;
 
 export interface Shape { type: number; a: V3; b: V3; ra: number; rb: number; color: number; /** Moves the shape nearer in the paint order. */ bias: number; yaw: number; extra: number; /** Sorted by this point instead of its own middle. Keeps a swinging arm on one side of the coat. */ anchor?: V3 }
 
@@ -48,9 +49,10 @@ function stroke(u: number): [number, number, number, number] {
 const THIGH = 32, SHIN = 33, ANKLE = 17, UPPER = 23, FORE = 21;
 
 /** Body shapes in the figure's own axes: forward, right, up, in cm for a 170 cm adult. */
-export function pose(figure: Figure, track: Track, phase: number, strokeLength: number): Shape[] {
-  const { look, move, seed } = figure, child = look.height < 135, r = child ? 20.5 : 16.5, shapes: Shape[] = [];
-  const put = (type: number, a: V3, b: V3, ra: number, rb: number, color: number, bias = 0, extra = 0, yaw = 0) => shapes.push({ type, a, b, ra, rb, color, bias, extra, yaw });
+export function pose(figure: Figure, track: Track, phase: number, strokeLength: number, theme: ThemeName): Shape[] {
+  const { look, move, seed } = figure, child = look.height < 135, r = (child ? 20.5 : 16.5) * themes[theme].head, shapes: Shape[] = [];
+  // each shape owns its points: neighbors share joints, and the lean below must move every point once
+  const put = (type: number, a: V3, b: V3, ra: number, rb: number, color: number, bias = 0, extra = 0, yaw = 0) => shapes.push({ type, a: [...a], b: [...b], ra, rb, color, bias, extra, yaw });
   const k = look.height / 170, sit = move.kind === 'sit', ice = track.ice, spin = track.spin;
   const u = track.distance / strokeLength, walk = track.distance / (58 * k);
   const breath = Math.sin(TAU * (phase * (14 + (seed % 4)) + seed * 0.13));
@@ -73,12 +75,14 @@ export function pose(figure: Figure, track: Track, phase: number, strokeLength: 
   const spine: V3 = [Math.sin(bend), Math.sin(roll), Math.cos(bend)], at = (q: number, f = 0, side = 0): V3 => add(add(hip, mul(spine, q)), [f * Math.cos(bend), side, -f * Math.sin(bend)]);
   const twist = sit ? 0 : 0.16 * mix(Math.sin(TAU * walk), Math.sin(TAU * u), ice) * (1 - spin);
 
-  // ---- legs, always painted under the coat
+  const lady = !child && look.hair !== 'short', old = theme === '1900s', mid = theme === '1950s', late = theme === '1990s';
+  // ---- legs, always painted under the coat. Whoever sits in a long skirt has it over the knees.
+  const lap = sit && lady && (old || mid), cloth = lap || (old && lady) ? C.coat : mid && lady ? C.skin : C.legs, wide = lap ? 2.4 : late ? 2.2 : old || mid ? (lady ? -1.6 : 0) : 0;
   for (const side of [1, -1] as const) {
     const f = feet[side], top = add(hip, [0, side * 7.5, -2]), leg = joint(top, f.at, THIGH, SHIN, [1, side * 0.12, sit ? 0.6 : 0]);
     const first = shapes.length;
-    put(SHAPE.limb, top, leg.mid, 8, 7.2, C.legs, -26);
-    put(SHAPE.limb, leg.mid, add(leg.end, [0, 0, 9]), 7.2, 6.6, C.legs, -25);
+    put(SHAPE.limb, top, leg.mid, 8 + wide, 7.2 + wide, cloth, -26);
+    put(SHAPE.limb, leg.mid, add(leg.end, [0, 0, late ? 5 : 9]), 7.2 + wide, 6.6 + wide, cloth, -25);
     const c = Math.cos(f.out), s = Math.sin(f.out) * side, p = Math.sin(f.pitch), toe = (q: number, up: number): V3 => add(leg.end, [q * c, q * s, up + q * p]);
     put(SHAPE.limb, mix3(leg.end, leg.mid, 0.34), toe(-1.5, -3), 7.3, 6.6, C.skate, -24, -4);
     put(SHAPE.limb, toe(-2.5, -5), toe(8.5, -5.6), 5.9, 5.5, C.skate, -23);
@@ -89,23 +93,42 @@ export function pose(figure: Figure, track: Track, phase: number, strokeLength: 
     for (const part of shapes.slice(first)) part.anchor = [sit ? 20 : 0, side * 7.5, 40];
   }
 
+  if (lap) put(SHAPE.torso, [33, 0, old ? 15 : 27], [24, 0, 51], old ? 22 : 24, 17, C.coat, -8, 1);
+
   // ---- coat and scarf
-  const flare = look.skirt ? 25 : 20.5, low = sit ? -4 : look.skirt ? -20 : -12;
-  put(SHAPE.torso, at(low), at(42 + breath * 0.3), flare, 15, C.coat, 0, 0, twist);
+  const flare = late ? 22.5 : mid && lady ? 32 : look.skirt ? 25 : 20.5, low = sit ? -4 : late ? -5 : mid && lady ? -22 : old && !lady ? -22 : look.skirt ? -20 : -12;
+  if (old && lady) { // a long bell skirt under a short fitted jacket
+    if (!sit) put(SHAPE.torso, at(-43), at(10), 31, 10, C.coat, -0.5, 1, twist * 0.5);
+    put(SHAPE.torso, at(-1), at(42 + breath * 0.3), 17, 14, C.coat, 0.2, 0, twist);
+  } else put(SHAPE.torso, at(low), at(42 + breath * 0.3), flare, late ? 18 : 15, C.coat, 0, late ? 2 : 0, twist);
   put(SHAPE.limb, at(50.5, 2, -6), at(50.5, 2, 6), 6.2, 6.2, C.accent, 1.5);
   const fly = sit ? 0 : 0.5 + 0.5 * ice + 0.12 * Math.sin(TAU * (phase * 41 + seed * 0.3));
-  put(SHAPE.limb, at(49, -9, -5), add(at(49, -12, -7), [-13 * fly, -2, -24 + 11 * fly]), 4.6, 4.2, C.accent, 1);
+  if (!late && !mid) put(SHAPE.limb, at(49, -9, -5), add(at(49, -12, -7), [-13 * fly, -2, -24 + 11 * fly]), 4.6, 4.2, C.accent, 1);
   // the scarf's end and loose hair both hang down the back: one shared depth, hair on top
   const behind: V3 = at(42, -14), nape = shapes.length - 1;
 
   // ---- head
   const glance = sit ? (move.act === 'lace' ? 0 : 0.6 * Math.sin(TAU * (phase * 2 + seed * 0.17)) ** 3) : 0.55 * Math.sin(TAU * (phase * (2 + (seed % 3)) + seed * 0.21)) ** 3 * (1 - spin);
   const head = add(at(53), [0, 0, r * 0.93]), turned = (f: number, up: number, side = 0): V3 => add(head, [f * Math.cos(glance) - side * Math.sin(glance), f * Math.sin(glance) + side * Math.cos(glance), up]);
-  if (look.hair === 'long') put(SHAPE.limb, turned(-r * 0.5, -r * 0.35), turned(-r * 0.72 - 4 * ice, -r * 1.75 + 3 * ice), r * 0.66, r * 0.5, C.hair, 1.6);
-  if (look.hair === 'braid') { const tip = turned(-r * 0.95 - 6 * ice, -r * 1.95 + 5 * ice, 2 * Math.sin(TAU * u)); put(SHAPE.limb, turned(-r * 0.75, -r * 0.5), tip, 5.4, 3.8, C.hair, 2); put(SHAPE.plain, tip, add(tip, [-0.6, 0, -2]), 3.4, 3.4, C.accent + 1, 2.2); }
+  if (lady && old) put(SHAPE.limb, turned(-r * 0.95, r * 0.1), turned(-r * 0.97, r * 0.14), r * 0.42, r * 0.42, C.hair, 2); // a knot
+  else if (lady && mid) put(SHAPE.limb, turned(-r * 0.62, -r * 0.5, -5), turned(-r * 0.62, -r * 0.5, 5), r * 0.58, r * 0.58, C.hair, 1.6);
+  else if (look.hair === 'long') put(SHAPE.limb, turned(-r * 0.5, -r * 0.35), turned(-r * 0.72 - 4 * ice, -r * 1.75 + 3 * ice), r * 0.66, r * 0.5, C.hair, 1.6);
+  if (look.hair === 'braid' && !(lady && (old || mid))) { const tip = turned(-r * 0.95 - 6 * ice, -r * 1.95 + 5 * ice, 2 * Math.sin(TAU * u)); put(SHAPE.limb, turned(-r * 0.75, -r * 0.5), tip, 5.4, 3.8, C.hair, 2); put(SHAPE.plain, tip, add(tip, [-0.6, 0, -2]), 3.4, 3.4, C.accent + 1, 2.2); }
   for (const part of shapes.slice(nape)) part.anchor = behind;
-  put(SHAPE.head, head, head, r, r, C.skin, 2, { bobble: 0, beanie: 0, helmet: 1, none: 2 }[look.hat], glance);
-  if (look.hat === 'bobble') put(SHAPE.limb, add(head, [-1.5, 0, r * 1.36]), add(head, [-1.7, 0, r * 1.4]), 6.4, 6.4, C.trim, 3);
+  // before plastic helmets, children wear a knitted cap
+  const knit = theme === 'pastel' || child || (late && look.hat === 'beanie'), hat = look.hat === 'helmet' && (old || mid) ? 'bobble' : look.hat;
+  put(SHAPE.head, head, head, r, r, C.skin, 2, knit ? { bobble: 0, beanie: 0, helmet: 1, none: 2 }[hat] : 2, glance);
+  if (!knit && hat !== 'none') {
+    const brim = (wide: number, up: number) => put(SHAPE.disc, turned(0, up), turned(0, up), wide, wide * 0.2, C.hat + 2, 3.2);
+    const crown = (up: number, size: number, flat = 0) => put(SHAPE.limb, turned(0, up, -flat), turned(0, up, flat), size, size, C.hat, 3.4);
+    if (old && (lady || hat === 'bobble')) { crown(r * 0.86, r * 0.64); brim(lady ? r * 1.7 : r * 1.22, r * 0.66); if (lady) put(SHAPE.limb, turned(-r * 0.1, r * 1.05, r * 0.5), turned(-r * 0.9, r * 1.4, r * 0.9), 3.4, 2, C.trim, 3.6); }
+    else if (mid && lady) { put(SHAPE.limb, turned(-r * 0.25, r * 0.78, -r * 0.55), turned(0, r * 0.7, r * 0.7), r * 0.5, r * 0.56, C.accent, 3.4); }
+    else { // flat cap, or a baseball cap
+      crown(r * 0.7, r * 0.6, r * 0.34);
+      put(SHAPE.disc, turned(r * (late ? 1 : 0.86), r * 0.5), turned(r * (late ? 1 : 0.86), r * 0.5), r * 0.66, r * 0.15, C.hat + 2, 3.5);
+    }
+  }
+  if (hat === 'bobble' && knit) put(SHAPE.limb, add(head, [-1.5, 0, r * 1.36]), add(head, [-1.7, 0, r * 1.4]), 6.4, 6.4, C.trim, 3);
 
   // ---- arms
   const arms = 'arms' in move ? move.arms : 'swing', hold: HandHold | undefined = 'hold' in move ? move.hold : undefined;

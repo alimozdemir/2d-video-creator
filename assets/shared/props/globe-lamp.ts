@@ -1,5 +1,6 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { circle, d, ellipse, line, path, rect, rig, rng, snowCap, svg } from '../../kit.ts';
+import * as era from '../../eras/street.ts';
 
 /** City lamp with three glass globes. */
 export interface GlobeLampParams { height: number }
@@ -10,6 +11,7 @@ export function globeLampArt(t: StyleTokens) {
 
   function globeLamp(params: Partial<GlobeLampParams> = {}): string {
     const { height: h } = { ...defaults, ...params }, r = rng(4), y = -h + 70;
+    if (t.theme !== 'pastel') return era.globeLamp(t, h);
     let s = path('M-18 0Q-17 -14 -9 -17V-44H9V-17Q17 -14 18 0Z', m.iron.base) + path('M3 -44H9V-17Q17 -14 18 0H8Z', m.iron.shade) + rect(-4.5, y, 9, -y - 40, m.iron.base) + rect(-4.5, y, 2.8, -y - 40, m.iron.light) + rect(-8, -66, 16, 5, m.iron.light, 2) + rect(-8, y + 50, 16, 5, m.iron.light, 2);
     s += line(d`M0 ${y + 30}Q-40 ${y + 34} -42 ${y + 4}M0 ${y + 30}Q40 ${y + 34} 42 ${y + 4}M0 ${y + 4}V${y - 30}`, m.iron.base, 4.6);
     let lights = '';

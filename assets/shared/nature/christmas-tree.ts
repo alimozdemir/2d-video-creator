@@ -1,5 +1,6 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { between, circle, d, ellipse, line, path, pick, rect, rig, rng, snowCap, star, svg, times } from '../../kit.ts';
+import { bulbColor } from '../../eras/street.ts';
 
 export interface ChristmasTreeParams { height: number; width: number; /** Fence, presents and snow around the foot. */ foot: boolean; seed: number }
 export const defaults: ChristmasTreeParams = { height: 980, width: 500, foot: true, seed: 4 };
@@ -39,11 +40,19 @@ export function christmasTreeArt(t: StyleTokens) {
     const rows = Math.round(span / 84);
     for (let i = 1; i <= rows; i++) {
       const y = top + (i / rows) * span * 0.95 - 10, w = half(y) * 0.95, n = Math.round(w / 8.5);
-      s += line(d`M${-w} ${y - 14}Q0 ${y + 62} ${w} ${y - 30}`, m.metal.shade, 1.6);
-      lights += times(n, (j) => { const u = (j + 0.5) / n, q = 1 - u; const x = -w * q * q + w * u * u, yy = q * q * (y - 14) + 2 * q * u * (y + 62) + u * u * (y - 30); return circle(x, yy, 11, t.color.glow, { opacity: o.glow }) + circle(x, yy, 3.6, t.color.bulb); });
+      const era = t.theme, every = era === '1900s' ? 4 : era === '1950s' ? 2.6 : 1;
+      s += line(era === 'pastel' ? d`M${-w} ${y - 14}Q0 ${y + 62} ${w} ${y - 30}` : d`M${-w * 0.86} ${y - 3}Q0 ${y + 56} ${w * 0.84} ${y - 11}`, era === '1950s' ? m.ceramic.light : era === '1990s' ? t.accents[1] : era === '1900s' ? m.ceramic.base : m.metal.shade, era === '1950s' ? 3.4 : era === '1990s' ? 2.8 : 1.6);
+      lights += times(n / every, (k) => { const j = k * every; const u = (j + 0.5) / n, q = 1 - u; const x = -w * q * q + w * u * u, yy = q * q * (y - 14) + 2 * q * u * (y + 62) + u * u * (y - 30); 
+        // candles in clips, then big painted bulbs, then a chain in many colors
+        if (era === '1900s') return rect(x - 1.8, yy - 13, 3.6, 13, m.ceramic.light) + rect(x - 4, yy - 1, 8, 2.4, m.metal.base) + circle(x, yy - 18, 14, t.color.glow, { opacity: o.glow }) + path(d`M${x} ${yy - 25}q5 7 0 12q-5 -5 0 -12Z`, t.color.bulb);
+        if (era === '1950s') { const c = bulbColor(t, k + i); return circle(x, yy + 3, 14, c, { opacity: o.glow }) + path(d`M${x - 4} ${yy - 4}h8l1 5L${x} ${yy + 11}L${x - 5} ${yy + 1}Z`, c) + circle(x - 1.4, yy, 1.4, t.color.bulb); }
+        if (era === '1990s') { const c = bulbColor(t, k + i * 2); return circle(x, yy, 10, c, { opacity: o.glow }) + circle(x, yy, 3.4, c) + circle(x - 0.8, yy - 0.8, 1.3, t.color.bulb); }
+        return circle(x, yy, 11, t.color.glow, { opacity: o.glow }) + circle(x, yy, 3.6, t.color.bulb); });
       baubles += times(w / 24, (j) => {
         const x = between(r, -w * 0.86, w * 0.86), yy = y + 16 + (1 - Math.abs(x / w)) * 30 + between(r, -8, 18), k = r();
-        if (k < 0.62) { const c = pick(r, [t.accents[0], t.accents[0], m.metal.light, t.accents[1], m.ceramic.light]); const q = between(r, 7, 11); return rect(x - 2, yy - q - 4, 4, 5, m.metal.base) + circle(x, yy, q, c) + path(d`M${x + q * 0.2} ${yy - q}A${q} ${q} 0 0 1 ${x} ${yy + q}Q${x + q} ${yy + q * 0.2} ${x + q * 0.2} ${yy - q}Z`, t.color.ink, { opacity: o.shadow }) + circle(x - q * 0.35, yy - q * 0.35, q * 0.24, t.color.bulb); }
+        if (era === '1900s' && k < 0.62) return k < 0.2 ? rect(x - 9, yy - 5, 18, 11, t.coats[1].light) + line(d`M${x - 9} ${yy + 0.5}h18M${x - 3} ${yy - 5}v11`, t.accents[1], 2.4, { 'stroke-linecap': 'butt' }) + line(d`M${x - 9} ${yy - 6}v16`, m.woodDark.light, 1.4) : k < 0.44 ? circle(x, yy, 7, t.accents[0]) + line(d`M${x} ${yy - 7}q1 -4 4 -5`, m.woodDark.base, 1.6) + circle(x - 2.4, yy - 2.4, 1.8, m.fabricA.light) : path(d`M${x - 7} ${yy - 7}h14L${x} ${yy + 13}Z`, k < 0.53 ? t.accents[1] : t.accents[4]) + line(d`M${x - 7} ${yy - 7}Q${x} ${yy - 19} ${x + 7} ${yy - 7}`, m.ceramic.light, 1.4); // flags, apples, paper cones
+        if (era === '1950s' && k < 0.2) return path(star(x, yy, 15, 3, 8), m.ceramic.light) + circle(x, yy, 4, t.accents[3]); // glass starburst
+        if (k < 0.62) { const c = pick(r, [t.accents[0], t.accents[0], m.metal.light, t.accents[1], m.ceramic.light]); const q = between(r, 7, 11) * (era === '1990s' ? 1.35 : 1); return rect(x - 2, yy - q - 4, 4, 5, m.metal.base) + circle(x, yy, q, c) + path(d`M${x + q * 0.2} ${yy - q}A${q} ${q} 0 0 1 ${x} ${yy + q}Q${x + q} ${yy + q * 0.2} ${x + q * 0.2} ${yy - q}Z`, t.color.ink, { opacity: o.shadow }) + circle(x - q * 0.35, yy - q * 0.35, q * 0.24, t.color.bulb); }
         if (k < 0.82) return path(star(x, yy, 12, 4, 6), m.straw.light) + circle(x, yy, 2.6, t.accents[0]); // straw star
         return path(d`M${x} ${yy - 2}l-10 -7v13ZM${x} ${yy - 2}l10 -7v13Z`, t.accents[0]) + path(d`M${x - 1} ${yy}l-6 15 5 -2 3 -13ZM${x + 1} ${yy}l6 15 -5 -2 -3 -13Z`, m.falu.base);
       });

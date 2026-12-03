@@ -3,6 +3,8 @@ import type { SceneConfig } from '../../engine/types.ts';
 import { compose } from '../../scenario/compose.ts';
 import type { Scenario } from '../../scenario/schema.ts';
 import { activeStyles } from '../../styles/active.ts';
+import { themeNames, themes, type ThemeName } from '../../styles/themes.ts';
+import { filterNames, filters, type FilterName } from '../../styles/filters/index.ts';
 import { findPops } from './pops.ts';
 import { checkSeam, type Finding } from './seam.ts';
 
@@ -21,7 +23,7 @@ const written = Object.values(files).map((f) => f.scene).filter((s) => activeSty
 const scenarios = import.meta.glob<{ default: Scenario }>('../../scenarios/*.json', { eager: true });
 const scenes = [...written, ...Object.values(scenarios).map((f) => compose(f.default).scene)];
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const picker = $<HTMLSelectElement>('scene'), slider = $<HTMLInputElement>('time'), play = $<HTMLButtonElement>('play'), message = $('message');
+const picker = $<HTMLSelectElement>('scene'), themePicker = $<HTMLSelectElement>('theme'), filterPicker = $<HTMLSelectElement>('filter'), slider = $<HTMLInputElement>('time'), play = $<HTMLButtonElement>('play'), message = $('message');
 const query = new URLSearchParams(location.search);
 document.body.classList.toggle('render', query.has('render'));
 
@@ -65,7 +67,8 @@ function inspect(canvas: HTMLCanvasElement) {
   canvas.onpointermove = (e) => { if (e.buttons && current) { view.x -= e.movementX * unit(); view.y += e.movementY * unit(); look(); } };
 }
 
-async function open(config: SceneConfig) {
+async function open(source: SceneConfig) {
+  const config: SceneConfig = { ...source, theme: (themePicker.value || source.theme) as ThemeName | undefined, filter: (filterPicker.value || source.filter) as FilterName | undefined };
   window.ready = false;
   message.textContent = 'Loading…';
   setPlaying(false);
@@ -149,6 +152,12 @@ $('next').onclick = () => step(1);
 document.onkeydown = (e) => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
 // reload with finer textures, so a close-up shows the drawing and not the blur
 $('sharp').onclick = () => { if (current) { detail = Math.min(4, Math.max(1, Math.ceil(view.zoom))); void open(scenes.find((s) => s.name === picker.value)!); } };
+for (const [key, menu, names, label] of [['theme', themePicker, themeNames, (n: string) => themes[n as ThemeName].label], ['filter', filterPicker, filterNames, (n: string) => filters[n as FilterName].label]] as const) {
+  menu.replaceChildren(new Option('as the scene says', ''), ...names.map((n) => new Option(label(n), n)));
+  menu.value = query.get(key) ?? '';
+  if (query.get(key) && !menu.value) console.error(`Error: there is no ${key} "${query.get(key)}". Choices: ${names.join(', ')}`);
+  menu.onchange = () => { void open(scenes.find((s) => s.name === picker.value)!); };
+}
 picker.replaceChildren(...scenes.map((s) => new Option(s.name, s.name)));
 picker.onchange = () => { detail = 1; time = 0; Object.assign(view, { x: 0, y: 0, zoom: 1 }); void open(scenes.find((s) => s.name === picker.value)!); };
 const wanted = query.get('scene') ?? scenes[0].name, first = scenes.find((s) => s.name === wanted);

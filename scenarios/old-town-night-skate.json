@@ -3,6 +3,8 @@
   "title": "Night Skating in the Old Town",
   "idea": "A clear, late evening on a small rink between old houses. Only a few couples, a lone figure skater and some friends are left on the ice.",
   "framing": "wide",
+  "theme": "pastel",
+  "filter": "none",
   "setting": {
     "background": "street",
     "ground": "snow",

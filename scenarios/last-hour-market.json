@@ -3,6 +3,8 @@
   "title": "Last Hour at the Christmas Market, Heavy Snow",
   "idea": "The market is about to close in thick snow. Three stalls are still lit, a last customer buys candles, and two friends finish their glögg.",
   "framing": "medium",
+  "theme": "pastel",
+  "filter": "none",
   "setting": {
     "background": "street",
     "ground": "cobbles",

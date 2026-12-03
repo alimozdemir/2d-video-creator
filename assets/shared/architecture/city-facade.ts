@@ -1,5 +1,6 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { between, circle, d, ellipse, lettering, line, path, pick, rect, rig, rng, snowCap, star, svg, times } from '../../kit.ts';
+import { cityBlock } from '../../eras/buildings.ts';
 
 /** Grand stone city building with a shopping arcade, pilasters and a snowy mansard roof. Drawn for a distant row. */
 export interface CityFacadeParams { width: number; floors: number; /** Index into tokens.facades, or -1 for granite. */ tone: number; sign: string; tower: boolean; lit: number; seed: number }
@@ -10,6 +11,8 @@ export function cityFacadeArt(t: StyleTokens) {
 
   function cityFacade(params: Partial<CityFacadeParams> = {}): string {
     const p = { ...defaults, ...params };
+    const block = cityBlock(t, p, rng(p.seed));
+    if (block) return block;
     const r = rng(p.seed), c = p.tone < 0 ? m.granite : t.facades[p.tone], W = p.width, L = -W / 2, G = 128, F = 78, top = -(G + p.floors * F), roof = 92;
     const bays = Math.max(3, Math.round(W / 68)), q = W / bays;
     let s = '', lights = '';
@@ -28,7 +31,7 @@ export function cityFacadeArt(t: StyleTokens) {
       for (let f = 0; f < p.floors; f++) {
         const y = top + f * F + 16, w = Math.min(34, q * 0.5), h = F - 28, on = r() < p.lit;
         v += rect(x - w / 2 - 4, y - 4, w + 8, h + 8, c.light) + rect(x - w / 2, y, w, h, on ? t.color.windowLit : t.color.skyTop) + (on ? rect(x - w / 2, y, w, h * 0.3, t.color.glow) : path(d`M${x - w / 2} ${y + h * 0.7}L${x + w / 2} ${y}v${h * 0.2}L${x - w / 2} ${y + h * 0.9}Z`, t.color.glass, { opacity: o.glass }));
-        if (on && r() < 0.5) v += r() < 0.5 ? path(star(x, y + h * 0.5, 8, 3.4, 5), t.accents[0]) : path(d`M${x - 10} ${y + h}L${x} ${y + h - 12}l10 12h-3l-7 -8 -7 8Z`, m.falu.base) + times(5, (i) => circle(x - 8 + i * 4, y + h - 13 - (2 - Math.abs(i - 2)) * 3, 1.3, t.color.bulb));
+        if (on && r() < 0.5 && t.theme !== '1900s') v += r() < 0.5 ? path(star(x, y + h * 0.5, 8, 3.4, 5), t.accents[0]) : path(d`M${x - 10} ${y + h}L${x} ${y + h - 12}l10 12h-3l-7 -8 -7 8Z`, m.falu.base) + times(5, (i) => circle(x - 8 + i * 4, y + h - 13 - (2 - Math.abs(i - 2)) * 3, 1.3, t.color.bulb));
         v += line(d`M${x} ${y}v${h}M${x - w / 2} ${y + h * 0.36}h${w}`, m.paper.base, 1.8) + rect(x - w / 2 - 6, y + h + 3, w + 12, 4, c.shade) + snowCap(x - w / 2 - 6, y + h + 4, w + 12, 4, m.snow, r);
         if (on) lights += rect(x - w / 2, y, w, h, t.color.glow, 0, { opacity: o.glass });
       }

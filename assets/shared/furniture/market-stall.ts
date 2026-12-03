@@ -1,5 +1,6 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { between, circle, d, ellipse, g, hang, hangLine, icicles, lettering, line, path, pick, rect, rig, rng, snowCap, star, svg, times, type Rnd } from '../../kit.ts';
+import { stall } from '../../eras/stalls.ts';
 
 /** Falu-red Stortorget market hut. The vendor is a separate character placed behind the counter. */
 export interface MarketStallParams {
@@ -27,33 +28,38 @@ export function marketStallArt(t: StyleTokens) {
       while (x < -L - 34) { const w = between(r, 9, 17), h = between(r, 13, 26); back += shelfItem(p.goods, x, y, w, h, r); x += w + between(r, 2, 6); }
     }
 
-    let front = rect(L, COUNTER, W, -COUNTER, m.falu.base) + times(W / 17, (i) => rect(L + i * 17, COUNTER, 15.4, -COUNTER, i % 5 === 2 ? m.falu.light : i % 4 === 1 ? m.falu.shade : m.falu.base) + line(d`M${L + i * 17 + 5} ${COUNTER + 18 + (i * 13) % 40}v${14 + (i * 7) % 22}`, m.falu.shade, 1));
-    front += line(d`M${L + 8} -10L${-8} ${COUNTER + 16}M8 ${COUNTER + 16}L${-L - 8} -10`, m.falu.shade, 1.6);
-    front += path(d`M0 -66q-17 -18 -17 -4t17 24q17 -12 17 -24t-17 4Z`, m.ceramic.light) + path('M0 -62q-10 -10 -10 -2t10 14q10 -6 10 -14t-10 2Z', m.falu.light);
-    front += rect(L - 3, -9, W + 6, 9, m.falu.shade) + snowCap(L - 6, 0, W + 12, 9, m.snow, r);
-    for (const x of [L, -L - 13]) front += rect(x, EAVES - 8, 13, -EAVES + 8, m.ceramic.base) + rect(x + 8, EAVES - 8, 5, -EAVES + 8, m.ceramic.shade);
+    const era = t.theme === 'pastel' ? null : stall(t, W, p.sign, p.seed, COUNTER, EAVES, r);
+    let front = era ? era.counter : rect(L, COUNTER, W, -COUNTER, m.falu.base) + times(W / 17, (i) => rect(L + i * 17, COUNTER, 15.4, -COUNTER, i % 5 === 2 ? m.falu.light : i % 4 === 1 ? m.falu.shade : m.falu.base) + line(d`M${L + i * 17 + 5} ${COUNTER + 18 + (i * 13) % 40}v${14 + (i * 7) % 22}`, m.falu.shade, 1));
+    if (!era) {
+      front += line(d`M${L + 8} -10L${-8} ${COUNTER + 16}M8 ${COUNTER + 16}L${-L - 8} -10`, m.falu.shade, 1.6);
+      front += path(d`M0 -66q-17 -18 -17 -4t17 24q17 -12 17 -24t-17 4Z`, m.ceramic.light) + path('M0 -62q-10 -10 -10 -2t10 14q10 -6 10 -14t-10 2Z', m.falu.light);
+      front += rect(L - 3, -9, W + 6, 9, m.falu.shade) + snowCap(L - 6, 0, W + 12, 9, m.snow, r);
+      for (const x of [L, -L - 13]) front += rect(x, EAVES - 8, 13, -EAVES + 8, m.ceramic.base) + rect(x + 8, EAVES - 8, 5, -EAVES + 8, m.ceramic.shade);
+    }
     // counter and goods
     front += rect(L - 12, COUNTER - 6, W + 24, 10, m.wood.light) + rect(L - 12, COUNTER + 2, W + 24, 5, m.wood.shade) + rect(L, COUNTER + 7, W, 8, t.color.ink, 0, { opacity: o.shadow });
-    front += times(Math.round(W / 40), (i) => { const q = W / Math.round(W / 40), x = L + i * q, pts = hang(x, COUNTER + 9, x + q, COUNTER + 9, 9, 9); return line(hangLine(x, COUNTER + 9, x + q, COUNTER + 9, 9), m.fir.shade, 6) + pts.map(([a, b], j) => line(d`M${a - 3} ${b + 4}L${a} ${b}l3 4`, j % 2 ? m.fir.light : m.fir.base, 2)).join('') + circle(x + q / 2, COUNTER + 19, 2.6, t.accents[0]); });
+    if (!era) front += times(Math.round(W / 40), (i) => { const q = W / Math.round(W / 40), x = L + i * q, pts = hang(x, COUNTER + 9, x + q, COUNTER + 9, 9, 9); return line(hangLine(x, COUNTER + 9, x + q, COUNTER + 9, 9), m.fir.shade, 6) + pts.map(([a, b], j) => line(d`M${a - 3} ${b + 4}L${a} ${b}l3 4`, j % 2 ? m.fir.light : m.fir.base, 2)).join('') + circle(x + q / 2, COUNTER + 19, 2.6, t.accents[0]); });
     front += counterGoods(p.goods, L, W, COUNTER - 6, r);
 
-    // roof: front slope with shingles under a thick snow blanket
-    const ry = EAVES - 4, peak = ry - 92;
-    front += path(d`M${L - 30} ${ry}L${L + 14} ${peak}H${-L - 14}L${-L + 30} ${ry}Z`, m.woodDark.base);
-    front += times(6, (row) => times((W + 60) / 18, (i) => { const y = ry - 4 - row * 15, inset = ((ry - y) / 92) * 44; const x = L - 28 + i * 18 + (row % 2) * 9; return x > L - 28 + inset && x < -L + 12 - inset ? rect(x, y - 9, 16, 11, (i + row) % 3 ? m.woodDark.light : m.woodDark.shade, 1.5) : ''; }));
-    const q = (W + 24) / 5;
-    front += path(d`M${L + 2} ${peak - 4}Q${L + 8} ${peak - 17} ${L + 26} ${peak - 17}H${-L - 26}Q${-L - 8} ${peak - 17} ${-L - 2} ${peak - 4}L${-L + 14} ${ry - 32}` + times(5, (i) => d`q${-q / 2} ${i % 2 ? 34 : 13} ${-q} ${i % 2 ? -5 : 5}`) + 'Z', m.snow.shade);
-    front += path(d`M${L + 2} ${peak - 4}Q${L + 8} ${peak - 17} ${L + 26} ${peak - 17}H${-L - 26}Q${-L - 8} ${peak - 17} ${-L - 2} ${peak - 4}L${-L + 11} ${ry - 42}` + times(5, (i) => d`q${-q / 2} ${i % 2 ? 31 : 11} ${-q + 1.4} ${i % 2 ? -5 : 5}`) + 'Z', m.snow.light);
-    front += line(d`M${L + 40} ${peak + 2}q50 8 96 0M${-L - 100} ${peak + 10}q30 6 60 -2`, m.snow.base, 4);
-    front += rect(L - 32, ry - 3, W + 64, 11, m.ceramic.base) + rect(L - 32, ry + 4, W + 64, 4, m.ceramic.shade) + snowCap(L - 32, ry - 2, W + 64, 7, m.snow, r) + icicles(L - 28, ry + 8, W + 56, 15, m.snow.base, r);
-    // sign
-    const sw = Math.min(W * 0.86, p.sign.length * 22 + 32);
-    front += rect(-sw / 2 + 3, ry - 45, sw, 40, t.color.ink, 5, { opacity: o.shadow }) + rect(-sw / 2, ry - 49, sw, 40, m.woodDark.shade, 5) + rect(-sw / 2 + 3, ry - 46, sw - 6, 34, m.woodDark.base, 3) + line(d`M${-sw / 2 + 9} ${ry - 37}h${sw - 18}M${-sw / 2 + 9} ${ry - 20}h${sw - 18}`, m.woodDark.light, 1) + lettering(p.sign, 0, ry - 34, 17, t.color.windowLit) + snowCap(-sw / 2 + 2, ry - 48, sw - 4, 4, m.snow, r);
-    // lights under the eaves
-    const n = Math.round(W / 20);
-    let lights = times(n, (i) => { const x = L + ((i + 0.5) * W) / n, y = ry + 15 + (i % 2) * 4; return line(d`M${x} ${ry + 7}v${y - ry - 9}`, m.iron.base, 1.2) + circle(x, y, 11, t.color.glow, { opacity: o.glow }) + circle(x, y, 4, i % 3 ? t.color.bulb : t.color.windowLit); });
-    front += rig('lights', [0, ry], lights);
-
+    if (era) front += era.roof + rig('lights', [0, EAVES - 4], era.lights);
+    else {
+      // roof: front slope with shingles under a thick snow blanket
+      const ry = EAVES - 4, peak = ry - 92;
+      front += path(d`M${L - 30} ${ry}L${L + 14} ${peak}H${-L - 14}L${-L + 30} ${ry}Z`, m.woodDark.base);
+      front += times(6, (row) => times((W + 60) / 18, (i) => { const y = ry - 4 - row * 15, inset = ((ry - y) / 92) * 44; const x = L - 28 + i * 18 + (row % 2) * 9; return x > L - 28 + inset && x < -L + 12 - inset ? rect(x, y - 9, 16, 11, (i + row) % 3 ? m.woodDark.light : m.woodDark.shade, 1.5) : ''; }));
+      const q = (W + 24) / 5;
+      front += path(d`M${L + 2} ${peak - 4}Q${L + 8} ${peak - 17} ${L + 26} ${peak - 17}H${-L - 26}Q${-L - 8} ${peak - 17} ${-L - 2} ${peak - 4}L${-L + 14} ${ry - 32}` + times(5, (i) => d`q${-q / 2} ${i % 2 ? 34 : 13} ${-q} ${i % 2 ? -5 : 5}`) + 'Z', m.snow.shade);
+      front += path(d`M${L + 2} ${peak - 4}Q${L + 8} ${peak - 17} ${L + 26} ${peak - 17}H${-L - 26}Q${-L - 8} ${peak - 17} ${-L - 2} ${peak - 4}L${-L + 11} ${ry - 42}` + times(5, (i) => d`q${-q / 2} ${i % 2 ? 31 : 11} ${-q + 1.4} ${i % 2 ? -5 : 5}`) + 'Z', m.snow.light);
+      front += line(d`M${L + 40} ${peak + 2}q50 8 96 0M${-L - 100} ${peak + 10}q30 6 60 -2`, m.snow.base, 4);
+      front += rect(L - 32, ry - 3, W + 64, 11, m.ceramic.base) + rect(L - 32, ry + 4, W + 64, 4, m.ceramic.shade) + snowCap(L - 32, ry - 2, W + 64, 7, m.snow, r) + icicles(L - 28, ry + 8, W + 56, 15, m.snow.base, r);
+      // sign
+      const sw = Math.min(W * 0.86, p.sign.length * 22 + 32);
+      front += rect(-sw / 2 + 3, ry - 45, sw, 40, t.color.ink, 5, { opacity: o.shadow }) + rect(-sw / 2, ry - 49, sw, 40, m.woodDark.shade, 5) + rect(-sw / 2 + 3, ry - 46, sw - 6, 34, m.woodDark.base, 3) + line(d`M${-sw / 2 + 9} ${ry - 37}h${sw - 18}M${-sw / 2 + 9} ${ry - 20}h${sw - 18}`, m.woodDark.light, 1) + lettering(p.sign, 0, ry - 34, 17, t.color.windowLit) + snowCap(-sw / 2 + 2, ry - 48, sw - 4, 4, m.snow, r);
+      // lights under the eaves
+      const n = Math.round(W / 20);
+      let lights = times(n, (i) => { const x = L + ((i + 0.5) * W) / n, y = ry + 15 + (i % 2) * 4; return line(d`M${x} ${ry + 7}v${y - ry - 9}`, m.iron.base, 1.2) + circle(x, y, 11, t.color.glow, { opacity: o.glow }) + circle(x, y, 4, i % 3 ? t.color.bulb : t.color.windowLit); });
+      front += rig('lights', [0, ry], lights);
+    }
     return svg(W + 90, 350, (p.part !== 'front' ? rig('back', [0, 0], back) : '') + (p.part !== 'back' ? rig('front', [0, 0], front) : ''));
   }
 

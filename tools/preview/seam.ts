@@ -19,15 +19,19 @@ export function checkSeam(scene: LoadedScene, canvas: HTMLCanvasElement, fps = 3
 
   const first = grab(0), sample = grab(loop * 0.2871);
   const closed = compare(first, grab(loop));
-  const seam = compare(grab(loop - dt), first);
+  const repeat = compare(sample, grab(loop * 0.2871));
+  // how far things move per frame is judged without film grain, which changes everywhere on some frames and not on others
+  scene.setFinishVisible(false);
+  const seam = compare(grab(loop - dt), grab(0));
   const steps = Array.from({ length: 24 }, (_, i) => { const t = ((i + 0.5) / 24) * loop; return compare(grab(t), grab(t + dt)).mean; }).sort((a, b) => a - b);
   const typical = steps[12], largest = steps[23];
-  const repeat = compare(sample, grab(loop * 0.2871));
+  scene.setFinishVisible(true);
+  const again = compare(sample, grab(loop * 0.2871));
   const blank = sample.every((v, i) => v === sample[i % 4]);
   return [
     { ok: !blank, text: blank ? 'The frame is blank' : 'The frame has content' },
     { ok: closed.max === 0, text: `t = ${loop} against t = 0: largest pixel difference ${closed.max}` },
     { ok: seam.mean <= largest * 1.15, text: `Step across the seam ${seam.mean.toFixed(3)}, inside the loop typically ${typical.toFixed(3)}, at most ${largest.toFixed(3)} (mean change per frame at ${fps} fps)` },
-    { ok: repeat.max === 0, text: `Same frame drawn again after ${steps.length * 2 + 4} others: largest pixel difference ${repeat.max}` },
+    { ok: !repeat.max && !again.max, text: `Same frame drawn again after ${steps.length * 2 + 2} others: largest pixel difference ${Math.max(repeat.max, again.max)}` },
   ];
 }

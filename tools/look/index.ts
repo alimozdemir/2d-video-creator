@@ -1,6 +1,6 @@
 /**
  * Pictures of a scene, and its motion checks, without opening the preview by hand.
- *   npm run look -- <scene> [--t 5,22,41] [--view x,y,zoom]   writes looks/<scene>-<t>.png
+ *   npm run look -- <scene> [--t 5,22,41] [--view x,y,zoom] [--theme 1900s] [--filter 1970s]   writes looks/<scene>-<t>.png
  *   npm run look -- <scene> --motion                          loop seam and sudden jumps over all frames
  */
 import { spawn } from 'node:child_process';
@@ -14,8 +14,8 @@ import { toolConfig } from '../vite-shared.ts';
 
 // parseArgs takes "--view -650,250,3" for two options, so the value is joined to its name first.
 const argv = process.argv.slice(2).join('\n').replace(/^--view\n/m, '--view=').split('\n');
-const { values: args, positionals: [scene] } = parseArgs({ args: argv, allowPositionals: true, options: { t: { type: 'string', default: '22' }, view: { type: 'string' }, motion: { type: 'boolean', default: false } } });
-if (!scene) { console.error('npm run look -- <scene> [--t 5,22,41] [--view x,y,zoom] [--motion]'); process.exit(1); }
+const { values: args, positionals: [scene] } = parseArgs({ args: argv, allowPositionals: true, options: { t: { type: 'string', default: '22' }, view: { type: 'string' }, theme: { type: 'string' }, filter: { type: 'string' }, motion: { type: 'boolean', default: false } } });
+if (!scene) { console.error('npm run look -- <scene> [--t 5,22,41] [--view x,y,zoom] [--theme 1900s] [--filter 1970s] [--motion]'); process.exit(1); }
 const chrome = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 if (!existsSync(chrome)) { console.error(`Chrome is not at ${chrome}. Set CHROME to its path.`); process.exit(1); }
 
@@ -23,7 +23,7 @@ const out = fileURLToPath(new URL('../../looks/', import.meta.url));
 mkdirSync(out, { recursive: true });
 const server = await createServer({ ...toolConfig('preview', 5190), configFile: false, logLevel: 'error', server: { ...toolConfig('preview', 5190).server, strictPort: false, hmr: false } });
 await server.listen();
-const base = `http://localhost:${(server.httpServer!.address() as { port: number }).port}/?render=1&scene=${encodeURIComponent(scene)}`;
+const base = `http://localhost:${(server.httpServer!.address() as { port: number }).port}/?render=1&scene=${encodeURIComponent(scene)}${args.theme ? `&theme=${encodeURIComponent(args.theme)}` : ''}${args.filter ? `&filter=${encodeURIComponent(args.filter)}` : ''}`;
 
 /** Opens a page in headless Chrome and returns what Chrome prints. Page errors end the run. */
 function open(url: string, extra: string[], seconds: number): Promise<string> {
@@ -48,10 +48,11 @@ try {
     console.log(lines.length ? lines.join('\n') : 'The motion check gave no result.');
     if (!lines.length || lines.some((l) => l.startsWith('Problem'))) process.exitCode = 1;
   } else for (const t of args.t.split(',')) {
-    const file = join(out, `${scene}-${t}${args.view ? `-${args.view.replaceAll(',', '_')}` : ''}.png`);
+    const file = join(out, `${scene}-${t}${args.theme ? `-${args.theme}` : ''}${args.filter ? `-${args.filter}` : ''}${args.view ? `-${args.view.replaceAll(',', '_')}` : ''}.png`);
     await open(`${base}&t=${t}${args.view ? `&view=${args.view}&detail=3` : ''}`, [`--screenshot=${file}`], 60);
     console.log(file);
   }
 } catch (e) { console.error((e as Error).message); process.exitCode = 1; }
-await server.close();
+// closing can wait forever for a connection the browser left open
+await Promise.race([server.close(), new Promise((done) => setTimeout(done, 1000))]);
 process.exit();

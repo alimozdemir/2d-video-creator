@@ -1,9 +1,11 @@
-import { Color, Group, Matrix4, Mesh, OrthographicCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer, LinearSRGBColorSpace, type ShaderMaterial } from 'three';
+import { Color, Group, Matrix4, Mesh, OrthographicCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer, WebGLRenderTarget, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace, type ShaderMaterial } from 'three';
 import { createFx, type FxInstance } from '../fx/index.ts';
 import { tileNoise } from '../fx/shared.ts';
 import type { StyleTokens } from '../styles/schema.ts';
 import { loadTokens, renderAsset, sliceAsset } from './assets.ts';
 import { reachPose } from './arm.ts';
+import { createFinish, grainFrame } from './finish.ts';
+import { filters } from '../styles/filters/index.ts';
 import { createFigure } from './figure-draw.ts';
 import { bodyDrop, legPose, type LegShape, type Vec } from './gait.ts';
 import { material, roleColor, planeVertex, shadowFragment } from './materials.ts';
@@ -37,6 +39,8 @@ export interface LoadedScene {
   setLayerVisible(id: string, visible: boolean): void;
   /** Inspection only: hides every effect of a type, e.g. snow while looking for jumps. */
   setFxVisible(type: string, visible: boolean): void;
+  /** Inspection only: shows the picture without the filter's film or print finish. */
+  setFinishVisible(visible: boolean): void;
   /** Inspection only: look at a point (world cm) with magnification. The next renderFrame uses it. */
   setView(x: number, y: number, zoom: number): void;
   dispose(): void;
@@ -45,7 +49,7 @@ export interface LoadedScene {
 export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, { pixelRatio = 1, detail = 1 } = {}): Promise<LoadedScene> {
   // a round trip through JSON keeps scene configs honest: plain data only
   const config: SceneConfig = JSON.parse(JSON.stringify(source));
-  const tokens = await loadTokens(config.style);
+  const tokens = await loadTokens(config.style, config.theme, config.filter);
   const { width, height } = config.size;
   const viewW = config.camera.width, viewH = (viewW * height) / width;
   checkConfig(config);
@@ -55,6 +59,10 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
   renderer.outputColorSpace = LinearSRGBColorSpace; // values are already sRGB, pass them through
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(width, height, false);
+  // filters with a film or print finish draw into a picture first
+  const finish = filters[config.filter ?? 'none'].finish, pass = finish ? createFinish(finish) : null;
+  const picture = pass ? new WebGLRenderTarget(canvas.width, canvas.height, { samples: 4, stencilBuffer: true, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter }) : null;
+  let finished = true;
   const bg = roleColor(tokens, 'color.skyTop');
   renderer.setClearColor(new Color().setRGB(bg.x, bg.y, bg.z, LinearSRGBColorSpace), 1);
   // x is centered, y runs from 0 at the bottom of the frame
@@ -142,13 +150,18 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
       f.setOrder(order + 0.2 + 0.7 * (1 - y / viewH), iceOrder + 0.2);
     }
     for (const fx of effects) fx.update(phase);
+    renderer.setRenderTarget(finished ? picture : null);
     renderer.render(scene, camera);
+    if (!pass || !picture || !finished) return;
+    renderer.setRenderTarget(null);
+    pass.draw(renderer, picture.texture, canvas.width, canvas.height, canvas.height / 1080, grainFrame(finish!, phase, loop));
   }
 
   return {
     config,
     renderFrame,
     setFxVisible(type, visible) { config.fx.forEach((fx) => { if (fx.type === type) effectOf.get(fx)!.object.visible = visible; }); },
+    setFinishVisible(visible) { finished = visible; },
     setView(x, y, zoom) {
       const w = viewW / zoom, h = viewH / zoom;
       const cx = Math.min(viewW / 2 - w / 2, Math.max(w / 2 - viewW / 2, x)), cy = Math.min(viewH - h / 2, Math.max(h / 2, y));
@@ -158,6 +171,8 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
     setLayerVisible(id, visible) { layerOf(id).group.visible = visible; },
     dispose() {
       scene.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); o.material.uniforms.map?.value.dispose(); o.material.dispose(); } });
+      pass?.dispose();
+      picture?.dispose();
       renderer.dispose();
     },
   };
@@ -165,7 +180,8 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
 
 async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pixelsPerUnit: number) {
   const motions = p.motions ?? [], scale = p.scale ?? 1;
-  const { parts, slices } = await sliceAsset(await renderAsset(config.style, p.asset, p.params), new Set([...motions.flatMap((m) => m.kind === 'reach' ? limbParts(m.part) : [m.part]), ...(p.travel?.gait ? GAIT_PARTS : [])]), pixelsPerUnit * scale, p)
+  const art = await renderAsset(config.style, p.asset, p.params, tokens);
+  const { parts, slices } = await sliceAsset(art, new Set([...motions.flatMap((m) => m.kind === 'reach' ? limbParts(m.part) : [m.part]), ...(p.travel?.gait ? GAIT_PARTS.concat(art.includes('data-rig="skirt"') ? 'skirt' : []) : [])]), pixelsPerUnit * scale, p)
     .catch((e: Error) => fail(`${p.asset}: ${e.message}`));
   const object = new Group();
   object.position.set(p.x, p.y, 0);
@@ -218,7 +234,7 @@ async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pix
     const stride = Math.abs(p.travel!.distance) * p.travel!.cycles / gait.cycles / scale;
     const legs = (['R', 'L'] as const).map((n, i) => ({ shift: i / 2, shape: { hip: pivot(`leg${n}`), knee: pivot(`shin${n}`), ankle: pivot(`foot${n}`) } as LegShape, nodes: [`leg${n}`, `shin${n}`, `foot${n}`].map(nodeFor) }));
     for (let i = 0; i < 200; i++) if (legPose(i / 200, stride, legs[0].shape).stretch > 0.999) fail(`${p.asset}: a stride of ${stride.toFixed(0)} cm is too long for these legs, raise gait.cycles`);
-    const { hip, ankle } = legs[0].shape, swing = gait.armDegrees * Math.PI / 180;
+    const skirt = parts.some((q) => q.name === 'skirt'), { hip, ankle } = legs[0].shape, swing = gait.armDegrees * Math.PI / 180;
     const set = (name: string, angle: number) => { const n = nodeFor(name); n.extra = (n.extra ?? new Matrix4()).makeRotationZ(angle); };
     limbs.push((phase) => {
       const u = phase * gait.cycles;
@@ -236,6 +252,8 @@ async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pix
       }
       const lean = 0.012 * Math.sin(Math.PI * 4 * u);
       set('torso', lean - 0.02);
+      // a long skirt is pushed ahead by each knee and swings back
+      if (skirt) set('skirt', 0.045 * Math.sin(Math.PI * 4 * (u - 0.08)));
       set('head', 0.02 - lean);
     });
   }

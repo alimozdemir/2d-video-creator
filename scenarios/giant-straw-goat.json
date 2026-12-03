@@ -3,6 +3,8 @@
   "title": "The Giant Straw Goat, Snowy Evening in Town",
   "idea": "A giant straw goat has been put up on the square, and families come after dinner to look at it.",
   "framing": "wide",
+  "theme": "pastel",
+  "filter": "none",
   "setting": {
     "background": "street",
     "ground": "snow",

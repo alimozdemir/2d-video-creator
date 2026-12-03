@@ -51,7 +51,7 @@ function save(s: Scenario, replace: boolean) {
   if (!replace) for (let i = 2, base = s.name; existsSync(file(s.name)); i++) s.name = `${base}-${i}`;
   writeFileSync(file(s.name), `${JSON.stringify(s, null, 2)}\n`);
   const people = s.stalls.reduce((n, q) => n + 1 + q.customers.length, 0) + s.groups.reduce((n, g) => n + (g.doing === 'choir' ? 7 : g.members.length), 0) + s.walkers.reduce((n, w) => n + w.members.length, 0) + s.skaters.length + s.visitors.length;
-  console.log(`\n${s.title}\n  ${s.idea}\n  ${s.framing}, ${s.setting.background}, ${s.setting.hour}, ${s.setting.weather}, center ${s.center}, ${s.stalls.length} stalls, ${people} people\n  saved as scenarios/${s.name}.json`);
+  console.log(`\n${s.title}\n  ${s.idea}\n  ${s.framing}, ${s.setting.background}, ${s.setting.hour}, ${s.setting.weather}, theme ${s.theme}, filter ${s.filter}, center ${s.center}, ${s.stalls.length} stalls, ${people} people\n  saved as scenarios/${s.name}.json`);
   if (s.wishes.length) console.log(`  not possible yet: ${s.wishes.join('; ')}`);
 }
 

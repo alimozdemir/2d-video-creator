@@ -1,5 +1,6 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { circle, clipped, d, ellipse, g, hinge, line, path, rect, rig, scaleAbout, svg, times } from '../../kit.ts';
+import { readerClothes } from '../../eras/interior.ts';
 
 /**
  * Seated reader in three-quarter side view, facing right. Shares its origin with `chair`:
@@ -29,7 +30,7 @@ export function readerArt(t: StyleTokens) {
       + rect(x - 2.8, -17, 11.6, 11, near ? m.paper.base : m.paper.shade, 2) + rect(x - 3.6, -19, 13.2, 4, near ? m.paper.light : m.paper.base, 1.8) + times(4, (i) => line(d`M${x - 0.6 + i * 2.6} -14.500v8`, m.paper.shade, 0.5))
       + path(d`M${x - 4} -7.500Q${x + 4} -10 ${x + 10} -6.500Q${x + 20} -5 ${x + 20} -1.400H${x - 4}Z`, near ? t.accents[0] : m.falu.base) + rect(x - 4.4, -1.8, 24.6, 1.8, m.woodDark.shade, 0.8) + ellipse(x + 13, -6, 2.6, 1.8, m.paper.light);
     let legs = shin(50, false) + shin(42, true);
-    if (p.blanket) {
+    if (t.theme !== 'pastel') { if (p.hair !== 'short') legs += readerClothes(t, '', c).legs; } else if (p.blanket) {
       const b = m.fabricB, shape = path('M-6 -57Q10 -62 30 -60Q50 -62 56 -52Q60 -42 60 -25Q52 -22 46 -24Q40 -21 33 -23Q33 -38 30 -43Q10 -44 -8 -44Z', b.base);
       legs += times(15, (i) => line(d`M${34 + i * 1.8} -24.500v${4.4 + (i % 3) * 0.5}`, b.light, 0.8)) + shape
         + clipped('b', shape, path('M50 -62Q56 -44 53 -20H64V-62Z', b.shade) + line('M-8 -53Q20 -57 44 -54Q50 -50 51 -22M-8 -48Q20 -52 38 -48Q44 -44 44 -22M34 -32H62M34 -40H62', m.fabricA.base, 1.5) + line('M6 -64V-40M18 -64V-40M30 -64V-40M33 -36H62M33 -28H62', m.paper.light, 0.7))
@@ -38,10 +39,10 @@ export function readerArt(t: StyleTokens) {
 
     // ---- torso in a ribbed, patterned sweater
     const body = path('M-21 -46Q-26 -70 -22 -87Q-19 -99 -8 -101H0Q9 -98 11 -86Q14 -66 13 -46Z', c.base);
-    let torso = body + clipped('t', body, path('M4 -102Q8 -76 3 -44H20V-102Z', c.shade) + path('M-24 -100H-14Q-21 -76 -17 -44H-28Z', c.light)
+    let torso = t.theme !== 'pastel' ? readerClothes(t, body, c).torso : body + clipped('t', body, path('M4 -102Q8 -76 3 -44H20V-102Z', c.shade) + path('M-24 -100H-14Q-21 -76 -17 -44H-28Z', c.light)
       + times(8, (row) => times(12, (i) => line(d`M${-25 + i * 3.6} ${-70 + row * 3.4}l1.400 1.400 1.400 -1.400`, c.shade, 0.45)))
       + times(13, (i) => path(d`M${-27 + i * 3.6} -78l1.800 -3.600 1.800 3.600ZM${-27 + i * 3.6} -78l1.800 3.600 1.800 -3.600Z`, i % 2 ? m.paper.light : t.accents[0])) + line('M-28 -84H18M-28 -72.600H18', m.paper.light, 0.9));
-    torso += path('M-21.500 -50H13V-44H-21Z', c.shade) + times(12, (i) => line(d`M${-19.5 + i * 2.8} -49.500v5`, c.base, 0.7));
+    if (t.theme === 'pastel') torso += path('M-21.500 -50H13V-44H-21Z', c.shade) + times(12, (i) => line(d`M${-19.5 + i * 2.8} -49.500v5`, c.base, 0.7));
     torso += path('M-6 -100L-5 -107H5L6 -99Q0 -96 -6 -100Z', m.skin.shade) + path('M-11 -100.500Q-9 -105 -4 -104Q2 -102 7 -103.500Q10 -101 8 -98Q-1 -94 -11 -100.500Z', c.light) + line('M-8 -101.500l1 3M-4 -101.500l.5 4M0 -100.500v3.600M4 -101.500l-.4 3.500', c.shade, 0.5);
 
     // ---- far arm goes behind the book
@@ -56,7 +57,7 @@ export function readerArt(t: StyleTokens) {
     const bookmark = line('M40 -101.500q4 -5 2.500 -9.500', t.accents[0], 1.3);
 
     // ---- near arm: elbow on the armrest, hand under the cover
-    const armR = line('M-13 -90Q-15 -68 0 -65.500Q10 -66 17 -72', c.base, limb * 1.05) + line('M-17 -88Q-19 -70 -6 -63.500', c.light, 1.4) + line('M-7 -84Q-8 -73 1 -71.500', c.shade, 1) + times(4, (i) => line(d`M${-18.2 + i * 0.3 + (i > 1 ? 1 : 0)} ${-84 + i * 4}q4 1.600 9.600 .4`, i === 1 ? m.paper.light : c.shade, i === 1 ? 1.3 : 0.5))
+    const armR = line('M-13 -90Q-15 -68 0 -65.500Q10 -66 17 -72', c.base, limb * 1.05) + line('M-17 -88Q-19 -70 -6 -63.500', c.light, 1.4) + line('M-7 -84Q-8 -73 1 -71.500', c.shade, 1) + (t.theme !== 'pastel' ? '' : times(4, (i) => line(d`M${-18.2 + i * 0.3 + (i > 1 ? 1 : 0)} ${-84 + i * 4}q4 1.600 9.600 .4`, i === 1 ? m.paper.light : c.shade, i === 1 ? 1.3 : 0.5)))
       + g(rect(-2.4, -5.2, 5, 10.4, c.light, 1.8) + line('M-1 -4v8M1 -4v8', c.shade, 0.45), { transform: 'translate(16.5 -71.6) rotate(-38)' }) + ellipse(21.500, -75, 4.4, 3.5, m.skin.base) + line('M22 -77.500l4.400 -3.200M24 -75.500l4.600 -2.400M24.500 -73.500l4 -1.600', m.skin.base, 2) + line('M20.500 -77.500l1.600 -4.600', m.skin.light, 2);
 
     // ---- head, bent toward the page

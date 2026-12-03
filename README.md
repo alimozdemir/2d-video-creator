@@ -17,7 +17,7 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 | `/new-scene …` in Claude Code | Writes a new scene from your description, see [docs/SCENARIOS.md](docs/SCENARIOS.md) |
 | `npm run scenario` | The scenario tool behind it: brief, checks, unattended batches |
 | `npm run look -- <scene>` | Pictures, close-ups and motion checks of a scene |
-| `npm run gallery` | All assets and their variations |
+| `npm run gallery` | All assets and their variations, in any theme and filter, or side by side |
 | `npm run validate` | Checks colors, sizes, rig parts, determinism, the feet of every walker, and collisions between skaters |
 | `npm run typecheck` | Strict TypeScript check |
 | `npm run showcase` | Renders the asset stills (Chrome on macOS) |
@@ -27,6 +27,8 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 | Folder | Content |
 |---|---|
 | `styles/` | Tokens and `STYLE.md` per style. `active.ts` lists the styles in use: only `2d`. `mat` and `mono` are kept and still work for assets that have them |
+| `styles/themes.ts`, `assets/eras/` | Four themes that change shapes and clothes: pastel, 1900s, 1950s, 1990s |
+| `styles/filters/` | Nine filters that change colors and picture quality |
 | `assets/shared/` | The drawings. `assets/<style>/` binds them to a style |
 | `engine/` | Loading, layers, rig, motion, walking (`gait.ts`), arms (`arm.ts`), skaters and other turning people (`figure-*.ts`) |
 | `fx/` | Snow, rain, steam, light, fog and more |
@@ -40,20 +42,22 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 
 - [Making a new asset](ASSET_PROMPT.md)
 - [Animating an SVG asset](docs/ANIMATION.md)
+- [Themes: what things look like](docs/THEMES.md)
+- [Filters: colors and film effects](docs/FILTERS.md)
 - [Writing scenes with an LLM](docs/SCENARIOS.md)
 
 ## How scenes work
 
 `window.renderFrame(t)` draws the scene as a pure function of `t` seconds, and `window.ready` turns true when everything is loaded.
 There are no clocks or unseeded random numbers in scene logic, and t = loop length looks exactly like t = 0.
-`?render=1` shows the bare frame, `?t=12.5` picks a moment, `?view=x,y,zoom&detail=3` gives a sharp close-up.
+`?render=1` shows the bare frame, `?t=12.5` picks a moment, `?theme=1900s` a theme, `?filter=vintage` a filter, `?view=x,y,zoom&detail=3` gives a sharp close-up.
 
 ## Phases
 
 | Phase | Content | Status |
 |---|---|---|
 | 1. Assets | Styles, drawings, gallery, validator | done, grows as needed |
-| 2. Scenes and engine | Layers, motion, walking, skating, effects, preview | done |
+| 2. Scenes and engine | Layers, motion, walking, skating, effects, themes, filters, preview | done |
 | 3. Scenario engine | Scenes written with an LLM: one sentence in, a checked scene out, as many as you like | built, see [docs/SCENARIOS.md](docs/SCENARIOS.md) |
 | 4. Capture and video | Turn finished scenes into videos | next, not built |
 

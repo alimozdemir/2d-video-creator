@@ -3,6 +3,8 @@
   "title": "First Evening of Advent: Candles by the Old Well",
   "idea": "Neighbors buy the first Advent candle at one small stall by the old well, stay for a hot drink in the fresh snow, and carry the light home in lanterns.",
   "framing": "medium",
+  "theme": "pastel",
+  "filter": "none",
   "setting": {
     "background": "street",
     "ground": "snow",

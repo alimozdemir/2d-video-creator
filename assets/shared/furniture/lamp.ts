@@ -1,5 +1,6 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { circle, d, ellipse, line, path, rect, rig, svg, times } from '../../kit.ts';
+import * as era from '../../eras/interior.ts';
 
 /** Floor lamp with a pleated, fringed shade. */
 export interface LampParams { height: number; lit: boolean }
@@ -10,6 +11,7 @@ export function lampArt(t: StyleTokens) {
 
   function lamp(params: Partial<LampParams> = {}): string {
     const p = { ...defaults, ...params };
+    if (t.theme !== 'pastel') return era.lamp(t, p.height, p.lit);
     const H = p.height, y = -H + 34, c = m.fabricB, q = 1.5 * k;
     let s = ellipse(0, -0.8, 19, 2.4, t.color.ink, { opacity: o.shadow }) + path('M-15 0Q-15 -4 -6 -5Q-2 -6 -2 -11H2Q2 -6 6 -5Q15 -4 15 0Z', m.metal.base) + path('M1 -11H2Q2 -6 6 -5Q15 -4 15 0H5Q6 -4 2 -5Z', m.metal.shade) + line('M-12 -2.400Q-8 -4 -4 -4.400', m.metal.light, 0.8);
     s += rect(-q / 2, y - 4, q, -y - 5, m.metal.base) + rect(-q / 2, y - 4, q * 0.35, -y - 5, m.metal.light) + rect(q * 0.2, y - 4, q * 0.3, -y - 5, m.metal.shade);

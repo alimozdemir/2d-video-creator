@@ -68,6 +68,7 @@ The export name is the file name in camelCase.
 - **Tones:** use `light` on the upper left, `base` for the form and `shade` on the lower right. `assets/finish.ts` turns these into gradients (`mat`) or hatching and ink outlines (`mono`). Do not draw gradients, hatching or outlines yourself.
 - **Overlapping pieces that form one shape** (snow, clouds) go in `merged(...)`, so `mono` outlines the whole and not each piece. No groups inside it.
 - **Proportions:** use `t.proportions` for corner radii, limb thickness and thin parts (`chunk`). The outer size must not depend on the style.
+- **Themes:** corners and curves follow the theme by themselves. If the object looked different in another time (a lamp, a coat, a sign), give it a branch on `t.theme` in `assets/eras/`, with the same size, anchor and moving parts. `docs/THEMES.md` has the rules.
 - **Deterministic:** the same params always give the same string. All variation comes from `rng(p.seed)`. No `Math.random`, dates or module-level state.
 - **Loops that fill a space** must always advance. Check that the smallest piece fits the smallest gap your exit condition allows.
 - **Ids:** only through `clipped(id, ...)`, which makes them unique.

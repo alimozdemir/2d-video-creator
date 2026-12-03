@@ -30,6 +30,10 @@ You are the LLM of the scenario engine: you write the scenario, the composer pla
 
 7. **Finish.** `npm run -s validate` passes. Send the user one picture per scene (`looks/` is not in git), with its title, its idea, its `wishes`, and anything from steps 5 and 6 that you left.
 
+## Another theme or filter
+
+A theme changes shapes and clothes (`docs/THEMES.md`), a filter changes colors and picture quality (`docs/FILTERS.md`). Any scene works with any pair. To show choices, render the same moment with `--theme <theme> --filter <filter>` and send the pictures; the JSON keeps what the user picks in `theme` and `filter`. A scene in another theme gets its own close-ups in step 5, because the people are drawn differently.
+
 ## Beyond the vocabulary
 
 When the user asks for something the schema cannot say, tell them what is missing and write the closest scene. Add it only when they want it: "Give the LLM more to work with" in `docs/SCENARIOS.md` has the steps, `ASSET_PROMPT.md` covers drawing, and `docs/ANIMATION.md` covers anything that moves.

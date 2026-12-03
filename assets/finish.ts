@@ -4,17 +4,22 @@
  * Artwork never sees real colors. It receives tokens whose values are names such as
  * `@material.wood.shade`. `bind` resolves those names when the SVG is finished, and
  * that is where a style's shading rules apply:
- *   flat      the name becomes its color
+ *   flat      the name becomes its color, with ink outlines if the filter asks for them
  *   gradient  tones become soft gradients that meet at `base`
  *   hatch     `shade` becomes hatch lines over `base`, larger forms get ink outlines
+ *
+ * Every bound asset takes other tokens as a second argument. That is how filters reach all of them.
  */
 import type { StyleTokens } from '../styles/schema.ts';
+import { themes } from '../styles/themes.ts';
+import { cut } from './cut.ts';
 import { boundsOf } from './path-bounds.ts';
 
 type Asset<P> = (params?: P) => string;
 
 /** Materials that stay clean in hatched styles. */
 const NO_HATCH = /^@material\.(snow|ceramic|paper|skin)\./;
+const GROUND = /^@material\.(cobble|granite)\./;
 const TONE = /^(@.*)\.(light|base|shade)$/;
 
 function nameColors<T>(value: T, name: string, table: Map<string, string>): T {
@@ -29,26 +34,45 @@ function nameColors<T>(value: T, name: string, table: Map<string, string>): T {
   return value;
 }
 
-export function bind<A extends Record<string, Asset<any>>>(tokens: StyleTokens, art: (t: StyleTokens) => A): A {
-  const table = new Map<string, string>();
-  const drawn = art(nameColors(tokens, '@', table));
-  return Object.fromEntries(Object.entries(drawn).map(([k, draw]) => [k, (params?: unknown) => finish(tokens, table, draw(params))])) as A;
+/** Draws with the style's own tokens, or with the same style dressed in a filter. */
+export type Drawable<A extends Record<string, Asset<any>>> = { [K in keyof A]: (params?: Parameters<A[K]>[0], tokens?: StyleTokens) => string };
+
+export function bind<A extends Record<string, Asset<any>>>(tokens: StyleTokens, art: (t: StyleTokens) => A): Drawable<A> {
+  const ready = new Map<StyleTokens, { table: Map<string, string>; drawn: A }>();
+  const drawWith = (t: StyleTokens) => {
+    if (!ready.has(t)) { const table = new Map<string, string>(); ready.set(t, { table, drawn: art(nameColors(t, '@', table)) }); }
+    return ready.get(t)!;
+  };
+  return Object.fromEntries(Object.keys(drawWith(tokens).drawn).map((k) => [k, (params?: unknown, t = tokens) => { const { table, drawn } = drawWith(t); return finish(t, table, drawn[k](params)); }])) as Drawable<A>;
 }
 
-function finish(t: StyleTokens, table: Map<string, string>, source: string): string {
+/** A theme's way with corners and curves. Light stays round, and so do people. */
+function reshape(t: StyleTokens, source: string): string {
+  const { corners, cut: straight } = themes[t.theme];
+  if (corners === 1 && !straight) return source;
+  const person = source.includes('data-rig="torso"');
+  return source.replace(/<(rect|path)\b[^>]*>/g, (tag, kind: string) => {
+    if (kind === 'rect') return tag.replace(/ rx="([^"]+)"/, (_, v: string) => ` rx="${Math.round(Number(v) * corners * 100) / 100}"`);
+    if (!straight || person || / fill="(none|@color\.(?!ink)[^"]*)"/.test(tag)) return tag;
+    return tag.replace(/ d="([^"]+)"/, (_, data: string) => ` d="${cut(data)}"`);
+  });
+}
+
+function finish(t: StyleTokens, table: Map<string, string>, drawing: string): string {
+  const source = reshape(t, drawing);
   const color = (name: string) => table.get(name)!;
   const plain = (s: string) => s.replace(/@[\w.]+/g, color);
-  if (t.shading.mode === 'flat') return plain(source);
+  if (t.shading.mode === 'flat' && !t.stroke.outline) return plain(source);
 
   const [, , w, h] = source.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
-  // Line weights grow with the asset, so a house drawn small still shows its hatching.
-  const weight = Math.min(3, Math.max(1, Math.min(w, h) / 160));
+  // Line weights grow with the asset, so a house drawn small still shows its hatching, and shrink for things as small as a cup.
+  const least = Math.min(w, h), weight = least < 40 ? Math.max(0.25, least / 40) : Math.min(3, Math.max(1, least / 160));
   const id = (name: string) => `${t.name}${Math.round(weight * 100)}-${name.slice(1).replaceAll('.', '-')}`;
   const defs = new Map<string, string>();
 
   const paint = (name: string): string => {
     const tone = name.match(TONE);
-    if (!tone) return color(name);
+    if (!tone || t.shading.mode === 'flat') return color(name);
     const [, root, level] = tone;
     const c = (l: string) => color(`${root}.${l}`);
     if (t.shading.mode === 'gradient') {
@@ -84,10 +108,11 @@ function finish(t: StyleTokens, table: Map<string, string>, source: string): str
     const small = Math.min(size.w, size.h);
     let out = tag;
     // Tiny marks keep their flat tone: shading inside them would only read as noise.
-    if (small >= 5) out = out.replace(`fill="${name}"`, `fill="${paint(name)}"`);
+    if (small >= Math.min(5, 5 * weight)) out = out.replace(`fill="${name}"`, `fill="${paint(name)}"`);
     if (t.stroke.outline && !/ (stroke|opacity)=/.test(tag) && !/^@color\.(?!ink)/.test(name) && name !== '@material.skin.shade' && small >= 7 * weight ** 0.5) {
       const heavy = small >= 22 * weight && !name.endsWith('.shade');
-      const width = Math.round((heavy ? t.stroke.outline : t.stroke.detail) * weight * 100) / 100;
+      // paving is hundreds of small stones: full lines would turn the ground black
+      const width = Math.round((heavy ? t.stroke.outline : t.stroke.detail) * weight * (GROUND.test(name) && !heavy ? 0.45 : 1) * 100) / 100;
       out = out.replace(/\/?>$/, ` stroke="${t.color.ink}" stroke-width="${width}" stroke-linejoin="${t.stroke.join}"/>`);
     }
     return out;

@@ -24,6 +24,7 @@ The skill uses these commands; you can run them too:
 | `npm run scenario -- --check <name>` | Checks `scenarios/<name>.json` |
 | `npm run look -- <name> --t 5,25,45` | Writes pictures to `looks/` (not in git) |
 | `npm run look -- <name> --t 25 --view -650,250,3` | Close-up: x, y in cm and zoom |
+| `npm run look -- <name> --theme 1900s --filter vintage` | The same scene in another theme, with a filter |
 | `npm run look -- <name> --motion` | Loop seam, and sudden jumps over all frames |
 
 `look` needs Google Chrome; set `CHROME` if it is not in the usual place on macOS.
@@ -61,6 +62,8 @@ npm run scenario -- "quiet evenings in the old town" --count 5
 Defined in `scenario/schema.ts`; the descriptions there are part of the prompt.
 
 - **Framing:** wide, medium or close.
+- **Theme:** what people and things look like, see [THEMES.md](THEMES.md). `pastel` unless you name an era.
+- **Filter:** colors and film effects, see [FILTERS.md](FILTERS.md). `none` unless you name a kind of film or print, or a mood.
 - **Setting:** street or park, cobbles or snow, dusk, evening or late night, clear, light or heavy snow, fog, string lights.
 - **Buildings:** form, wall color and how many windows are lit, from left to right.
 - **Center:** a tree, a tree of lights, a giant straw goat, a well, an ice rink, or open space.

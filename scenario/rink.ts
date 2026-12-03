@@ -96,7 +96,7 @@ export function composeRink(s: Scenario, problems: string[]): Composed {
   return {
     problems,
     scene: {
-      name: s.name, style: '2d', type: 'exterior', loopSeconds: 60, size: { width: 1920, height: 1080 },
+      name: s.name, style: '2d', theme: s.theme, filter: s.filter, type: 'exterior', loopSeconds: 60, size: { width: 1920, height: 1080 },
       camera: { width: W, depth: 3000, drift: { x: 40, y: 6, cyclesX: 1, cyclesY: 2 } },
       layers: [{ id: 'sky', z: -9000 }, { id: 'city', z: -1100 }, { id: 'back', z: 0 }, { id: 'square', z: 0 }, { id: 'air', z: 0 }],
       placements: [{ asset: 'architecture/plaza', params: { width: W + 600, depth: 880 }, layer: 'back', x: 0, y: -24, z: -10000 }, ...placements], fx, rink, figures,

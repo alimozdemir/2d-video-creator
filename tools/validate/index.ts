@@ -1,4 +1,4 @@
-/** Checks every catalog asset in every style. Run: npm run validate */
+/** Checks every catalog asset in every style, and in every filter for the active styles. Run: npm run validate */
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { XMLValidator } from 'fast-xml-parser';
 import { catalog, exportName } from '../../assets/catalog.ts';
@@ -8,6 +8,8 @@ import { checkScene } from './scene.ts';
 import type { SceneConfig } from '../../engine/types.ts';
 import { activeStyles, allStyles } from '../../styles/active.ts';
 import type { StyleTokens } from '../../styles/schema.ts';
+import { dressed, themeNames } from '../../styles/themes.ts';
+import { filterNames } from '../../styles/filters/index.ts';
 
 const root = new URL('../../', import.meta.url);
 const RIG = ['head', 'torso', 'armL', 'armR'];
@@ -22,15 +24,15 @@ for (const file of globSync('{assets,engine,fx,scenes,scenario}/**/*.ts', { cwd:
 }
 
 /** The same asset must have the same size and parts in every style. */
-const reference = new Map<string, string>();
+const reference = new Map<string, { size: string; parts: string[] }>();
 
-for (const style of allStyles) {
-  const tokens: StyleTokens = (await import(new URL(`styles/${style}/tokens.ts`, root).href)).tokens;
+for (const style of allStyles) for (const [theme, filter] of activeStyles.includes(style) ? [...themeNames.map((n) => [n, 'none'] as const), ...filterNames.slice(1).map((n) => ['pastel', n] as const)] : [['pastel', 'none'] as const]) {
+  const tokens: StyleTokens = dressed((await import(new URL(`styles/${style}/tokens.ts`, root).href)).tokens, theme, filter), plain = theme === 'pastel' && filter === 'none';
   const colors = new Set((JSON.stringify(tokens).match(/#[0-9a-f]{6}/gi) ?? []).map((c) => c.toUpperCase()));
   const opacities = new Set(Object.values(tokens.shading.opacity));
 
   const listed = new Set(catalog.map((a) => `assets/${style}/${a.category}/${a.file}.ts`));
-  for (const file of globSync(`assets/${style}/**/*.ts`, { cwd: root })) if (!listed.has(file)) problems.push(`${file}: not in assets/catalog.ts`);
+  for (const file of globSync(`assets/${style}/**/*.ts`, { cwd: root })) if (plain && !listed.has(file)) problems.push(`${file}: not in assets/catalog.ts`);
 
   for (const { file, category, variants } of catalog) {
     const path = `assets/${style}/${category}/${file}.ts`;
@@ -40,13 +42,13 @@ for (const style of allStyles) {
     if (typeof make !== 'function') { problems.push(`${path}: does not export ${exportName(file)}`); continue; }
 
     variants.forEach((params, i) => {
-      checked++;
+      if (plain) checked++;
       const found = new Set<string>();
-      const out: string = make(params);
+      const out: string = make(params, tokens);
       const xml = XMLValidator.validate(out);
       if (xml !== true) found.add(`invalid SVG: ${xml.err.msg}`);
       if (/NaN|undefined|Infinity|@[a-z]/.test(out)) found.add('unresolved value in output');
-      if (out !== make(params)) found.add('output differs between calls');
+      if (out !== make(params, tokens)) found.add('output differs between calls');
 
       const [x, y, w, h] = (out.match(/^<svg [^>]*viewBox="([^"]+)"/)?.[1] ?? '').split(' ').map(Number);
       if (!(w > 0 && h > 0)) found.add('bad viewBox');
@@ -60,11 +62,13 @@ for (const style of allStyles) {
       const parts = [...out.matchAll(/data-rig="([^"]+)" data-pivot="([^"]+)"/g)].map((m) => m[1]);
       if (category === 'characters') for (const part of RIG) if (!parts.includes(part)) found.add(`missing rig group ${part}`);
 
-      const key = `${file}#${i}`, shape = `${w}×${h} [${parts.join(',')}]`;
-      if (!reference.has(key)) reference.set(key, shape);
-      else if (reference.get(key) !== shape) found.add(`size or parts differ from ${allStyles[0]}: ${shape} vs ${reference.get(key)}`);
+      const key = `${file}#${i}`, known = reference.get(key), missing = known?.parts.filter((q) => !parts.includes(q)) ?? [];
+      if (!known) reference.set(key, { size: `${w}×${h}`, parts });
+      else if (known.size !== `${w}×${h}`) found.add(`size ${w}×${h} differs from ${known.size} in ${allStyles[0]}`);
+      // a theme may add a part, such as a long skirt, but motions written for one look must work in all
+      else if (missing.length) found.add(`parts missing: ${missing.join(', ')}`);
 
-      for (const p of found) problems.push(`${path} variant ${i}: ${p}`);
+      for (const p of found) problems.push(`${path} variant ${i}, theme ${theme}, filter ${filter}: ${p}`);
     });
   }
 }
@@ -87,5 +91,5 @@ for (const { scene, problems: own } of toCheck) {
 }
 
 for (const p of problems) console.log(`FAIL ${p}`);
-console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations, ${scenes} scenes with ${walkers} walkers and ${skaters} skaters checked. Required styles: ${activeStyles.join(', ')}.`);
+console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations in ${themeNames.length} themes and ${filterNames.length} filters, ${scenes} scenes with ${walkers} walkers and ${skaters} skaters checked. Required styles: ${activeStyles.join(', ')}.`);
 process.exit(problems.length ? 1 : 0);

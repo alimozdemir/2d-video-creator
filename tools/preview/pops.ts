@@ -14,6 +14,7 @@ export async function findPops(scene: LoadedScene, canvas: HTMLCanvasElement, re
   const gl = canvas.getContext('webgl2')!, w = canvas.width, h = canvas.height, frames = Math.round(scene.config.loopSeconds * fps);
   const cols = Math.ceil(w / TILE), rows = Math.ceil(h / TILE), noisy = ['snow', 'rain', 'glassDrops', 'dust'];
   for (const type of noisy) scene.setFxVisible(type, false);
+  scene.setFinishVisible(false); // grain changes everywhere at once
   let before = new Uint8Array(w * h * 4), now = new Uint8Array(w * h * 4);
   const change = [new Float32Array(cols * rows), new Float32Array(cols * rows), new Float32Array(cols * rows)];
   const found: { t: number; x: number; y: number; size: number }[] = [];
@@ -34,6 +35,7 @@ export async function findPops(scene: LoadedScene, canvas: HTMLCanvasElement, re
     if (i % 30 === 0) { report(Math.max(0, i) / frames); await breathe(); }
   }
   for (const type of noisy) scene.setFxVisible(type, true);
+  scene.setFinishVisible(true);
   found.sort((a, b) => b.size - a.size);
   return [{ ok: !found.length, text: `${frames} frames scanned, ${found.length} sudden change${found.length === 1 ? '' : 's'}` },
     ...found.slice(0, 12).map((f) => ({ ok: false, text: `t = ${f.t.toFixed(2)} s at pixel ${Math.round(f.x)}, ${Math.round(f.y)} (strength ${f.size.toFixed(0)})` }))];

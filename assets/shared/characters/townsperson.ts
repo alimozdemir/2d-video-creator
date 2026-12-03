@@ -1,5 +1,7 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { circle, d, ellipse, g, line, path, rect, rig, rng, scaleAbout, svg, times } from '../../kit.ts';
+import { frontClothes, shopping } from '../../eras/clothes.ts';
+import { headdress, isLady, moustache } from '../../eras/hats.ts';
 
 /** A standing figure in winter clothes. Children are the same asset with a smaller height. */
 export interface TownspersonParams {
@@ -32,16 +34,19 @@ export function townspersonArt(t: StyleTokens) {
     const hr = child ? 21 : 16.5, hy = child ? -144 : -149;
     const back = p.view === 'back', step = p.pose === 'walk' ? 9 : 0;
 
+    const look = { hat: p.hat, hair: p.hair, hairTone: hair, coat: c, accent: acc, child, seed: p.seed, x: 0, y: hy, r: hr, view: p.view, look: p.look }, lady = isLady(look);
+    const era = t.theme === 'pastel' ? null : { ...frontClothes(t, { coat: c, coatIndex: p.coat, accent: acc, child, lady, seed: p.seed }, back, p.look, p.apron), ...headdress(t, look) };
+
     // legs and boots. The sole is built from the same numbers as the boot, so they always line up.
     const toe = back ? 0 : p.look * 4; // short enough that the two soles never touch
-    const leg = (x: number, dx: number, shade: boolean) => {
+    const leg = era?.leg ?? ((x: number, dx: number, shade: boolean) => {
       const a = x + dx, l = a - 7.5 + Math.min(0, toe), q = a + 7.5 + Math.max(0, toe);
       const foot = toe >= 0
         ? d`M${a - 7.5} -22H${a + 7.5}V-10Q${q} -9.500 ${q} -3H${l}Z`
         : d`M${a + 7.5} -22H${a - 7.5}V-10Q${l} -9.500 ${l} -3H${q}Z`;
       return line(d`M${x} -62Q${x + dx * 0.3} -36 ${a} -16`, shade ? m.clothBottom.shade : m.clothBottom.base, 13)
         + path(foot, shade ? m.woodDark.shade : m.woodDark.base) + rect(l - 0.6, -3, q - l + 1.2, 3, t.color.ink, 1) + rect(a - 8.6, -25, 17.2, 5.4, shade ? m.paper.shade : m.paper.base, 2.2);
-    };
+    });
     const legs = rig('legR', [9, -62], leg(10.5, step, true)) + rig('legL', [-9, -62], leg(-10.5, -step, false));
 
     // coat
@@ -60,8 +65,10 @@ export function townspersonArt(t: StyleTokens) {
     if (!back) torso += path(d`M${-9 + p.look * 4} -130l-3 27 4 -1 1 3 4 -2 3 2 2 -29Z`, acc) + line(d`M${-11 + p.look * 4} -113h9M${-11.6 + p.look * 4} -108h9`, m.paper.base, 1.6);
     else if (r() < 0.5) torso += path(d`M2 -130l3 24 8 -1 -1 -23Z`, acc) + line(d`M5 -112h8`, m.paper.base, 1.6);
 
+    if (era) torso = era.torso;
+
     // arms: upper arm, forearm and hand are separate parts that turn around shoulder, elbow and wrist
-    const w = t.proportions.limb;
+    const w = era?.sleeve.w ?? t.proportions.limb;
     type Point = [number, number];
     const arm = (side: 1 | -1, elbow: Point, wrist: Point, held = '') => {
       const tone = side > 0 ? c.shade : c.base, n = side > 0 ? 'R' : 'L', shoulder: Point = [side * 20.5, -121.5];
@@ -75,16 +82,16 @@ export function townspersonArt(t: StyleTokens) {
         if (nx + ny > 0) { nx = -nx; ny = -ny; } // toward the light, upper left
         return line(d`M${a[0] + nx * e} ${a[1] + ny * e}L${b[0] + nx * e} ${b[1] + ny * e}`, edge, 1.3);
       };
-      const cuff = line(d`M${wrist[0] - ux * 2.4} ${wrist[1] - uy * 2.4}L${wrist[0] + ux * 1.2} ${wrist[1] + uy * 1.2}`, m.paper.base, w + 1.6, { 'stroke-linecap': 'butt' });
-      return rig(`arm${n}`, shoulder, line(d`M${shoulder[0]} ${shoulder[1]}L${elbow[0]} ${elbow[1]}`, tone, w) + trim(shoulder, elbow)
+      const cuff = line(d`M${wrist[0] - ux * 2.4} ${wrist[1] - uy * 2.4}L${wrist[0] + ux * 1.2} ${wrist[1] + uy * 1.2}`, era ? (side > 0 ? era.sleeve.cuffFar : era.sleeve.cuff) ?? tone : m.paper.base, w + 1.6, { 'stroke-linecap': 'butt' });
+      return rig(`arm${n}`, shoulder, line(d`M${shoulder[0]} ${shoulder[1]}L${elbow[0]} ${elbow[1]}`, tone, w) + trim(shoulder, elbow) + (era?.sleeve.stripe ? line(d`M${shoulder[0] + side * 1.5} ${shoulder[1]}L${elbow[0] + side * 1.5} ${elbow[1]}`, era.sleeve.stripe, 2.6, { 'stroke-linecap': 'butt' }) : '') + (era?.sleeve.puff?.(shoulder[0], shoulder[1], tone, edge) ?? '')
         + rig(`fore${n}`, elbow, line(d`M${elbow[0]} ${elbow[1]}L${wrist[0] - ux * 2} ${wrist[1] - uy * 2}`, tone, w) + trim(elbow, wrist)
-          + rig(`hand${n}`, wrist, held + circle(hand[0], hand[1], 6.2, acc) + cuff)), 'torso');
+          + rig(`hand${n}`, wrist, held + circle(hand[0], hand[1], t.theme === '1990s' || !era ? 6.2 : 5.2, era?.sleeve.hand ?? acc) + cuff)), 'torso');
     };
     const relaxed = (side: 1 | -1, held = '') => arm(side, [side * 28.5, -100], [side * 27, -80], held);
     let armL = relaxed(-1), armR = relaxed(1);
     if (p.hold === 'cup') armR = arm(1, [34, -101], [12, -105], path(d`M0 -119h13l-2 15h-9Z`, t.accents[p.accent === 0 ? 3 : 0]) + rect(0, -119.6, 13, 3, m.ceramic.light, 0.6));
     if (p.hold === 'wave') armR = arm(1, [40, -115], [43, -137]);
-    if (p.hold === 'bag') armR = relaxed(1, line('M21 -56Q27 -84 33 -56', m.woodDark.base, 1.8) + rect(14, -57, 27, 32, m.wood.light, 1) + rect(33, -57, 8, 32, m.wood.shade) + path('M27 -50l5 8h-3l5 8h-14l5 -8h-3Z', m.fir.base) + rect(19, -62, 7, 6, t.accents[0]) + rect(28, -64, 6, 8, t.accents[1]));
+    if (p.hold === 'bag') armR = relaxed(1, era ? shopping(t, 27, -70) : line('M21 -56Q27 -84 33 -56', m.woodDark.base, 1.8) + rect(14, -57, 27, 32, m.wood.light, 1) + rect(33, -57, 8, 32, m.wood.shade) + path('M27 -50l5 8h-3l5 8h-14l5 -8h-3Z', m.fir.base) + rect(19, -62, 7, 6, t.accents[0]) + rect(28, -64, 6, 8, t.accents[1]));
     if (p.hold === 'lantern') armR = arm(1, [30.5, -103], [32, -88], circle(32, -62, 24, t.color.glow, { opacity: t.shading.opacity.glow }) + rect(25, -72, 14, 20, t.color.bulb) + line('M25 -72h14v20h-14ZM27 -73L32 -80L37 -73M32 -72v20', m.iron.base, 2));
     if (p.hold === 'gift') {
       torso += rect(-18, -104, 36, 28, t.accents[(p.accent + 2) % 6], 1) + rect(10, -104, 8, 28, t.color.ink, 0, { opacity: t.shading.opacity.shadow }) + rect(-3, -104, 6, 28, m.ceramic.light) + path('M0 -104q-13 -13 -13 -3t13 3q13 -13 13 -3t-13 3Z', m.ceramic.light);
@@ -94,22 +101,25 @@ export function townspersonArt(t: StyleTokens) {
 
     // head
     const fx = p.look * 5;
+    const beard = () => path(d`M${-hr + 1} ${hy + 3}Q${-hr + 3} ${hy + hr + 5} ${fx} ${hy + hr + 5}T${hr - 1} ${hy + 3}Q${hr - 4} ${hy + 8} ${fx + 5} ${hy + 6.5}Q${fx} ${hy + 5} ${fx - 5} ${hy + 6.5}Q${-hr + 5} ${hy + 8} ${-hr + 1} ${hy + 3}Z`, hair.base) + line(d`M${fx - 3} ${hy + 9.5}q3 2 6 0`, m.fabricA.shade, 1.4);
     let head = '';
     // loose hair hangs behind the shoulders, so it is its own part under the torso
-    const hairBack = p.hair !== 'long' || back ? '' : path(d`M${-hr - 1} ${hy}Q${-hr - 5} ${hy + 24} ${-hr + 3} ${hy + 33}H${hr - 3}Q${hr + 5} ${hy + 24} ${hr + 1} ${hy}Z`, hair.shade);
-    if (back) {
+    const hairBack = era ? (back ? '' : era.behind) : p.hair !== 'long' || back ? '' : path(d`M${-hr - 1} ${hy}Q${-hr - 5} ${hy + 24} ${-hr + 3} ${hy + 33}H${hr - 3}Q${hr + 5} ${hy + 24} ${hr + 1} ${hy}Z`, hair.shade);
+    if (back && era) head += era.over;
+    else if (back) {
       head += circle(0, hy, hr, hair.base) + (p.hair === 'long' ? '' : path(d`M3 ${hy - hr}A${hr} ${hr} 0 0 1 3 ${hy + hr}Q12 ${hy} 3 ${hy - hr}Z`, hair.shade));
       if (p.hair === 'long') head += path(d`M${-hr} ${hy}Q${-hr - 2} ${hy + 30} -8 ${hy + 34}T${hr - 2} ${hy + 28}Q${hr + 2} ${hy + 14} ${hr} ${hy}Z`, hair.base) + path(d`M${hr * 0.5} ${hy - 4}H${hr}Q${hr + 2} ${hy + 14} ${hr - 2} ${hy + 28}Q${hr * 0.6} ${hy + 31} ${hr * 0.4} ${hy + 32}Q${hr * 0.75} ${hy + 12} ${hr * 0.5} ${hy - 4}Z`, hair.shade) + line(d`M-6 ${hy + 4}q-2 14 0 26M4 ${hy + 4}q3 14 1 26`, hair.shade, 1.4);
     } else {
       head += circle(0, hy, hr, m.skin.base) + path(d`M6 ${hy - hr * 0.9}A${hr} ${hr} 0 0 1 2 ${hy + hr}Q${hr * 0.9} ${hy + 2} 6 ${hy - hr * 0.9}Z`, m.skin.shade);
       head += circle(fx - 6, hy + 1, 1.7, t.color.ink) + circle(fx + 6, hy + 1, 1.7, t.color.ink) + ellipse(fx - 9, hy + 6, 3.4, 2.2, m.fabricA.light, { opacity: t.shading.opacity.glow }) + ellipse(fx + 9, hy + 6, 3.4, 2.2, m.fabricA.light, { opacity: t.shading.opacity.glow })
         + circle(fx + p.look * 2, hy + 4.5, 2, m.fabricA.light) + line(d`M${fx - 3.5} ${hy + 8.5}q3.5 3 7 0`, m.fabricA.shade, 1.4) + line(d`M${fx - 8} ${hy - 4}q2 -1.6 4 -.6M${fx + 4} ${hy - 4.6}q2 -1 4 .6`, hair.shade, 1.3);
-      head += path(d`M${-hr} ${hy + 4}Q${-hr - 1} ${hy - hr} 0 ${hy - hr - 1}Q${hr + 1} ${hy - hr} ${hr} ${hy + 4}Q${hr - 4} ${hy - 6} ${fx + 6} ${hy - 9}Q${fx - 8} ${hy - 6} ${-hr} ${hy + 4}Z`, hair.base);
-      if (p.hair === 'short' && p.seed % 3 === 0) head += path(d`M${-hr + 1} ${hy + 3}Q${-hr + 3} ${hy + hr + 5} ${fx} ${hy + hr + 5}T${hr - 1} ${hy + 3}Q${hr - 4} ${hy + 8} ${fx + 5} ${hy + 6.5}Q${fx} ${hy + 5} ${fx - 5} ${hy + 6.5}Q${-hr + 5} ${hy + 8} ${-hr + 1} ${hy + 3}Z`, hair.base) + line(d`M${fx - 3} ${hy + 9.5}q3 2 6 0`, m.fabricA.shade, 1.4);
+      if (era) head += (t.theme === '1900s' && !lady && !child && p.seed % 3 ? moustache(fx, hy + 6.4, hair, false) : '') + (p.hair === 'short' && !child && p.seed % 3 === 0 ? beard() : '') + era.over;
+      else head += path(d`M${-hr} ${hy + 4}Q${-hr - 1} ${hy - hr} 0 ${hy - hr - 1}Q${hr + 1} ${hy - hr} ${hr} ${hy + 4}Q${hr - 4} ${hy - 6} ${fx + 6} ${hy - 9}Q${fx - 8} ${hy - 6} ${-hr} ${hy + 4}Z`, hair.base);
+      if (!era && p.hair === 'short' && p.seed % 3 === 0) head += beard();
     }
-    if (p.hair === 'braid') head += times(5, (i) => ellipse(-hr + 1 + (back ? hr - 1 : 0), hy + 12 + i * 7, 4.4, 4.6, i % 2 ? hair.shade : hair.base)) + circle(-hr + 1 + (back ? hr - 1 : 0), hy + 45, 2.8, acc);
+    if (!era && p.hair === 'braid') head += times(5, (i) => ellipse(-hr + 1 + (back ? hr - 1 : 0), hy + 12 + i * 7, 4.4, 4.6, i % 2 ? hair.shade : hair.base)) + circle(-hr + 1 + (back ? hr - 1 : 0), hy + 45, 2.8, acc);
     const brim = hy - 5;
-    if (p.hat === 'bobble' || p.hat === 'beanie') {
+    if (era) { /* the hat came with the hair */ } else if (p.hat === 'bobble' || p.hat === 'beanie') {
       head += path(d`M${-hr - 1} ${brim}Q${-hr} ${hy - hr - 13} 0 ${hy - hr - 13}T${hr + 1} ${brim}Z`, acc);
       head += times(6, (i) => path(d`M${-hr + 4 + i * ((hr * 2 - 8) / 6)} ${brim - 9}l${(hr * 2 - 8) / 12} -5 ${(hr * 2 - 8) / 12} 5Z`, m.ceramic.light)) + path(d`M4 ${hy - hr - 13}Q${hr} ${hy - hr - 12} ${hr + 1} ${brim}H9Q11 ${hy - hr - 4} 4 ${hy - hr - 13}Z`, t.color.ink, { opacity: t.shading.opacity.shadow }) + rect(-hr - 2, brim - 6, hr * 2 + 4, 8, p.hat === 'bobble' ? m.ceramic.base : c.shade, 4) + times(7, (i) => line(d`M${-hr + 2 + i * (hr / 3.4)} ${brim - 4}v4`, m.ceramic.shade, 1));
       if (p.hat === 'bobble') head += circle(0, hy - hr - 15, 6.5, m.ceramic.light) + path(d`M1 ${hy - hr - 8.6}a6.5 6.5 0 0 0 4 -11q-1 7 -4 11Z`, m.ceramic.shade);
@@ -118,7 +128,7 @@ export function townspersonArt(t: StyleTokens) {
       + (back ? '' : times(13, (i) => { const a = Math.PI * (1 + i / 12); return circle(fx * 0.4 + (hr + 2) * Math.cos(a), hy + 2 + (hr + 2) * Math.sin(a) * 0.95, 4, i % 2 ? m.paper.base : m.paper.shade); }));
 
     const sized = (part: string) => scaleAbout(part, hy + hr, t.proportions.headRatio / 0.2);
-    const body = rig('legs', [0, -60], legs) + rig('hairBack', [0, hy + hr], sized(hairBack), 'head') + rig('torso', [0, -60], torso) + armL + rig('head', [0, hy + hr], sized(head), 'torso') + armR;
+    const body = rig('legs', [0, -60], legs) + rig('hairBack', [0, hy + hr], sized(hairBack), 'head') + rig('torso', [0, -60], torso) + armL + rig('head', [0, hy + hr], sized(head), 'torso') + armR + (era?.cape ? rig('torso', [0, -60], era.cape) : '');
     return svg(120 * k, (H + 14) * k, g(body, { transform: `scale(${Math.round(k * 1000) / 1000})` }));
   }
 

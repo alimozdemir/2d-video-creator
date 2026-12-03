@@ -2,6 +2,7 @@ import type { StyleTokens } from '../schema.ts';
 
 export const tokens: StyleTokens = {
   name: 'mat',
+  theme: 'pastel',
   material: {
     wall: { light: '#94867F', base: '#7A6D68', shade: '#5F5553' },
     panel: { light: '#6E625E', base: '#584E4B', shade: '#443C3B' },

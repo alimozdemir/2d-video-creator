@@ -3,6 +3,8 @@
   "title": "Lucia Choir on the Old Square at Dusk",
   "idea": "As the last daylight fades behind the old houses, a Lucia choir sings and a small crowd stops to listen.",
   "framing": "medium",
+  "theme": "pastel",
+  "filter": "none",
   "setting": {
     "background": "street",
     "ground": "cobbles",

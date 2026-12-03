@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import type { Vec } from '../../engine/gait.ts';
 import type { SceneConfig } from '../../engine/types.ts';
+import { filterNames } from '../../styles/filters/index.ts';
 import { checkCrowd } from './crowd.ts';
 import { checkWalk } from './motion.ts';
 
@@ -11,6 +12,7 @@ export async function checkScene(scene: SceneConfig): Promise<{ problems: string
   const problems = new Set<string>(checkCrowd(scene)), layers = new Set(scene.layers.map((l) => l.id)), drawn = new Map<string, string>();
   let walkers = 0;
   const note = (text: string) => problems.add(`${scene.name}: ${text}`);
+  if (scene.filter && !filterNames.includes(scene.filter)) note(`unknown filter "${scene.filter}"`);
   if (JSON.stringify(scene) !== JSON.stringify(JSON.parse(JSON.stringify(scene)))) note('is not plain data');
   for (const fx of scene.fx) if (!layers.has(fx.layer)) note(`effect ${fx.type} is on unknown layer "${fx.layer}"`);
   for (const p of scene.placements) {

@@ -1,6 +1,8 @@
 /** Scene configs are plain data: everything here must survive JSON.stringify. */
 import type { Figure, Rink } from './figure-types.ts';
 import type { StyleName } from '../styles/active.ts';
+import type { ThemeName } from '../styles/themes.ts';
+import type { FilterName } from '../styles/filters/index.ts';
 
 /** Path to a color in the style's tokens, e.g. `color.rain` or `material.snow.light`. */
 export type ColorRole = string;
@@ -88,6 +90,10 @@ export interface Layer {
 export interface SceneConfig {
   name: string;
   style: StyleName;
+  /** What people and things look like, see styles/themes.ts. Default pastel. */
+  theme?: ThemeName;
+  /** Colors and picture quality, see styles/filters/. Default none. Any scene works in any theme with any filter. */
+  filter?: FilterName;
   type: 'interior' | 'exterior';
   loopSeconds: number;
   size: { width: number; height: number };

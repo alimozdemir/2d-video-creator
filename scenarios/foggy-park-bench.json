@@ -3,6 +3,8 @@
   "title": "Foggy Winter Park with Warm Lights",
   "idea": "Thick fog in the park, one great tree full of lights, an empty bench, and now and then someone on the way home.",
   "framing": "close",
+  "theme": "pastel",
+  "filter": "none",
   "setting": {
     "background": "park",
     "ground": "snow",

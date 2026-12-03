@@ -1,20 +1,22 @@
 /** Loads asset functions and tokens, and turns finished SVGs into textured planes. */
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace } from 'three';
 import type { StyleTokens } from '../styles/schema.ts';
+import type { FilterName } from '../styles/filters/index.ts';
+import { dressed, type ThemeName } from '../styles/themes.ts';
 
-const assetFiles = import.meta.glob<Record<string, (params?: unknown) => string>>('../assets/{2d,mat,mono}/*/*.ts');
+const assetFiles = import.meta.glob<Record<string, (params?: unknown, tokens?: StyleTokens) => string>>('../assets/{2d,mat,mono}/*/*.ts');
 const tokenFiles = import.meta.glob<{ tokens: StyleTokens }>('../styles/*/tokens.ts');
 
-export async function loadTokens(style: string): Promise<StyleTokens> {
+export async function loadTokens(style: string, theme?: ThemeName, filter?: FilterName): Promise<StyleTokens> {
   const load = tokenFiles[`../styles/${style}/tokens.ts`];
   if (!load) throw new Error(`Unknown style "${style}"`);
-  return (await load()).tokens;
+  return dressed((await load()).tokens, theme, filter);
 }
 
-export async function renderAsset(style: string, asset: string, params?: Record<string, unknown>): Promise<string> {
+export async function renderAsset(style: string, asset: string, params: Record<string, unknown> | undefined, tokens: StyleTokens): Promise<string> {
   const load = assetFiles[`../assets/${style}/${asset}.ts`];
   if (!load) throw new Error(`No asset "${asset}" in style "${style}"`);
-  return Object.values(await load())[0](params);
+  return Object.values(await load())[0](params, tokens);
 }
 
 /** A rig part, in asset units with y up. */

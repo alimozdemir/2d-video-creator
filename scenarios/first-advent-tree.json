@@ -3,6 +3,8 @@
   "title": "First Advent: The Big Tree Is Lit",
   "idea": "It is dusk on the first Sunday of Advent. The big tree on the square has just been lit, and people stop on their way home to look up at it.",
   "framing": "wide",
+  "theme": "pastel",
+  "filter": "none",
   "setting": {
     "background": "street",
     "ground": "cobbles",
