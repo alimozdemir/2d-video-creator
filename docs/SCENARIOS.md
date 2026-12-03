@@ -69,6 +69,8 @@ Defined in `scenario/schema.ts`; the descriptions there are part of the prompt.
 - **Buildings:** form, wall color and how many windows are lit, from left to right.
 - **Center:** a tree, a tree of lights, a giant straw goat, a well, an ice rink, or open space.
 - **Stalls, props, groups, walkers:** who sells, shops, drinks, chats, plays, sings, watches or walks by, and what they wear.
+- **Dogs:** on a leash with a walking group, sitting beside a group, or with someone who takes a rest (`with-dog`). Five breeds in three colors.
+- **Carriage:** one or two horses, driving across or waiting, with a driver and up to two guests.
 - **Skaters and visitors:** for an ice rink.
 - **Wishes:** what the idea needs but the library does not have yet.
 
@@ -89,7 +91,7 @@ A scenario can only use what the composer knows. To add something:
 1. Collect `wishes` from your scenarios; they show what is missing most.
 2. Draw the asset with [ASSET_PROMPT.md](../ASSET_PROMPT.md). If it moves, read [ANIMATION.md](ANIMATION.md).
 3. Add the choice to `scenario/schema.ts`, with a description for the LLM.
-4. Place it in `scenario/compose.ts` (or `rink.ts`): which row, how wide, which motions.
+4. Place it in `scenario/compose.ts` (or `rink.ts`): which row, how wide, which motions. Dogs and the carriage are in `scenario/animals.ts`. A new part of the schema gets a `.default(...)`, so that older scenarios stay valid.
 
 ## Limits
 

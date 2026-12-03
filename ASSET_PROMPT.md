@@ -7,7 +7,7 @@ Give an AI everything below the line, with the three blanks filled in. It produc
 You are adding one asset to a library of 2D vector assets for cozy, looping ambience scenes.
 
 - **Asset:** `<name in kebab-case, e.g. record-player>`
-- **Category:** `<characters | furniture | props | architecture | nature>`
+- **Category:** `<characters | animals | furniture | props | architecture | nature>`
 - **Description:** `<what it is, real-world size in cm, which options it needs, which parts move>`
 
 ## Read first
@@ -81,6 +81,8 @@ Read `docs/ANIMATION.md` first if any part will move.
 Wrap anything that should animate in `rig(name, [pivotX, pivotY], body, parent?)`. Keep rig groups as siblings in draw order. Nest one only when it must be drawn between pieces of its parent, as `page` is inside the reader's `book`, and `lights` and `steam` are inside the market stall's `front`.
 
 - Characters must have `head`, `torso`, `armL` and `armR`, with pivots at the joints.
+- Animals are painted with `assets/animals/coat.ts`. Their legs are named so that the engine can walk them, see "Animals" in `docs/ANIMATION.md`.
+- A leash, rein or strap between moving parts: `tie(...)`. The engine keeps both ends fastened.
 - Light sources: a `bulb` core with a `glow` disc, in a part named `lights`, `bulb` or `flame`.
 - Places where an effect starts: an empty part, such as `rig('steam', [x, y], '')`.
 - Furniture that a character sits in or stands behind takes a `part: 'all' | 'back' | 'front'` option, so the character can be placed between the halves.

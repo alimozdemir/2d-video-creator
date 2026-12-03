@@ -1,12 +1,15 @@
 /** Someone who walks, in profile, facing right. Legs are built for engine/gait.ts: hip > knee > ankle. */
 import type { StyleTokens, Tone } from '../../styles/schema.ts';
-import { circle, g, rig, svg, times } from '../kit.ts';
+import { circle, clipped, g, rect, rig, svg, times } from '../kit.ts';
 import type { WalkerParams } from '../shared/characters/walker.ts';
 import { builds, wardrobe, type At } from './body.ts';
 import { brush, type Pt } from './brush.ts';
 import { heads, type HeadLook } from './head.ts';
 import { hairdo, outfit } from './outfit.ts';
 import { things } from './things.ts';
+
+/** Someone who sits is drawn down to here, the rest is under a blanket or behind the side of a carriage. */
+export const seatLine = (kind: 'man' | 'woman' | 'child') => builds[kind].hipY - 9;
 
 export function walking(t: StyleTokens, p: WalkerParams): string {
   const m = t.material, o = t.shading.opacity, seed = Math.round(p.height) + p.coat * 3 + p.accent, b = brush(t, seed * 3 + 11), H = heads(t, b), { weave, quilting, sleeve } = wardrobe(t, b), T = things(t, b);
@@ -58,12 +61,13 @@ export function walking(t: StyleTokens, p: WalkerParams): string {
     const n = near ? 'R' : 'L', at: At = [-1, sY - 7], s = sleeve(w, B, at, elbow, wrist, { q: 1, dark: near ? 0.02 : 0.45, side: true, grip });
     return rig(`arm${n}`, [at[0], -at[1]], s.upper + rig(`fore${n}`, [elbow[0], -elbow[1]], s.fore + rig(`hand${n}`, [wrist[0], -wrist[1]], held + s.hand + s.cuff)), 'torso');
   };
-  const carries = p.hold === 'gift', rest: [At, At] = [[-3.6, B.elbow], [0.6, B.wrist]], gy = sY - 28;
-  const armL = carries ? arm(false, [5, B.elbow + 1], [22, gy - 9], '', true) : arm(false, ...rest);
-  const armR = carries ? arm(true, [0, B.elbow - 1], [17, gy - 10], '', true) : p.hold === 'lantern' ? arm(true, [-1, B.elbow], [13, B.wrist + 10], T.lantern(17, B.wrist + 6.4), true) : arm(true, ...rest, p.hold === 'bag' ? T.bag(1, B.wrist - 5, p.accent) : '', p.hold === 'bag');
+  const carries = p.hold === 'gift', drives = p.hold === 'reins', rest: [At, At] = [[-3.6, B.elbow], [0.6, B.wrist]], gy = sY - 28;
+  const grip = (name: string, x: number, y: number) => rig(name, [x, -y], '');
+  const armL = drives ? arm(false, [4, B.elbow + 1], [23, B.elbow + 0.6], grip('reinHandL', 28, B.elbow + 0.6), true) : carries ? arm(false, [5, B.elbow + 1], [22, gy - 9], '', true) : arm(false, ...rest);
+  const armR = drives ? arm(true, [1, B.elbow - 0.6], [19.6, B.elbow - 1.4], grip('reinHand', 24.6, B.elbow - 1.6), true) : p.hold === 'leash' ? arm(true, [-1.6, B.elbow], [10.6, B.wrist + 8], grip('leashHand', 14, B.wrist + 4.6), true) : carries ? arm(true, [0, B.elbow - 1], [17, gy - 10], '', true) : p.hold === 'lantern' ? arm(true, [-1, B.elbow], [13, B.wrist + 10], T.lantern(17, B.wrist + 6.4), true) : arm(true, ...rest, p.hold === 'bag' ? T.bag(1, B.wrist - 5, p.accent) : '', p.hold === 'bag');
   if (carries) torso += T.gift(25, gy, 25, 19, T.wrapping(p.coat, p.accent));
 
   // ---- head
   const look: HeadLook = { x: 1.6, y: B.eye, scale: B.head, hat: w.hat, hatTone: w.hatTone, hair: hairdo(t, kind, p.hair), moustache: t.theme === '1900s' && kind === 'man' && !p.beard, hairTone: m[p.hairTone], coat: c, accent: acc, woman, child, beard: p.beard, look: 1, seed }, head = H.profile(look), neck = N + 1;
-  return svg(130 * k, 194 * k, g(leg(false) + armL + leg(true) + rig('hairBack', [0, -neck], head.back, 'head') + rig('torso', [0, -B.hipY], (skirt ? rig('skirt', [0, -96], skirt) : '') + torso) + rig('head', [0, -neck], head.head, 'torso') + armR + (shawl ? rig('torso', [0, -B.hipY], shawl) : ''), { transform: `scale(${Math.round(k * 1000) / 1000})` }), b.defs);
+  return svg(130 * k, 194 * k, g((p.seat ? '' : leg(false)) + armL + (p.seat ? '' : leg(true)) + rig('hairBack', [0, -neck], head.back, 'head') + rig('torso', [0, -B.hipY], (p.seat ? clipped('seat', rect(-60, -200, 120, 200 - seatLine(kind), t.color.ink), torso) : (skirt ? rig('skirt', [0, -96], skirt) : '') + torso)) + rig('head', [0, -neck], head.head, 'torso') + armR + (shawl ? rig('torso', [0, -B.hipY], shawl) : ''), { transform: `scale(${Math.round(k * 1000) / 1000})` }), b.defs);
 }

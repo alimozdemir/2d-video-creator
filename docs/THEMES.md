@@ -11,6 +11,8 @@ A theme decides **what things look like**: clothes, hats, hair, lamps, stalls, s
 
 The old town's gable houses, the church, the well and the straw goat are older than any theme, so they keep their form. Their shop fronts, windows and roofs change.
 
+Dogs and horses look the same in every time. What they wear changes: the collar, leash and winter coat of a dog, the harness of a horse. The carriage has four forms: a round one with a garland and bells, black lacquer with a folded hood and brass lamps, a straight-cut two-tone one with white-wall tires, and a boxy sightseeing wagon with thick tires.
+
 ## Use one
 
 - **Assets:** `npm run gallery` has one row of buttons for themes and one for filters. "Side by side" shows all of them.

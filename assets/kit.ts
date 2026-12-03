@@ -1,4 +1,5 @@
 /** Drawing helpers shared by all styles. No colors live here; callers pass tokens. */
+import { ropeThrough } from '../engine/rope.ts';
 import type { Tone } from '../styles/schema.ts';
 
 type Attrs = Record<string, string | number | undefined>;
@@ -42,6 +43,13 @@ export const move = (x: number, y: number, body: string, scale = 1) =>
 /** A part the engine can animate. Pivot is in asset units. */
 export const rig = (name: string, [px, py]: [number, number], body: string, parent?: string, extra: Attrs = {}) =>
   g(body, { 'data-rig': name, 'data-pivot': `${num(px)},${num(py)}`, 'data-parent': parent, ...extra });
+
+/**
+ * A leash, rein or strap between parts. It is drawn where it hangs at rest; the engine draws it anew in each frame so that it stays
+ * fastened to the pivots of the parts in `via`. `slack` is the extra length of each stretch, `ground` the height it cannot sink below.
+ */
+export const tie = (via: readonly string[], slack: readonly number[], width: number, color: string, at: readonly (readonly [number, number])[], ground = -1000) =>
+  g(line(ropeThrough(at as [number, number][], at as [number, number][], slack, ground).map(([x, y], i) => d`${i ? 'L' : 'M'}${x} ${-y}`).join(''), color, width), { 'data-tie': via.join(','), 'data-slack': slack.join(','), 'data-ground': ground });
 
 /**
  * Marks a rig part as a page that turns around `spine`. The free edge moves `from` → `over` → `to`.

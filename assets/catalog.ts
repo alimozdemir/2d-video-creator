@@ -1,5 +1,5 @@
 /** Every asset that each active style must provide (see styles/active.ts), with the variations shown in the gallery and checked by the validator. */
-export type Category = 'characters' | 'furniture' | 'props' | 'architecture' | 'nature';
+export type Category = 'characters' | 'animals' | 'furniture' | 'props' | 'architecture' | 'nature';
 
 export interface CatalogEntry {
   /** File name under assets/<style>/<category>/. The export is the camelCase form. */
@@ -16,6 +16,15 @@ export const catalog: CatalogEntry[] = [
     {}, { coat: 1, accent: 0, hat: 'beanie', hair: 'short', hold: 'cup', seed: 3 }, { coat: 2, hat: 'fur', hair: 'braid', hairTone: 'straw', hold: 'gift' },
     { coat: 3, hat: 'hood', hold: 'lantern', pose: 'walk' }, { coat: 4, hat: 'none', view: 'back', hold: 'bag' }, { height: 108, coat: 0, accent: 3, hold: 'wave', hair: 'short' }, { coat: 5, apron: true, hairTone: 'wood' } ] },
   { file: 'walker', category: 'characters', variants: [{}, { coat: 1, accent: 0, hat: 'beanie', hair: 'short', beard: true, height: 180 }, { coat: 4, accent: 5, hat: 'hood', hold: 'gift' }, { coat: 3, accent: 0, hat: 'fur', hair: 'short', hold: 'bag', length: 1 }, { height: 108, coat: 0, accent: 1, hair: 'braid', hairTone: 'straw', hold: 'lantern' }] },
+  { file: 'dog-walker', category: 'characters', variants: [
+    {}, { breed: 'dachshund', coat: 0, accent: 5, hair: 'short', height: 178, jacket: true, dogAccent: 3 }, { breed: 'husky', coat: 4, accent: 1, hat: 'beanie', dogAccent: 4 }, { breed: 'terrier', coat: 3, accent: 1, hair: 'short', hat: 'fur', height: 180, beard: true }, { breed: 'poodle', coat: 5, accent: 4, hat: 'hood', dogAccent: 4, dogColor: 2 },
+    { pose: 'stand', breed: 'retriever', dogColor: 2, coat: 2, accent: 3, dogAccent: 3, seed: 2 }, { pose: 'stand', breed: 'terrier', dogPose: 'stand', height: 112, coat: 0, accent: 3, hair: 'short' }, { pose: 'stand', breed: 'dachshund', dogColor: 1, coat: 5, accent: 0, hat: 'fur', hair: 'short', jacket: true } ] },
+  { file: 'dog', category: 'animals', variants: [
+    {}, { breed: 'husky' }, { breed: 'dachshund' }, { breed: 'terrier' }, { breed: 'poodle' }, { color: 1 }, { color: 2 }, { breed: 'husky', color: 1 }, { breed: 'dachshund', color: 1, jacket: true, accent: 3 }, { breed: 'terrier', color: 2 }, { breed: 'poodle', color: 1, jacket: true, accent: 4 },
+    { pose: 'sit' }, { breed: 'husky', pose: 'sit' }, { breed: 'dachshund', color: 2, pose: 'sit' }, { breed: 'terrier', color: 1, pose: 'sit', jacket: true, accent: 2 }, { breed: 'poodle', color: 2, pose: 'sit' } ] },
+  { file: 'horse', category: 'animals', variants: [{}, { harness: true }, { coat: 'chestnut', seed: 2 }, { coat: 'grey' }, { coat: 'black', seed: 2 }, { coat: 'fjord', harness: true }] },
+  { file: 'horse-carriage', category: 'animals', variants: [
+    {}, { horse: 'fjord', paint: 1, guests: [{ coat: 4, accent: 5 }, { coat: 3, accent: 1, hat: 'beanie', hair: 'short' }], driver: { coat: 2, accent: 0, hat: 'beanie', hair: 'short' } }, { horses: 2, horse: 'bay', paint: 3, guests: [{ coat: 0, accent: 5, hat: 'fur' }], seed: 2 }, { horses: 2, horse: 'grey', paint: 0, seed: 3 } ] },
   { file: 'lucia', category: 'characters', variants: [{}, { role: 'lucia' }, { role: 'starboy', hairTone: 'hair' }] },
   { file: 'market-stall', category: 'furniture', variants: [
     {}, { goods: 'cookies', sign: 'PEPPARKAKOR', seed: 2 }, { goods: 'crafts', sign: 'HANTVERK', seed: 3 }, { goods: 'candles', sign: 'LJUS', seed: 4 }, { goods: 'sausage', sign: 'KORV', seed: 5 }, { goods: 'candy', sign: 'POLKAGRIS', seed: 6 } ] },

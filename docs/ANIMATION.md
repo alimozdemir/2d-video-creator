@@ -52,6 +52,8 @@ All motions live in `engine/types.ts`. Cycles are whole numbers per loop.
 | Waving | `reach` + `swing` on `foreR`, same `at` and `duration` | raise, wave a few times, lower. Never wave all the time |
 | Lifting a cup | `reach` on `armR` | the hand stays upright by itself, `turn` tilts it at the mouth. Goals are empty parts of the figure: `sipElbow`, `sipWrist`, `waveElbow`, `waveWrist`. Never type coordinates: painted and storybook people have their mouths at different heights |
 | Walking | `travel` with `gait`, asset `characters/walker` | see below |
+| A walker with a dog, a carriage | `walkDog` and `driveCarriage` in `scenario/animals.ts` | see "Animals" below |
+| A dog or a horse that waits | `stand` on its chest, with `dogLife` and `horseLife` in `scenario/animals.ts` | shifts its weight while every foot stays put, rests or lifts a leg now and then |
 | Singing together | `swing` with one shared phase | a choir moves as one |
 | Flame | `flicker` | give its `light` effect the same `seed`, so glow and flame agree |
 | Fairy lights | `twinkle` | `amount` up to about 0.4, `size` near the distance between bulbs |
@@ -78,7 +80,24 @@ Sliding feet are the first thing people notice. Walking is solved, not drawn:
 9. Start and end outside the frame. The engine checks this.
 10. `npm run validate` measures foot slip, ground contact and overstretch for every walker.
 
-## 5. People who turn all the way round
+## 5. Animals, wheels and leashes
+
+Four legs are solved like two, in `engine/quadruped.ts`: the foot is planted first, the joints follow.
+
+1. Use `travel` with `paws: { cycles, pace }`. `cycles` are full strides per loop, so stride = `distance × cycles / paws.cycles / scale`. The natural strides are in `assets/animals/breeds.ts` (27 cm for a dachshund, 59 cm for a retriever) and about 114 cm for the horse. Small dogs therefore take more steps for the same ground.
+2. `walk` lands left hind, left front, right hind, right front, a quarter of a stride apart. `trot` lands diagonal pairs. Beside a strolling person, large dogs walk and small dogs trot.
+3. A front leg folds its wrist forward and its elbow back. A hind leg folds its knee forward and its hock back. Folding is given, the rest follows from where the foot must be.
+4. The far legs stand a few cm higher in the picture. Each leg has its own ground: the height of its toe.
+5. Small causes: the trunk rises over a straight front leg and the horse nods with it. Ears, mane and tail come a little later. The driver's hands follow the horse's mouth.
+6. Wheels turn by `distance covered / radius`, never by a number of cycles. The part `wheelF-ground` marks where the wheel touches the ground.
+7. Leashes, reins and traces are `tie(via, slack, ...)` in the drawing. `via` names the parts they are fastened to. Slack above 0 is extra length: the rope hangs lower when the ends come closer. Below 0 it is a fixed sag, for reins that somebody keeps tight.
+8. Ground shadows: `shadows: [[x, half width], ...]`, one under the dog and one under the person.
+9. A carriage needs a lane of its own, at least 15 cm of height in the frame away from the next one. Look at the whole route.
+10. `npm run validate` follows every leg and wheel: slip, ground contact, toes that dig in, overstretch, joints that snap or bend the wrong way, and long things that are still in view when they start again.
+
+**Parts of an animal.** `<name>-chest`, `<name>-neck`, `<name>-head`, `<name>-tail`, and for each leg (`foreR`, `foreL`, `hindR`, `hindL`) five joints: `<name>-foreR1` at the shoulder down to `4` at the foot joint, and an empty `5` at the tip of the toe. `name` starts with `dog` or `horse`. `legRig` in `assets/animals/coat.ts` builds a leg, and `hung` melts the top of each piece into the one above, so that no joint shows a gap or an edge.
+
+## 6. People who turn all the way round
 
 A flat SVG cannot turn without popping between views. Skaters on a round rink therefore use **figures** (`scene.figures`), not assets:
 
@@ -97,14 +116,14 @@ Rules learned on the ice rink:
 6. Signs, railings and bystanders must not cover the places where something happens.
 7. `npm run validate` follows every figure and reports collisions, anyone who crosses the railing beside a gate, jumps and sharp turns.
 
-## 6. Never jump
+## 7. Never jump
 
 - Everything must be a function of `t` and repeat over the loop: whole cycles, seeded randomness, no clocks.
 - Things enter and leave out of view, or fade. Effect areas reach past the frame on all sides, by more than the largest flake plus the camera drift.
 - Constants that describe another drawing (a chimney top, a cup rim) are computed from that drawing's numbers, not guessed.
 - Avoid `flip` on people who stand: it also flips the light. Use `look: -0.8`. For walkers it is needed and accepted.
 
-## 7. Check your work
+## 8. Check your work
 
 Run `npm run dev`, open the scene, and go through this list. Skipping it is how the faults got in.
 

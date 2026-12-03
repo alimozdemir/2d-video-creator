@@ -1,5 +1,5 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
-import { circle, d, ellipse, g, line, path, rect, rig, scaleAbout, svg, times } from '../../kit.ts';
+import { circle, clipped, d, ellipse, g, line, path, rect, rig, scaleAbout, svg, times } from '../../kit.ts';
 import { legParts, shopping, sideClothes } from '../../eras/clothes.ts';
 import { headdress, isLady, moustache } from '../../eras/hats.ts';
 import { walking } from '../../people/walking.ts';
@@ -18,9 +18,11 @@ export interface WalkerParams {
   hair: 'short' | 'long' | 'braid';
   hairTone: 'hair' | 'straw' | 'wood';
   beard: boolean;
-  hold: 'none' | 'bag' | 'gift' | 'lantern';
+  hold: 'none' | 'bag' | 'gift' | 'lantern' | 'leash' | 'reins';
   /** Coat length: 0 short, 1 long. */
   length: number;
+  /** Only what shows of someone who sits under a blanket. Used by carriages. */
+  seat?: boolean;
 }
 export const defaults: WalkerParams = { height: 170, coat: 0, accent: 1, hat: 'bobble', hair: 'long', hairTone: 'hair', beard: false, hold: 'none', length: 0.5 };
 
@@ -62,8 +64,8 @@ export function walkerArt(t: StyleTokens) {
     const bag = era ? shopping(t, 0, -70) : line('M-6 -55Q0 -84 6 -55', m.woodDark.base, 1.8) + rect(-13, -56, 27, 32, m.wood.light, 1) + rect(6, -56, 8, 32, m.wood.shade) + path('M-1 -49l5 8h-3l5 8h-14l5 -8h-3Z', m.fir.base) + rect(-8, -61, 7, 6, t.accents[0]) + rect(1, -63, 6, 8, t.accents[1]);
     const lantern = circle(20, -66, 24, t.color.glow, { opacity: o.glow }) + rect(13, -76, 14, 20, t.color.bulb) + line('M13 -76h14v20h-14ZM15 -77L20 -85L25 -77M20 -76v20', m.iron.base, 2);
     const carries = p.hold === 'gift';
-    const armL = carries ? arm(false, [6, -99], [24, -89]) : arm(false, [-3, -100], [0, -80]);
-    const armR = carries ? arm(true, [-1, -98], [17, -86]) : p.hold === 'lantern' ? arm(true, [-1, -99], [15, -90], lantern) : arm(true, [-3, -100], [0, -80], p.hold === 'bag' ? bag : '');
+    const armL = p.hold === 'reins' ? arm(false, [5, -101], [23, -100], rig('reinHandL', [28, -100], '')) : carries ? arm(false, [6, -99], [24, -89]) : arm(false, [-3, -100], [0, -80]);
+    const armR = p.hold === 'reins' ? arm(true, [0, -99], [18, -98], rig('reinHand', [24, -98], '')) : p.hold === 'leash' ? arm(true, [-1, -99], [12, -87], rig('leashHand', [15.6, -84], '')) : carries ? arm(true, [-1, -98], [17, -86]) : p.hold === 'lantern' ? arm(true, [-1, -99], [15, -90], lantern) : arm(true, [-3, -100], [0, -80], p.hold === 'bag' ? bag : '');
 
     // ---- coat
     const hem = -50 + p.length * 8;
@@ -92,7 +94,7 @@ export function walkerArt(t: StyleTokens) {
 
     const neck = -132.5;
     const sized = (part: string) => scaleAbout(part, neck, t.proportions.headRatio / 0.2);
-    return svg(130 * k, 194 * k, g(leg(false) + armL + leg(true) + rig('hairBack', [0, neck], p.hat === 'hood' && !era ? '' : sized(hairBack), 'head') + rig('torso', [0, -74], (era?.skirt ? rig('skirt', [0, -93], era.skirt) : '') + torso) + rig('head', [0, neck], sized(head), 'torso') + armR + (era?.cape ? rig('torso', [0, -74], era.cape) : ''), { transform: `scale(${Math.round(k * 1000) / 1000})` }));
+    return svg(130 * k, 194 * k, g((p.seat ? '' : leg(false)) + armL + (p.seat ? '' : leg(true)) + rig('hairBack', [0, neck], p.hat === 'hood' && !era ? '' : sized(hairBack), 'head') + rig('torso', [0, -74], p.seat ? clipped('seat', rect(-60, -200, 120, 121, t.color.ink), torso) : (era?.skirt ? rig('skirt', [0, -93], era.skirt) : '') + torso) + rig('head', [0, neck], sized(head), 'torso') + armR + (era?.cape ? rig('torso', [0, -74], era.cape) : ''), { transform: `scale(${Math.round(k * 1000) / 1000})` }));
   }
 
   return { walker };

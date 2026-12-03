@@ -102,6 +102,7 @@ export function standing(t: StyleTokens, p: TownspersonParams): string {
   const [hx, hy] = down(1), cupAt: At = [8 + turn * 2, B.shoulder - 22], mouth: At = [turn * 3.3, B.eye - 8 * B.head];
   if (p.hold === 'cup') armR = arm(1, [out + 3, B.elbow + 1], [cupAt[0] + 7, cupAt[1] - 2.4], T.cup(cupAt[0], cupAt[1], t.accents[p.accent === 0 ? 3 : 0]), { grip: true });
   if (p.hold === 'wave') armR = arm(1, [out + 9, B.shoulder - 17], [out + 13, B.shoulder + 8]);
+  if (p.hold === 'leash') armR = hang(1, rig('leashHand', [hx, -(hy - 5)], ''));
   if (p.hold === 'bag') armR = hang(1, T.bag(hx, hy - 5, p.accent));
   if (p.hold === 'lantern') armR = hang(1, T.lantern(hx, hy - 5));
   if (p.hold === 'gift') {

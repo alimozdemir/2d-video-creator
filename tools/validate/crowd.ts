@@ -10,7 +10,7 @@ export function checkCrowd(scene: SceneConfig): string[] {
   if (!rink) return problems;
   const tracks = figures.map((f) => tracker(rink, f.move, loop));
   // people who stand around the rink: their depth follows from where they are drawn
-  const still = scene.placements.filter((p) => p.layer === rink.layer && p.asset.startsWith('characters/')).map((p) => ({ x: p.x - rink.x, depth: (p.y + rink.riser - rink.y) / rink.tilt }));
+  const still = scene.placements.filter((p) => p.layer === rink.layer && /^(characters|animals)\//.test(p.asset)).map((p) => ({ x: p.x - rink.x, depth: (p.y + rink.riser - rink.y) / rink.tilt }));
   const worst = new Map<string, { gap: number; t: number }>();
   const note = (key: string, gap: number, t: number) => { if (gap < (worst.get(key)?.gap ?? Infinity)) worst.set(key, { gap, t }); };
   let before: (Track | null)[] = tracks.map((track) => track(1 - 1 / n));

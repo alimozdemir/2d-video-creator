@@ -14,7 +14,7 @@ export interface TownspersonParams {
   hat: 'bobble' | 'beanie' | 'fur' | 'hood' | 'none';
   hair: 'short' | 'long' | 'braid';
   hairTone: 'hair' | 'straw' | 'wood';
-  hold: 'none' | 'cup' | 'bag' | 'gift' | 'wave' | 'lantern';
+  hold: 'none' | 'cup' | 'bag' | 'gift' | 'wave' | 'lantern' | 'leash';
   view: 'front' | 'back';
   /** Where the face points, -1..1. */
   look: number;
@@ -93,6 +93,7 @@ export function townspersonArt(t: StyleTokens) {
     let armL = relaxed(-1), armR = relaxed(1);
     if (p.hold === 'cup') armR = arm(1, [34, -101], [12, -105], path(d`M0 -119h13l-2 15h-9Z`, t.accents[p.accent === 0 ? 3 : 0]) + rect(0, -119.6, 13, 3, m.ceramic.light, 0.6));
     if (p.hold === 'wave') armR = arm(1, [40, -115], [43, -137]);
+    if (p.hold === 'leash') armR = relaxed(1, rig('leashHand', [27, -74], ''));
     if (p.hold === 'bag') armR = relaxed(1, era ? shopping(t, 27, -70) : line('M21 -56Q27 -84 33 -56', m.woodDark.base, 1.8) + rect(14, -57, 27, 32, m.wood.light, 1) + rect(33, -57, 8, 32, m.wood.shade) + path('M27 -50l5 8h-3l5 8h-14l5 -8h-3Z', m.fir.base) + rect(19, -62, 7, 6, t.accents[0]) + rect(28, -64, 6, 8, t.accents[1]));
     if (p.hold === 'lantern') armR = arm(1, [30.5, -103], [32, -88], circle(32, -62, 24, t.color.glow, { opacity: t.shading.opacity.glow }) + rect(25, -72, 14, 20, t.color.bulb) + line('M25 -72h14v20h-14ZM27 -73L32 -80L37 -73M32 -72v20', m.iron.base, 2));
     if (p.hold === 'gift') {

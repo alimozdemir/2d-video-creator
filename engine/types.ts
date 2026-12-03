@@ -27,6 +27,11 @@ export type Motion =
   | { part: string; kind: 'flicker'; seed: number; strength: number }
   /** Short movements at given seconds: rotate by `degrees`, stay for the share `hold` of the time (0..1), come back. */
   | { part: string; kind: 'gesture'; degrees: number; at: number[]; duration: number; hold?: number }
+  /**
+   * An animal that stands: its weight goes to the other legs and back, `amount` cm far, while every foot stays where it is.
+   * With `steps` a foot comes up at the given seconds and is put down again. `part` is the chest, e.g. `horse-chest`.
+   */
+  | { part: string; kind: 'stand'; amount: number; cycles: number; phase?: number; steps?: { leg: 'hindL' | 'foreL' | 'hindR' | 'foreR'; at: number[]; duration: number; hold?: number; /** Only the heel comes up, as when a horse rests a hind leg. */ rest?: boolean }[] }
   /** For parts with a hinge: turn over at the given seconds. */
   | { part: string; kind: 'pageTurn'; at: number[]; duration: number };
 
@@ -55,12 +60,15 @@ export interface Placement {
   strength?: number;
   /** Half width in cm of a flat shadow on the ground. */
   shadow?: number;
+  /** More shadows for things that are long or stand apart: [x in asset units, half width]. They travel along. */
+  shadows?: [number, number][];
   /**
    * Crosses the frame: x runs from `x` to `x + distance`, `cycles` times per loop, and must start and end out of view.
    * With `gait` the figure walks: its legs are solved so that planted feet never slide. `cycles` are full strides per loop.
    * The figure must have the parts of `characters/walker` and face the way it goes.
+   * With `paws` the animals in the drawing walk or trot, and wheels roll over the ground they cover. `cycles` are full strides per loop.
    */
-  travel?: { distance: number; cycles: number; offset: number; gait?: { cycles: number; armDegrees: number; /** Hands that carry something and must hang straight. */ level?: ('handL' | 'handR')[] } };
+  travel?: { distance: number; cycles: number; offset: number; gait?: { cycles: number; armDegrees: number; /** Hands that carry something and must hang straight. */ level?: ('handL' | 'handR')[]; /** An arm that hardly swings, because it holds a leash. */ calm?: 'armL' | 'armR' }; paws?: { cycles: number; pace: 'walk' | 'trot' } };
 }
 
 interface FxBase { id?: string; layer: string; z?: number; x: number; y: number; color?: ColorRole; opacity?: number }

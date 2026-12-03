@@ -75,7 +75,7 @@ for (const style of allStyles) for (const [theme, filter] of activeStyles.includ
 }
 
 // Every scene, and every scenario turned into a scene.
-let walkers = 0, skaters = 0, scenes = 0;
+let walkers = 0, animals = 0, skaters = 0, scenes = 0;
 const toCheck: { scene: SceneConfig; problems: string[] }[] = [];
 for (const file of globSync('scenes/**/*.ts', { cwd: root })) toCheck.push({ scene: ((await import(new URL(file, root).href)) as { scene: SceneConfig }).scene, problems: [] });
 for (const file of globSync('scenarios/*.json', { cwd: root })) {
@@ -87,10 +87,11 @@ for (const { scene, problems: own } of toCheck) {
   const result = await checkScene(scene);
   problems.push(...own.map((q) => `${scene.name}: ${q}`), ...result.problems);
   walkers += result.walkers;
+  animals += result.animals;
   skaters += scene.figures?.length ?? 0;
   scenes++;
 }
 
 for (const p of problems) console.log(`FAIL ${p}`);
-console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations in ${themeNames.length} themes, ${filterNames.length} filters and ${peopleNames.length} kinds of people, ${scenes} scenes with ${walkers} walkers and ${skaters} skaters checked. Required styles: ${activeStyles.join(', ')}.`);
+console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations in ${themeNames.length} themes, ${filterNames.length} filters and ${peopleNames.length} kinds of people, ${scenes} scenes with ${walkers} walkers, ${animals} walking animals and ${skaters} skaters checked. Required styles: ${activeStyles.join(', ')}.`);
 process.exit(problems.length ? 1 : 0);

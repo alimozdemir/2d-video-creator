@@ -227,7 +227,13 @@
           "hairColor": "blond",
           "beard": false
         }
-      ]
+      ],
+      "dog": {
+        "breed": "terrier",
+        "color": "usual",
+        "jacket": false,
+        "accent": "blue"
+      }
     },
     {
       "doing": "chatting",
@@ -325,6 +331,24 @@
       ]
     }
   ],
+  "carriage": {
+    "doing": "waiting",
+    "side": "left",
+    "direction": "right",
+    "horses": "one",
+    "horse": "fjord",
+    "color": "green",
+    "driver": {
+      "age": "adult",
+      "coat": "blue",
+      "accent": "cream",
+      "hat": "fur",
+      "hair": "short",
+      "hairColor": "dark",
+      "beard": true
+    },
+    "guests": []
+  },
   "skaters": [],
   "visitors": [],
   "wishes": [

@@ -46,11 +46,11 @@ export function bind<A extends Record<string, Asset<any>>>(tokens: StyleTokens, 
   return Object.fromEntries(Object.keys(drawWith(tokens).drawn).map((k) => [k, (params?: unknown, t = tokens) => { const { table, drawn } = drawWith(t); return finish(t, table, drawn[k](params)); }])) as Drawable<A>;
 }
 
-/** A theme's way with corners and curves. Light stays round, and so do people. */
+/** A theme's way with corners and curves. Light stays round, and so do people and animals. */
 function reshape(t: StyleTokens, source: string): string {
   const { corners, cut: straight } = themes[t.theme];
   if (corners === 1 && !straight) return source;
-  const person = source.includes('data-rig="torso"');
+  const person = /data-rig="(torso|\w+-chest)"/.test(source);
   return source.replace(/<(rect|path)\b[^>]*>/g, (tag, kind: string) => {
     if (kind === 'rect') return tag.replace(/ rx="([^"]+)"/, (_, v: string) => ` rx="${Math.round(Number(v) * corners * 100) / 100}"`);
     if (!straight || person || / fill="(none|@color\.(?!ink)[^"]*)"/.test(tag)) return tag;
@@ -65,8 +65,9 @@ function finish(t: StyleTokens, table: Map<string, string>, drawing: string): st
   if (t.shading.mode === 'flat' && !t.stroke.outline) return plain(source);
 
   const [, , w, h] = source.match(/viewBox="([^"]+)"/)![1].split(' ').map(Number);
+  // A drawing full of people says `data-ink`, so that its lines match the people around it.
   // Line weights grow with the asset, so a house drawn small still shows its hatching, and shrink for things as small as a cup.
-  const least = Math.min(w, h), weight = least < 40 ? Math.max(0.25, least / 40) : Math.min(3, Math.max(1, least / 160));
+  const least = Number(source.match(/ data-ink="(\d+)"/)?.[1] ?? Math.min(w, h)), weight = least < 40 ? Math.max(0.25, least / 40) : Math.min(3, Math.max(1, least / 160));
   const id = (name: string) => `${t.name}${Math.round(weight * 100)}-${name.slice(1).replaceAll('.', '-')}`;
   const defs = new Map<string, string>();
 

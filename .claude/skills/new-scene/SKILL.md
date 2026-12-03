@@ -23,6 +23,7 @@ You are the LLM of the scenario engine: you write the scenario, the composer pla
    - Nobody hides someone else, a sign, or the center.
    - Neighbors look different.
    - Something walks or happens in at least two of the three moments.
+   - Dogs and a carriage have a reason to be there. Look at one close-up of each, and follow a driving carriage across the frame (`--t` 5, 15, 25): nobody stands in its lane.
 
    Change the JSON and go back to step 4 until each point holds. A fault that the JSON cannot fix belongs to the composer or an asset: fix it there, then look again at every scenario in `scenarios/`, since they all share it.
 

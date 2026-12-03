@@ -8,6 +8,9 @@ import { createFinish, grainFrame } from './finish.ts';
 import { filters } from '../styles/filters/index.ts';
 import { createFigure } from './figure-draw.ts';
 import { createPaintedFigure } from './skater-paint.ts';
+import { animalNames, animalParts, animateAnimals, readAnimal } from './animals.ts';
+import { rollOn, vehicleParts } from './vehicle.ts';
+import { createTie } from './ties.ts';
 import { bodyDrop, legPose, type LegShape, type Vec } from './gait.ts';
 import { material, roleColor, planeVertex, shadowFragment } from './materials.ts';
 import { applyMotion, wave, type Pose } from './motion.ts';
@@ -77,6 +80,7 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
   const nodes: RigNode[] = [];
   const travelers: { object: Group; p: Placement }[] = [];
   const limbs: Limb[] = [];
+  const ties: (() => void)[] = [];
   const effects: FxInstance[] = [];
   const effectOf = new Map<unknown, FxInstance>();
   const pixelsPerUnit = (width * pixelRatio * 2 * detail) / viewW; // twice the output size, for smooth slow motion
@@ -102,6 +106,7 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
       group.add(placed.object);
       nodes.push(...placed.nodes);
       limbs.push(...placed.limbs);
+      ties.push(...placed.ties);
       if (entry.item.travel) travelers.push({ object: placed.object, p: entry.item });
     }
   });
@@ -143,6 +148,7 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
       node.group.matrix.copy(pose.matrix);
       for (const m of node.materials) { m.uniforms.brightness.value = pose.brightness; m.uniforms.opacity.value = pose.opacity; m.uniforms.twinkle.value = pose.twinkle; }
     }
+    for (const update of ties) update();
     for (const f of figures) {
       const y = f.update(phase);
       if (y === null) continue;
@@ -182,7 +188,8 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
 async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pixelsPerUnit: number) {
   const motions = p.motions ?? [], scale = p.scale ?? 1;
   const art = await renderAsset(config.style, p.asset, p.params, tokens);
-  const { parts, slices } = await sliceAsset(art, new Set([...motions.flatMap((m) => m.kind === 'reach' ? limbParts(m.part) : [m.part]), ...(p.travel?.gait ? GAIT_PARTS.concat(art.includes('data-rig="skirt"') ? 'skirt' : []) : [])]), pixelsPerUnit * scale, p)
+  const paws = p.travel?.paws, lively = paws || motions.some((m) => m.kind === 'stand');
+  const { parts, slices } = await sliceAsset(art, new Set([...(lively ? animalParts(art) : []), ...(paws ? vehicleParts(art) : []), ...motions.flatMap((m) => m.kind === 'reach' ? limbParts(m.part) : [m.part]), ...(p.travel?.gait ? GAIT_PARTS.concat(art.includes('data-rig="skirt"') ? 'skirt' : []) : [])]), pixelsPerUnit * scale, p)
     .catch((e: Error) => fail(`${p.asset}: ${e.message}`));
   const object = new Group();
   object.position.set(p.x, p.y, 0);
@@ -191,6 +198,9 @@ async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pix
   // the shadow stays on the ground, everything else may bob
   const body = new Group();
   object.add(body);
+  // animals rise and fall with their own steps, not with the person beside them
+  const own = new Group(), beasts = animalNames(art);
+  object.add(own);
   const nodes = new Map<string, RigNode>();
   const used = new Set(slices.map((s) => s.part));
   const nodeFor = (name: string): RigNode => {
@@ -201,14 +211,21 @@ async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pix
     const group = new Group();
     group.matrixAutoUpdate = false;
     const node: RigNode = { extra: null, group, offset: new Vector3(info.pivot[0] - (parent?.pivot[0] ?? 0), info.pivot[1] - (parent?.pivot[1] ?? 0), 0), hinge: info.hinge, motions: motions.filter((m) => m.part === name), materials: [] };
-    (parent?.node.group ?? body).add(group);
+    (parent?.node.group ?? (beasts.includes(name.split('-')[0]) ? own : body)).add(group);
     nodes.set(name, node);
     return node;
   };
   for (const name of used) if (name) nodeFor(name);
 
   const tint = roleColor(tokens, p.tint?.color ?? 'color.ink');
+  const ties: (() => void)[] = [];
   const meshes = slices.map((s) => {
+    if (s.tie) {
+      const rest = s.tie.via.map((name): Vec => (parts.find((q) => q.name === name) ?? fail(`${p.asset}: no part "${name}"`)).pivot);
+      const made = createTie(s.tie, object, s.tie.via.map((name) => nodeFor(name).group), rest, { ink: roleColor(tokens, 'color.ink'), outlined: tokens.stroke.outline > 0, tint, tintAmount: p.tint?.amount ?? 0 });
+      ties.push(made.update);
+      return made.mesh;
+    }
     const node = s.part ? nodeFor(s.part) : null;
     const pivot = s.part ? parts.find((q) => q.name === s.part)!.pivot : [0, 0];
     const mat = material(planeVertex, spriteFragment, { map: { value: s.texture }, brightness: { value: 1 }, opacity: { value: 1 }, tint: { value: tint }, tintAmount: { value: p.tint?.amount ?? 0 }, twinkle: { value: [0, 1, 0] }, strength: { value: p.strength ?? 1 } }, p.blend);
@@ -231,12 +248,18 @@ async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pix
       joints.forEach((n, i) => { n.extra = pose?.[i] ?? null; });
     });
   }
+  const has = (name: string) => parts.some((q) => q.name === name), turnPart = (name: string, matrix: Matrix4) => { nodeFor(name).extra = matrix; };
+  if (lively) {
+    const animals = beasts.map((name) => readAnimal(name, pivot));
+    limbs.push(...animateAnimals(animals, p, scale, has, turnPart));
+    if (paws) limbs.push(...rollOn(animals, p, scale, has, pivot, turnPart));
+  }
   const gait = p.travel?.gait;
   if (gait) {
     const stride = Math.abs(p.travel!.distance) * p.travel!.cycles / gait.cycles / scale;
     const legs = (['R', 'L'] as const).map((n, i) => ({ shift: i / 2, shape: { hip: pivot(`leg${n}`), knee: pivot(`shin${n}`), ankle: pivot(`foot${n}`) } as LegShape, nodes: [`leg${n}`, `shin${n}`, `foot${n}`].map(nodeFor) }));
     for (let i = 0; i < 200; i++) if (legPose(i / 200, stride, legs[0].shape).stretch > 0.999) fail(`${p.asset}: a stride of ${stride.toFixed(0)} cm is too long for these legs, raise gait.cycles`);
-    const skirt = parts.some((q) => q.name === 'skirt'), { hip, ankle } = legs[0].shape, swing = gait.armDegrees * Math.PI / 180;
+    const skirt = parts.some((q) => q.name === 'skirt'), { hip, ankle } = legs[0].shape;
     const set = (name: string, angle: number) => { const n = nodeFor(name); n.extra = (n.extra ?? new Matrix4()).makeRotationZ(angle); };
     limbs.push((phase) => {
       const u = phase * gait.cycles;
@@ -247,7 +270,7 @@ async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pix
       }
       // each arm swings against the leg on its side, the elbow follows a little late
       for (const [n, side] of [['R', -1], ['L', 1]] as const) {
-        const a = side * swing * Math.cos(Math.PI * 2 * u), b = swing * (0.35 + 0.35 * side * Math.cos(Math.PI * 2 * (u - 0.06)));
+        const swing = (gait.armDegrees * Math.PI / 180) * (gait.calm === `arm${n}` ? 0.18 : 1), a = side * swing * Math.cos(Math.PI * 2 * u), b = swing * (0.35 + 0.35 * side * Math.cos(Math.PI * 2 * (u - 0.06)));
         set(`arm${n}`, a);
         set(`fore${n}`, b);
         set(`hand${n}`, gait.level?.includes(`hand${n}`) ? -(a + b) + 0.04 * Math.sin(Math.PI * 2 * u) : 0);
@@ -259,12 +282,13 @@ async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pix
       set('head', 0.02 - lean);
     });
   }
-  if (p.shadow) {
-    const shadow = new Mesh(new PlaneGeometry(p.shadow * 2, p.shadow * 0.24), material(planeVertex, shadowFragment, { color: { value: roleColor(tokens, 'color.ink') }, opacity: { value: 0.4 } }));
+  for (const [x, half] of [...(p.shadow ? [[0, p.shadow]] : []), ...(p.shadows ?? [])]) {
+    const shadow = new Mesh(new PlaneGeometry(half * 2, half * 0.24), material(planeVertex, shadowFragment, { color: { value: roleColor(tokens, 'color.ink') }, opacity: { value: 0.4 } }));
+    shadow.position.x = x;
     object.add(shadow);
     meshes.unshift(shadow);
   }
-  return { object, meshes, limbs, nodes: [...nodes.values()] };
+  return { object, meshes, limbs, ties, nodes: [...nodes.values()] };
 }
 
 /** Things in the rink's layer at or below this z lie flat under the figures' shadows and reflections. */

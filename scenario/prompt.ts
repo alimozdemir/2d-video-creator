@@ -19,6 +19,7 @@ What makes a good scenario
 - Calm. Leave empty ground so the eye can rest. Few and well chosen beats many. Only use the maximum when the idea is a crowd.
 - Balance left, center and right, and mix adults and children.
 - People look different from each other. Vary coats, hats and hair. Neighbors in a group never wear the same coat. The accent color always differs from the coat, and contrasts with it.
+- Dogs and a carriage make a place feel lived in, but they are guests: at most two or three dogs in a wide scene, one in a close one, and a carriage only where it has a reason to be, such as a ride round the square or a wait for guests. Most scenes have neither.
 - Buildings: vary forms and colors, and let the lit windows follow the hour. Old-town houses and city buildings can stand side by side, but usually one kind should dominate.
 - Signs are short Swedish words in capitals that fit the goods: GLÖGG, PEPPARKAKOR, LJUS, HANTVERK, KORV, POLKAGRIS, or another word that fits.
 

@@ -4,6 +4,7 @@
  */
 import type { Fx, Motion, Placement, SceneConfig } from '../engine/types.ts';
 import { limits, walls, type Scenario } from './schema.ts';
+import { carriageLook, dogBeside, dogLook, driveCarriage, parkCarriage, standWithDog, walkDogFrom } from './animals.ts';
 import { heightOf, idle, sip, standing, walking, wave } from './people.ts';
 import { composeRink } from './rink.ts';
 
@@ -100,7 +101,7 @@ export function atmosphere(s: Scenario, W: number, H: number, horizon: number, l
 /** Choices that contradict each other, whatever the layout. */
 function contradictions(s: Scenario): string[] {
   const out: string[] = [], max = limits[s.framing], rink = s.center === 'ice-rink';
-  const everyone = [...s.stalls.flatMap((q) => [q.vendor, ...q.customers]), ...s.groups.flatMap((g) => g.members), ...s.walkers.flatMap((w) => w.members), ...s.skaters.map((k) => k.look), ...s.visitors];
+  const everyone = [...s.stalls.flatMap((q) => [q.vendor, ...q.customers]), ...s.groups.flatMap((g) => g.members), ...s.walkers.flatMap((w) => w.members), ...(s.carriage ? [s.carriage.driver, ...s.carriage.guests] : []), ...s.skaters.map((k) => k.look), ...s.visitors];
   const same = everyone.filter((p) => p.coat === p.accent).length;
   if (same) out.push(`${same} people wear an accent in their coat's color, so scarf and mittens disappear. Give them another accent.`);
   const beards = everyone.filter((p) => p.beard && (p.age === 'child' || p.hair !== 'short')).length;
@@ -115,7 +116,8 @@ function contradictions(s: Scenario): string[] {
   if (rink) {
     if (s.framing !== 'wide') out.push('An ice rink needs wide framing.');
     if (s.stalls.length || s.props.length) out.push('With an ice rink, stalls and props must be empty.');
-    if (s.groups.some((g) => g.doing !== 'watching')) out.push('With an ice rink, only watching groups are used.');
+    if (s.groups.some((g) => g.doing !== 'watching' && g.doing !== 'with-dog')) out.push('With an ice rink, only watching and with-dog groups are used.');
+    if (s.carriage?.doing === 'waiting') out.push('With an ice rink, the carriage must be driving.');
     if (s.skaters.length < 6 || s.skaters.length > 15) out.push(`An ice rink needs 6 to 15 skaters, there are ${s.skaters.length}.`);
     if (s.visitors.length < 3 || s.visitors.length > 6) out.push(`An ice rink needs 3 to 6 visitors, there are ${s.visitors.length}.`);
     if (s.skaters.filter((k) => k.style === 'pirouettes').length > 1) out.push('Only one skater can do pirouettes.');
@@ -127,15 +129,23 @@ function contradictions(s: Scenario): string[] {
     if (!/^[A-ZÅÄÖ]{1,11}$/.test(q.sign)) out.push(`Stall ${i + 1}: the sign "${q.sign}" must be 1 to 11 capital letters without spaces.`);
     if (q.customers.length > 3) out.push(`Stall ${i + 1} has ${q.customers.length} customers, at most 3 fit.`);
   });
-  const need = { drinking: [2, 2], chatting: [2, 2], playing: [1, 2], watching: [1, 3], choir: [0, 0] };
+  const need = { drinking: [2, 2], chatting: [2, 2], playing: [1, 2], watching: [1, 3], choir: [0, 0], 'with-dog': [1, 1] };
   s.groups.forEach((g, i) => {
     const [lo, hi] = need[g.doing];
     if (g.members.length < lo || g.members.length > hi) out.push(`Group ${i + 1} (${g.doing}) needs ${lo === hi ? lo : `${lo} to ${hi}`} members, it has ${g.members.length}.`);
     if (g.doing === 'drinking' && g.members.some((q) => q.age === 'child')) out.push(`Group ${i + 1}: drinking is for adults.`);
-    if (g.row === 'front' && g.doing !== 'watching') out.push(`Group ${i + 1}: only watching groups can stand in the front row.`);
+    if (g.row === 'front' && g.doing !== 'watching' && g.doing !== 'with-dog') out.push(`Group ${i + 1}: only watching and with-dog groups can stand in the front row.`);
+    if (g.doing === 'with-dog' && !g.dog) out.push(`Group ${i + 1} is with-dog but has no dog.`);
+    if (g.dog && !['with-dog', 'watching', 'chatting'].includes(g.doing)) out.push(`Group ${i + 1}: a dog can only be with a watching, chatting or with-dog group.`);
   });
   if (s.groups.filter((g) => g.doing === 'choir').length > 1) out.push('There can be only one choir.');
-  s.walkers.forEach((w, i) => { if (w.members.length < 1 || w.members.length > 3) out.push(`Walking group ${i + 1} needs 1 to 3 members.`); });
+  s.walkers.forEach((w, i) => {
+    if (w.members.length < 1 || w.members.length > 3) out.push(`Walking group ${i + 1} needs 1 to 3 members.`);
+    else if (w.dog && w.members[w.members.length - 1].carries !== 'nothing') out.push(`Walking group ${i + 1} has a dog, so its last member must carry nothing.`);
+  });
+  const dogs = s.walkers.filter((w) => w.dog).length + s.groups.filter((g) => g.dog).length;
+  if (dogs > { wide: 3, medium: 2, close: 2 }[s.framing]) out.push(`${dogs} dogs are too many for ${s.framing} framing.`);
+  if (s.carriage && s.carriage.guests.length > 2) out.push('The carriage has room for 2 guests.');
   for (const direction of ['left', 'right']) for (const near of [true, false]) {
     const n = s.walkers.filter((w) => w.direction === direction && w.near === near).length;
     if (n > 4) out.push(`${n} walking groups go ${direction} in the same ${near ? 'near' : 'far'} lane, at most 4 fit.`);
@@ -193,6 +203,15 @@ function composeSquare(s: Scenario, problems: string[]): Composed {
   else if (s.center === 'straw-goat') { back.reserve(-230, 230); put('props/julbock', 0, 322, { params: { height: 215 }, scale: 1.95, shadow: 100 }); pool(0, 318, 800, 210, 0.75, -8000); }
   else if (s.center === 'stone-well') { back.reserve(-180, 180); put('props/stone-well', 0, 318, { scale: 1.1, shadow: 130 }); pool(0, 314, 620, 170, 0.6, -8000); }
 
+  // ---- the carriage. A driving one has the lane in front of the stalls to itself, so the walkers move forward
+  const drives = s.carriage?.doing === 'driving';
+  if (s.carriage && drives) placements.push(driveCarriage(carriageLook(s.carriage), { y: 286, scale: size(286), right: s.carriage.direction === 'right', offset: 0.3, pace: 6000 }));
+  else if (s.carriage) {
+    const x = back.place(570, s.carriage.side);
+    if (x === null) problems.push('There is no room for the waiting carriage in the back row. Use fewer stalls or props there, a smaller center, or let it drive.');
+    else { placements.push(parkCarriage(carriageLook(s.carriage), { x, y: 344, scale: size(344) })); pool(x, 340, 700, 120, 0.5, plane(344) - 0.5); }
+  }
+
   // nothing stands right behind a choir
   if (choir && s.center === 'open') back.reserve(-250, 250);
 
@@ -245,9 +264,12 @@ function composeSquare(s: Scenario, problems: string[]): Composed {
   // the front row last, so that it can keep out of the way of the middle row
   [...s.groups.entries()].sort((a, b) => Number(a[1].row === 'front') - Number(b[1].row === 'front')).forEach(([i, g]) => {
     if (g.doing === 'choir') return;
-    const n = g.members.length, row = g.row === 'front' && g.doing === 'watching' ? front : middle;
-    const w = { drinking: 232, chatting: 168, playing: n === 1 ? 250 : 330, watching: 72 * n + 20 }[g.doing], x = row.place(w, g.side, 14, row === front ? middle.taken : counters), y = row === front ? 56 : groundRow[i % 2], t = 4 + i * 6;
-    if (x === null) { problems.push(`There is no room for group ${i + 1} (${g.doing}) in the ${g.row} row. Use fewer groups or middle-row props, or wider framing.`); return; }
+    const n = g.members.length, row = g.row === 'front' && (g.doing === 'watching' || g.doing === 'with-dog') ? front : middle;
+    const pet = g.dog && g.doing !== 'with-dog' ? 92 : 0, w = { drinking: 232, chatting: 168, playing: n === 1 ? 250 : 330, watching: 72 * n + 20, 'with-dog': 210 }[g.doing] + pet, center = row.place(w, g.side, 14, row === front ? middle.taken : counters), y = row === front ? 56 : groundRow[i % 2], t = 4 + i * 6;
+    if (center === null) { problems.push(`There is no room for group ${i + 1} (${g.doing}) in the ${g.row} row. Use fewer groups or middle-row props, or wider framing.`); return; }
+    const x = center + pet / 2, place = { layer: row === front ? 'near' : 'square', y: y - 2, scale: size(y) };
+    if (g.doing === 'with-dog') { if (g.dog && g.members[0]) { const { seed: own, ...look } = standing(g.members[0], next()), m = g.members[0]; placements.push(standWithDog({ ...look, beard: m.beard, look: 0.6, ...dogLook(g.dog), seed: own % 50 }, { ...place, x: x - 55 }, idle(own))); } return; }
+    if (g.dog) { const { dogColor, dogAccent, ...dog } = dogLook(g.dog); placements.push(dogBeside({ ...dog, color: dogColor, accent: dogAccent, pose: 'sit', seed: i + 2 }, { ...place, x: x - (w - pet) / 2 - 34 })); }
     if (g.doing === 'watching') g.members.forEach((m, j) => person(x + (j - (n - 1) / 2) * 76, y - (j % 2) * 4, m, { view: 'back' }, (k) => (m.age === 'child' ? wave([t + 5, t + 33]) : []), row === front ? 'near' : 'square'));
     else if (g.doing === 'playing') {
       put('props/snowman', x, y, { scale: 1.05, shadow: 50 });
@@ -266,12 +288,13 @@ function composeSquare(s: Scenario, problems: string[]): Composed {
   // ---- walkers: every direction and distance has its own lane, groups in a lane are spread over the loop
   const pace = 3900;
   for (const direction of ['right', 'left'] as const) for (const near of [false, true]) {
-    const lane = s.walkers.filter((q) => q.direction === direction && q.near === near), base = near ? (direction === 'left' ? 112 : 16) : direction === 'right' ? 290 : 260;
+    const lane = s.walkers.filter((q) => q.direction === direction && q.near === near), base = near ? (direction === 'left' ? 112 : 16) : drives ? (direction === 'right' ? 249 : 270) : direction === 'right' ? 290 : 260;
     lane.forEach((q, i) => q.members.slice(0, 3).forEach((m, j) => {
-      const n = next(), y = base - (j % 2) * 7, scale = size(y), k = heightOf(m, n) / 170, right = direction === 'right', hold = m.carries;
+      const n = next(), y = base - (j % 2) * 7, scale = size(y), k = heightOf(m, n) / 170, right = direction === 'right', hold = m.carries, layer = near && right ? 'near' : 'square', offset = ((i + (right ? 0.3 : 0.75) + (near ? 0.4 : 0)) / lane.length + j * 0.0155) % 1;
+      if (q.dog && j === Math.min(3, q.members.length) - 1) { placements.push(walkDogFrom(m, q.dog, n, { layer, y, scale, right, offset, pace })); return; }
       placements.push({
-        asset: 'characters/walker', params: walking(m, n), layer: near && right ? 'near' : 'square', x: right ? -pace / 2 : pace / 2, y, z: plane(y), scale, flip: !right, shadow: 27 * k,
-        travel: { distance: right ? pace : -pace, cycles: 1, offset: ((i + (right ? 0.3 : 0.75) + (near ? 0.4 : 0)) / lane.length + j * 0.0155) % 1, gait: { cycles: Math.round(pace / (scale * k * 60)), armDegrees: hold === 'present' ? 0 : hold === 'lantern' ? 5 : hold === 'bag' ? 9 : 19, level: ['handR'] } },
+        asset: 'characters/walker', params: walking(m, n), layer, x: right ? -pace / 2 : pace / 2, y, z: plane(y), scale, flip: !right, shadow: 27 * k,
+        travel: { distance: right ? pace : -pace, cycles: 1, offset, gait: { cycles: Math.round(pace / (scale * k * 60)), armDegrees: hold === 'present' ? 0 : hold === 'lantern' ? 5 : hold === 'bag' ? 9 : 19, level: ['handR'] } },
       });
     }));
   }

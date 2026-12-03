@@ -1,7 +1,7 @@
 {
   "name": "foggy-park-bench",
   "title": "Foggy Winter Park with Warm Lights",
-  "idea": "Thick fog in the park, one great tree full of lights, an empty bench, and now and then someone on the way home.",
+  "idea": "Thick fog in the park, one great tree full of lights, an empty bench, and now and then someone on the way home, once with a dog.",
   "framing": "close",
   "theme": "pastel",
   "filter": "none",
@@ -97,13 +97,18 @@
           "beard": false,
           "carries": "nothing"
         }
-      ]
+      ],
+      "dog": {
+        "breed": "retriever",
+        "color": "usual",
+        "jacket": false,
+        "accent": "red"
+      }
     }
   ],
   "skaters": [],
   "visitors": [],
   "wishes": [
-    "a dog on a lead",
     "someone who sits on the bench"
   ]
 }

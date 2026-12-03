@@ -41,6 +41,8 @@ export function applyMotion(motion: Motion, phase: number, loop: number, hinge: 
     }
     case 'reach':
       break; // moves three parts at once, see engine/arm.ts
+    case 'stand':
+      break; // moves the whole animal, see engine/animals.ts
     case 'twinkle':
       pose.twinkle = [motion.amount, motion.size, (phase * motion.cycles) % 1];
       break;

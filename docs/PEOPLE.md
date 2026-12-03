@@ -41,6 +41,12 @@ Skaters turn all the way round, so they are real 3D bodies. They wear the same o
 - `(u, v)` on a coat is (distance from the front middle, height above the ground) as in `standing.ts`, so buttons and pockets use the same numbers.
 - A body and its ink outline are two passes of one mesh. Keep it that way: as two objects, figures at the same depth paint over each other.
 
+## Animals
+
+Dogs, horses and the carriage (`assets/animals/`) are painted with the same brush, by `coatBrush` in `coat.ts`. People in and beside them are the walker and the townsperson, so their clothes follow the theme: a driver is a walker who holds `reins`, drawn from the waist up with `seat`.
+
+With `storybook`, animals and carriage keep their anatomy, size and parts. Only the paint changes: flat tones with one hard shade instead of brush strokes, next to the storybook people. A separate toy-like dog would have needed its own joints.
+
 ## Rules
 
 1. Same asset size, anchor and moving parts as the storybook figure. `npm run validate` checks both kinds in every theme.

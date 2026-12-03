@@ -1,4 +1,5 @@
 import type { Fx, Motion, Placement, SceneConfig } from '../../../engine/types.ts';
+import { dogBeside, driveCarriage, walkDog } from '../../../scenario/animals.ts';
 
 /**
  * Christmas market on Stortorget, Gamla Stan, wide view on a snowy night. 60 s loop.
@@ -169,20 +170,27 @@ person(630, 58, { coat: 3, accent: 1, hat: 'bobble', view: 'back', hairTone: 'st
 person(706, 54, { height: 108, coat: 0, accent: 5, hat: 'bobble', view: 'back', hair: 'braid', hairTone: 'straw' }, { layer: 'near' });
 person(786, 60, { height: 180, coat: 4, accent: 2, hat: 'fur', view: 'back', hair: 'short' }, { layer: 'near' });
 
+// their terrier waits beside them
+placements.push(dogBeside({ breed: 'terrier', pose: 'sit', accent: 3, seed: 2 }, { layer: 'near', x: 560, y: 57, scale: sizeAt(57) }));
+
 // ---- passers-by ---------------------------------------------------------------
-// Each direction has its own lane, so nobody walks through anybody.
+// Each direction has its own lane, so nobody walks through anybody. The carriage has the one right in front of the stalls to itself.
+placements.push(driveCarriage({ horse: 'grey', paint: 1, guests: [{ coat: 4, accent: 5 }, { coat: 3, accent: 1, hat: 'beanie', hair: 'short' }] }, { y: 286, scale: sizeAt(286), right: true, offset: 0.35, pace: 6000 }));
 // farther lane, to the right: a family with a lantern, later a man alone
-walker(292, { coat: 2, accent: 3, hat: 'bobble', hold: 'bag', length: 0.8 }, { right: true, offset: 0.137 });
-walker(284, { coat: 5, accent: 0, hat: 'beanie', hair: 'short', beard: true, height: 180 }, { right: true, offset: 0.15 });
-walker(288, { height: 108, coat: 0, accent: 1, hat: 'bobble', hair: 'braid', hairTone: 'straw', hold: 'lantern' }, { right: true, offset: 0.17 });
-walker(288, { coat: 1, accent: 0, hat: 'fur', hair: 'short', height: 182, length: 0.2 }, { right: true, offset: 0.68, pace: 4300 });
-// nearer lane, to the left: a couple with a present, later a woman with her shopping
-walker(262, { coat: 4, accent: 5, hat: 'bobble', hold: 'gift', hairTone: 'wood' }, { right: false, offset: 0.3 });
-walker(254, { height: 178, coat: 3, accent: 1, hat: 'beanie', hair: 'short', beard: true }, { right: false, offset: 0.315 });
-walker(258, { coat: 0, accent: 5, hat: 'hood', hold: 'bag', length: 1 }, { right: false, offset: 0.82, pace: 4100 });
+walker(250, { coat: 2, accent: 3, hat: 'bobble', hold: 'bag', length: 0.8 }, { right: true, offset: 0.137 });
+walker(242, { coat: 5, accent: 0, hat: 'beanie', hair: 'short', beard: true, height: 180 }, { right: true, offset: 0.15 });
+walker(246, { height: 108, coat: 0, accent: 1, hat: 'bobble', hair: 'braid', hairTone: 'straw', hold: 'lantern' }, { right: true, offset: 0.17 });
+walker(246, { coat: 1, accent: 0, hat: 'fur', hair: 'short', height: 182, length: 0.2 }, { right: true, offset: 0.68, pace: 4300 });
+// lane between them and the carriage, to the left: a couple with a present, later a woman with her shopping
+walker(270, { coat: 4, accent: 5, hat: 'bobble', hold: 'gift', hairTone: 'wood' }, { right: false, offset: 0.3 });
+walker(264, { height: 178, coat: 3, accent: 1, hat: 'beanie', hair: 'short', beard: true }, { right: false, offset: 0.315 });
+walker(267, { coat: 0, accent: 5, hat: 'hood', hold: 'bag', length: 1 }, { right: false, offset: 0.82, pace: 4100 });
 // in front of the groups
 walker(114, { coat: 2, accent: 5, hat: 'bobble', hairTone: 'hair', hold: 'bag' }, { right: false, offset: 0.52 });
 walker(104, { height: 180, coat: 1, accent: 0, hat: 'beanie', hair: 'short' }, { right: false, offset: 0.535 });
+// two who walk their dogs, one behind the groups and one in front of them
+placements.push(walkDog({ breed: 'dachshund', jacket: true, dogAccent: 3, coat: 0, accent: 5, hat: 'fur', hair: 'short', height: 178, beard: true }, { y: 248, scale: sizeAt(248), right: true, offset: 0.92, pace: 3960 }));
+placements.push(walkDog({ breed: 'retriever', coat: 1, accent: 1, hat: 'beanie', hairTone: 'straw', dogAccent: 0, seed: 3 }, { y: 112, scale: sizeAt(112), right: false, offset: 0.02, pace: 4100 }));
 walker(18, { coat: 5, accent: 2, hat: 'hood', hold: 'gift' }, { right: true, offset: 0.9, layer: 'near', pace: 4200 });
 
 // ---- sky, air and light --------------------------------------------------------

@@ -125,6 +125,43 @@
       ]
     }
   ],
+  "carriage": {
+    "doing": "driving",
+    "side": "left",
+    "direction": "left",
+    "horses": "one",
+    "horse": "black",
+    "color": "beige",
+    "driver": {
+      "age": "adult",
+      "coat": "blue",
+      "accent": "red",
+      "hat": "beanie",
+      "hair": "short",
+      "hairColor": "blond",
+      "beard": false
+    },
+    "guests": [
+      {
+        "age": "adult",
+        "coat": "red",
+        "accent": "cream",
+        "hat": "fur",
+        "hair": "long",
+        "hairColor": "dark",
+        "beard": false
+      },
+      {
+        "age": "adult",
+        "coat": "green",
+        "accent": "yellow",
+        "hat": "beanie",
+        "hair": "short",
+        "hairColor": "auburn",
+        "beard": false
+      }
+    ]
+  },
   "skaters": [
     {
       "look": {

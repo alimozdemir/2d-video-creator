@@ -4,6 +4,8 @@
  * The descriptions below are part of the prompt, so write them for the LLM.
  */
 import { z } from 'zod';
+import { breedNames } from '../assets/animals/breeds.ts';
+import { horseCoats } from '../assets/animals/horse.ts';
 import { peopleNames, peopleStyles } from '../styles/people.ts';
 import { themeNames, themes } from '../styles/themes.ts';
 import { filterNames, filters } from '../styles/filters/index.ts';
@@ -22,6 +24,25 @@ export const Look = z.object({
   hair: z.enum(['short', 'long', 'braid']),
   hairColor: z.enum(['dark', 'blond', 'auburn']),
   beard: z.boolean().describe('Only for adults with short hair.'),
+});
+
+const Dog = z.object({
+  breed: z.enum(breedNames).describe('retriever and husky are large, poodle is medium, terrier and dachshund are small and trot with quick steps.'),
+  color: z.enum(['usual', 'second', 'third']).describe('retriever: golden, black, brown. husky: grey, red, white. dachshund: brown and tan, black and tan, red. terrier: white with brown, white with black, reddish. poodle: apricot, black, white.'),
+  jacket: z.boolean().describe('A winter coat for the dog. Suits dachshund, terrier and poodle.'),
+  accent: z.enum(accents).describe('Collar, leash and jacket.'),
+});
+export type Dog = z.infer<typeof Dog>;
+
+const Carriage = z.object({
+  doing: z.enum(['driving', 'waiting']).describe('driving: crosses the square once per loop on its own lane behind the groups, in view for about half of the time. waiting: stands in the back row and needs as much room as two stalls.'),
+  side: side.describe('Where it waits. Ignored when it drives.'),
+  direction: z.enum(['left', 'right']).describe('Which way it drives. A waiting carriage always faces right.'),
+  horses: z.enum(['one', 'two']),
+  horse: z.enum(horseCoats),
+  color: z.enum(coats).describe('Paint of the carriage. In the 1900s theme red becomes black lacquer.'),
+  driver: Look.describe('An adult.'),
+  guests: z.array(Look).describe('0 to 2 people under a blanket. Usually none while it waits.'),
 });
 
 const Building = z.object({
@@ -47,17 +68,19 @@ const Prop = z.object({
 });
 
 const Group = z.object({
-  doing: z.enum(['drinking', 'chatting', 'playing', 'watching', 'choir'])
-    .describe('drinking: 2 adults with hot cups at a barrel table. chatting: 2 people face each other. playing: 1 or 2 children build a snowman. watching: 1 to 3 people seen from behind, looking at what is in the middle. choir: a Lucia choir of 7 that always stands in the center; members is empty; at most one.'),
+  doing: z.enum(['drinking', 'chatting', 'playing', 'watching', 'choir', 'with-dog'])
+    .describe('drinking: 2 adults with hot cups at a barrel table. chatting: 2 people face each other. playing: 1 or 2 children build a snowman. watching: 1 to 3 people seen from behind, looking at what is in the middle. choir: a Lucia choir of 7 that always stands in the center; members is empty; at most one. with-dog: 1 person who takes a rest with a dog on a leash beside them; needs dog.'),
   side,
-  row: z.enum(['middle', 'front']).describe('front is closest to the viewer and only for watching.'),
+  row: z.enum(['middle', 'front']).describe('front is closest to the viewer and only for watching and with-dog.'),
   members: z.array(Look),
+  dog: Dog.nullable().default(null).describe('A dog that sits beside a watching or chatting group, or the dog of with-dog. null for none.'),
 });
 
 const Walker = z.object({
   direction: z.enum(['left', 'right']).describe('Which way they walk.'),
   near: z.boolean().describe('true: passes close to the viewer. false: passes between the stalls and the groups.'),
   members: z.array(Look.extend({ carries: z.enum(['nothing', 'bag', 'present', 'lantern']) })).describe('1 to 3 people who walk together.'),
+  dog: Dog.nullable().default(null).describe('A dog on a leash. The last member holds it and must carry nothing. null for none.'),
 });
 
 const Skater = z.object({
@@ -89,6 +112,7 @@ export const Scenario = z.object({
   props: z.array(Prop),
   groups: z.array(Group),
   walkers: z.array(Walker),
+  carriage: Carriage.nullable().default(null).describe('A horse-drawn carriage, at most one, when the idea calls for it. With an ice rink it must be driving. null for none.'),
   skaters: z.array(Skater).describe('Only with an ice rink: 6 to 15 people who skate all the time.'),
   visitors: z.array(Look).describe('Only with an ice rink: 3 to 6 people who come, skate and leave during the loop.'),
   wishes: z.array(z.string()).describe('Things the idea would need that this vocabulary does not have, one short phrase each. Empty if nothing is missing.'),

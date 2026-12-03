@@ -4,6 +4,7 @@ import type { StyleTokens } from '../styles/schema.ts';
 import type { FilterName } from '../styles/filters/index.ts';
 import type { PeopleName } from '../styles/people.ts';
 import { dressed, type ThemeName } from '../styles/themes.ts';
+import type { TieInfo } from './ties.ts';
 
 const assetFiles = import.meta.glob<Record<string, (params?: unknown, tokens?: StyleTokens) => string>>('../assets/{2d,mat,mono}/*/*.ts');
 const tokenFiles = import.meta.glob<{ tokens: StyleTokens }>('../styles/*/tokens.ts');
@@ -23,13 +24,15 @@ export async function renderAsset(style: string, asset: string, params: Record<s
 /** A rig part, in asset units with y up. */
 export interface PartInfo { name: string; pivot: [number, number]; parent: string | null; hinge: number[] | null }
 /** One picture in paint order. `part` is null for everything that does not move by itself. */
-export interface Slice { part: string | null; texture: CanvasTexture; x: number; y: number; width: number; height: number }
+export interface Slice { part: string | null; texture: CanvasTexture; x: number; y: number; width: number; height: number; tie?: undefined }
+/** A leash or strap at its place in the paint order. The engine draws it, see ties.ts. */
+export interface TieSlice { part: null; tie: TieInfo }
 
 /**
  * Cuts an asset into pictures so that moving parts can be posed separately.
  * A part is cut out when it moves or when something it hangs from moves.
  */
-export async function sliceAsset(svgText: string, moving: Set<string>, pixelsPerUnit: number, { show, hide }: { show?: string[]; hide?: string[] } = {}): Promise<{ parts: PartInfo[]; slices: Slice[] }> {
+export async function sliceAsset(svgText: string, moving: Set<string>, pixelsPerUnit: number, { show, hide }: { show?: string[]; hide?: string[] } = {}): Promise<{ parts: PartInfo[]; slices: (Slice | TieSlice)[] }> {
   const root = new DOMParser().parseFromString(svgText, 'image/svg+xml').documentElement as unknown as SVGSVGElement;
   const [minX, minY, w, h] = root.getAttribute('viewBox')!.split(' ').map(Number);
 
@@ -64,11 +67,20 @@ export async function sliceAsset(svgText: string, moving: Set<string>, pixelsPer
   const isCut = (name: string | null): boolean => name !== null && parts.has(name) && (moving.has(name) || isCut(parts.get(name)!.parent));
 
   // number every leaf by the picture it belongs to
-  const owners: (string | null)[] = [];
+  const owners: (string | null)[] = [], ties = new Map<number, TieInfo>();
   let current: string | null | undefined;
   const walk = (el: Element, owner: string | null) => {
     for (const child of el.children) {
       if (child.tagName === 'defs' || child.tagName === 'clipPath') continue;
+      const via = child.getAttribute('data-tie');
+      if (via) {
+        const line = child.firstElementChild!, k = (child as SVGGElement).dataset;
+        line.setAttribute('data-slice', String(owners.length));
+        ties.set(owners.length, { via: via.split(','), slack: k.slack!.split(',').map(Number), ground: Number(k.ground), width: Number(line.getAttribute('stroke-width')), color: line.getAttribute('stroke')! });
+        owners.push(null);
+        current = undefined;
+        continue;
+      }
       const name = child.getAttribute('data-rig');
       const next = name && isCut(name) ? name : owner;
       if (child.tagName === 'g') { walk(child, next); continue; }
@@ -78,8 +90,9 @@ export async function sliceAsset(svgText: string, moving: Set<string>, pixelsPer
   };
   walk(root, null);
 
-  const slices: Slice[] = [];
+  const slices: (Slice | TieSlice)[] = [];
   for (const [i, part] of owners.entries()) {
+    if (ties.has(i)) { slices.push({ part: null, tie: ties.get(i)! }); continue; }
     const copy = root.cloneNode(true) as SVGSVGElement;
     for (const leaf of copy.querySelectorAll('[data-slice]')) if (leaf.getAttribute('data-slice') !== String(i)) leaf.remove();
     const picture = await rasterize(copy, w, h, pixelsPerUnit);

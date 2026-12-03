@@ -2,6 +2,7 @@
 import type { Figure, FigureLook, FigureMove, Rink } from '../engine/figure-types.ts';
 import type { Fx, Motion, Placement } from '../engine/types.ts';
 import { atmosphere, Row, street, type Composed } from './compose.ts';
+import { carriageLook, dogBeside, dogLook, driveCarriage, standWithDog, walkDogFrom } from './animals.ts';
 import { heightOf, idle, skating, standing, walking, wave } from './people.ts';
 import type { Look, Scenario } from './schema.ts';
 
@@ -43,18 +44,24 @@ export function composeRink(s: Scenario, problems: string[]): Composed {
   // ---- people who watch: front groups stand before the rink, others behind it
   let seed = 3;
   const far = new Row(1500), near = new Row(1250);
-  s.groups.filter((g) => g.doing === 'watching').forEach((g, i) => {
-    const front = g.row === 'front', x = (front ? near : far).place(74 * g.members.length + 20, g.side);
-    if (x === null) { problems.push(`There is no room for watching group ${i + 1}. Use fewer.`); return; }
+  s.groups.filter((g) => g.doing === 'watching' || g.doing === 'with-dog').forEach((g, i) => {
+    const front = g.row === 'front', leash = g.doing === 'with-dog', pet = g.dog && !leash ? 80 : 0, at = (front ? near : far).place(leash ? 190 : 74 * g.members.length + 20 + pet, g.side);
+    if (at === null) { problems.push(`There is no room for watching group ${i + 1}. Use fewer.`); return; }
+    const x = at + pet / 2, spot = { y: planeY(front ? -985 : 925) - rink.riser, scale: 1 - (front ? -985 : 925) * 0.000118 };
+    if (leash) { if (g.dog && g.members[0]) { const { seed: own, ...look } = standing(g.members[0], (seed += 4)); placements.push(standWithDog({ ...look, beard: g.members[0].beard, look: 0.6, ...dogLook(g.dog), seed: own % 50 }, { ...spot, x: x - 50 }, idle(own))); } return; }
+    if (g.dog) { const { dogColor, dogAccent, ...dog } = dogLook(g.dog); placements.push(dogBeside({ ...dog, color: dogColor, accent: dogAccent, pose: 'sit', seed: i + 2 }, { ...spot, x: x - 37 * g.members.length - 34 })); }
     g.members.slice(0, 3).forEach((m, j, all) => {
       const n = (seed += 4), k = heightOf(m, n) / 170, depth = (front ? -985 : 925) - (j % 2) * 6, at = [6 + i * 7, 35 + i * 4];
       const motions: Motion[] = [...idle(n), ...(j === 0 ? wave(at) : [])];
       put('characters/townsperson', x + (j - (all.length - 1) / 2) * 62, depth, { params: standing(m, n, front ? { view: 'back' } : { look: x > 0 ? -0.4 : 0.4 }), scale: 1 - depth * 0.000118, shadow: 27 * k, motions });
     });
   });
+  // the carriage has its own lane between the pavement and the people who watch
+  if (s.carriage) placements.push(driveCarriage(carriageLook(s.carriage), { layer: 'back', y: 766, scale: 0.86, right: s.carriage.direction === 'right', offset: 0.3, pace: 5400 }));
   s.walkers.slice(0, 4).forEach((q, i) => q.members.slice(0, 3).forEach((m, j) => {
-    const n = (seed += 4), k = heightOf(m, n) / 170, right = q.direction === 'right', pace = 3700, y = (right ? 806 : 796) - (j % 2) * 4;
-    placements.push({ asset: 'characters/walker', params: walking(m, n), layer: 'back', x: right ? -pace / 2 : pace / 2, y, z: -y, scale: 0.84, flip: !right, shadow: 27 * k, travel: { distance: right ? pace : -pace, cycles: 1, offset: (0.12 + i * 0.24 + j * 0.013) % 1, gait: { cycles: Math.round(pace / (0.84 * k * 60)), armDegrees: m.carries === 'present' ? 0 : m.carries === 'nothing' ? 19 : 9, level: ['handR'] } } });
+    const n = (seed += 4), k = heightOf(m, n) / 170, right = q.direction === 'right', pace = 3700, y = (right ? 806 : 796) - (j % 2) * 4, offset = (0.12 + i * 0.24 + j * 0.013) % 1;
+    if (q.dog && j === Math.min(3, q.members.length) - 1) { placements.push(walkDogFrom(m, q.dog, n, { layer: 'back', y, scale: 0.84, right, offset, pace })); return; }
+    placements.push({ asset: 'characters/walker', params: walking(m, n), layer: 'back', x: right ? -pace / 2 : pace / 2, y, z: -y, scale: 0.84, flip: !right, shadow: 27 * k, travel: { distance: right ? pace : -pace, cycles: 1, offset, gait: { cycles: Math.round(pace / (0.84 * k * 60)), armDegrees: m.carries === 'present' ? 0 : m.carries === 'nothing' ? 19 : 9, level: ['handR'] } } });
   }));
 
   // ---- skaters

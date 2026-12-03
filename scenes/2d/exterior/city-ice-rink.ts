@@ -1,5 +1,6 @@
 import type { Figure, FigureLook, FigureMove, Rink } from '../../../engine/figure-types.ts';
 import type { Fx, Motion, Placement, SceneConfig } from '../../../engine/types.ts';
+import { driveCarriage, standWithDog, walkDog } from '../../../scenario/animals.ts';
 
 /**
  * Round ice rink in the city center on a winter evening, with a Christmas tree on its own podium in the middle.
@@ -67,7 +68,12 @@ person(1205, -335, 14, { view: 'back', coat: 3, accent: 1, hat: 'fur', hair: 'sh
 person(560, -985, 6, { coat: 4, accent: 1, hat: 'hood', hairTone: 'hair', hold: 'cup', look: 0.8 }, [{ part: 'armR', kind: 'reach', elbow: 'sipElbow', wrist: 'sipWrist', at: [9, 40], duration: 4, hold: 0.35, turn: 10 }]);
 person(654, -990, 15, { coat: 1, accent: 5, hat: 'bobble', hairTone: 'straw', hold: 'cup', look: -0.8 }, [{ part: 'armR', kind: 'reach', elbow: 'sipElbow', wrist: 'sipWrist', at: [22, 51], duration: 4, hold: 0.35, turn: 10 }]);
 person(-560, -985, 11, { view: 'back', coat: 5, accent: 0, hat: 'beanie', hair: 'short', height: 178 }, wave([27]));
-// passers-by on the far pavement
+// someone rests at the left front with a husky that loves the snow
+placements.push(standWithDog({ breed: 'husky', coat: 3, accent: 1, hat: 'beanie', hair: 'long', hairTone: 'wood', dogAccent: 0, look: 0.7, seed: 4 }, { x: -905, y: planeY(-985) - rink.riser, scale: 1 + 985 * 0.000118 }, idle(4)));
+// a pair of horses takes guests round the square. Their lane lies between the pavement and the people who watch
+placements.push(driveCarriage({ horses: 2, horse: 'bay', paint: 0, guests: [{ coat: 2, accent: 0, hairTone: 'straw' }, { coat: 1, accent: 5, hat: 'fur', hair: 'short' }], seed: 2 }, { layer: 'back', y: 766, scale: 0.86, right: true, offset: 0.3, pace: 5400 }));
+// passers-by on the far pavement, one with a poodle
+placements.push(walkDog({ breed: 'poodle', dogColor: 2, dogAccent: 4, coat: 4, accent: 5, hat: 'fur', hairTone: 'hair' }, { layer: 'back', y: 792, scale: 0.84, right: false, offset: 0.12, pace: 3700 }));
 for (const [y, right, offset, look] of [
   [806, true, 0.1, { coat: 2, accent: 3, hat: 'bobble', hold: 'bag' }], [802, true, 0.112, { coat: 1, accent: 0, hat: 'beanie', hair: 'short', beard: true, height: 180 }], [794, false, 0.45, { coat: 0, accent: 5, hat: 'hood', hold: 'gift' }], [797, false, 0.8, { coat: 3, accent: 1, hat: 'fur', hair: 'short', length: 1, height: 180 }],
 ] as [number, boolean, number, Record<string, unknown>][]) {
