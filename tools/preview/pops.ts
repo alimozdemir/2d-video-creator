@@ -3,6 +3,9 @@ import type { Finding } from './seam.ts';
 
 const TILE = 24;
 
+/** Lets the page update. Unlike a timer, a message is not slowed down while the window is in the background. */
+const breathe = () => new Promise<void>((done) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => { port1.close(); done(); }; port2.postMessage(0); });
+
 /**
  * Draws every frame of the loop and looks for tiles whose change suddenly spikes against the frames around it:
  * something appeared, vanished or jumped. Snow, rain and dust are hidden, because flakes cross tiles all the time.
@@ -28,7 +31,7 @@ export async function findPops(scene: LoadedScene, canvas: HTMLCanvasElement, re
       const size = change[1][k] / (TILE * TILE * 0.75), around = Math.max(change[0][k], next[k]) / (TILE * TILE * 0.75);
       if (size > 6 && size > around * 3) found.push({ t: (i - 1) / fps, x: ((k % cols) + 0.5) * TILE, y: h - (Math.floor(k / cols) + 0.5) * TILE, size });
     }
-    if (i % 30 === 0) { report(Math.max(0, i) / frames); await new Promise((r) => setTimeout(r)); }
+    if (i % 30 === 0) { report(Math.max(0, i) / frames); await breathe(); }
   }
   for (const type of noisy) scene.setFxVisible(type, true);
   found.sort((a, b) => b.size - a.size);

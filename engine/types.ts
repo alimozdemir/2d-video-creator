@@ -1,4 +1,5 @@
 /** Scene configs are plain data: everything here must survive JSON.stringify. */
+import type { Figure, Rink } from './figure-types.ts';
 import type { StyleName } from '../styles/active.ts';
 
 /** Path to a color in the style's tokens, e.g. `color.rain` or `material.snow.light`. */
@@ -102,4 +103,7 @@ export interface SceneConfig {
   layers: Layer[];
   placements: Placement[];
   fx: Fx[];
+  /** Round stage and the figures on it. */
+  rink?: Rink;
+  figures?: Figure[];
 }

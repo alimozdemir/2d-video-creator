@@ -1,15 +1,15 @@
 import type { StyleTokens } from '../../../styles/schema.ts';
 import { between, circle, d, ellipse, line, path, pick, rect, rig, rng, snowCap, star, svg, times } from '../../kit.ts';
 
-export interface ChristmasTreeParams { height: number; width: number; seed: number }
-export const defaults: ChristmasTreeParams = { height: 980, width: 500, seed: 4 };
+export interface ChristmasTreeParams { height: number; width: number; /** Fence, presents and snow around the foot. */ foot: boolean; seed: number }
+export const defaults: ChristmasTreeParams = { height: 980, width: 500, foot: true, seed: 4 };
 
 export function christmasTreeArt(t: StyleTokens) {
   const m = t.material, o = t.shading.opacity;
   function christmasTree(params: Partial<ChristmasTreeParams> = {}): string {
     const p = { ...defaults, ...params };
     const r = rng(p.seed);
-    const base = -96, top = -p.height + 66, span = base - top;
+    const base = p.foot ? -96 : -40, top = -p.height + 66, span = base - top;
     const half = (y: number) => 10 + ((y - top) / span) ** 0.92 * (p.width / 2 - 10);
     let s = rect(-20, -130, 40, 130, m.woodDark.base) + rect(4, -130, 16, 130, m.woodDark.shade);
     s += path(d`M0 ${top - 8}L${p.width * 0.42} ${base - 12}H${-p.width * 0.42}Z`, m.fir.shade);
@@ -50,6 +50,7 @@ export function christmasTreeArt(t: StyleTokens) {
     }
     s += baubles + rig('lights', [0, base], lights);
     s += rig('star', [0, top], circle(0, top - 20, 74, t.color.glow, { opacity: o.glass }) + circle(0, top - 20, 44, t.color.glow, { opacity: o.glow }) + path(star(0, top - 20, 42, 17, 5), m.metal.light) + path(star(0, top - 20, 25, 10, 5), t.color.bulb));
+    if (!p.foot) return svg(p.width + 40, p.height + 60, s);
     // fence and presents
     const gifts: [number, number, number][] = [[-150, 54, 46], [-96, 40, 62], [-44, 62, 38], [26, 46, 54], [78, 58, 42], [134, 44, 34]];
     s += gifts.map(([x, w, h], i) => { const c = t.coats[i % 6]; return rect(x, -h - 4, w, h, c.base, 1.5) + rect(x + w * 0.74, -h - 4, w * 0.26, h, c.shade) + rect(x + w * 0.4, -h - 4, 7, h, m.ceramic.light) + path(d`M${x + w * 0.46} ${-h - 4}q-18 -16 -18 -4t18 4q18 -16 18 -4t-18 4Z`, m.ceramic.light) + (i % 2 ? snowCap(x, -h - 3, w * 0.36, 4, m.snow, r) : ''); }).join('');

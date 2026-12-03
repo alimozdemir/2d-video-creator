@@ -1,7 +1,12 @@
 # Ambience scenes
 
 Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG assets and rendered with Three.js.
-The current focus is **Christmas market on Stortorget, Gamla Stan** (`scenes/2d/exterior/gamla-stan-christmas.ts`).
+
+| Scene | File |
+|---|---|
+| Christmas market on Stortorget, Gamla Stan | `scenes/2d/exterior/gamla-stan-christmas.ts` |
+| Round ice rink in the city center | `scenes/2d/exterior/city-ice-rink.ts` |
+| Rainy bookshop (early test) | `scenes/2d/interior/rainy-bookshop.ts` |
 
 ## Commands
 
@@ -10,7 +15,7 @@ The current focus is **Christmas market on Stortorget, Gamla Stan** (`scenes/2d/
 | `npm install` | Set up |
 | `npm run dev` | Scene preview: scrubber, layers, zoom, slow motion, frame steps, loop-seam check, pop scan |
 | `npm run gallery` | All assets and their variations |
-| `npm run validate` | Checks colors, sizes, rig parts, determinism, and the feet of every walker |
+| `npm run validate` | Checks colors, sizes, rig parts, determinism, the feet of every walker, and collisions between skaters |
 | `npm run typecheck` | Strict TypeScript check |
 | `npm run showcase` | Renders the asset stills (Chrome on macOS) |
 
@@ -20,7 +25,7 @@ The current focus is **Christmas market on Stortorget, Gamla Stan** (`scenes/2d/
 |---|---|
 | `styles/` | Tokens and `STYLE.md` per style. `active.ts` lists the styles in use: only `2d`. `mat` and `mono` are kept and still work for assets that have them |
 | `assets/shared/` | The drawings. `assets/<style>/` binds them to a style |
-| `engine/` | Loading, layers, rig, motion, walking (`gait.ts`), arms (`arm.ts`) |
+| `engine/` | Loading, layers, rig, motion, walking (`gait.ts`), arms (`arm.ts`), skaters and other turning people (`figure-*.ts`) |
 | `fx/` | Snow, rain, steam, light, fog and more |
 | `scenes/` | Scene configs, plain data |
 | `tools/` | Preview, gallery, validator, stills |

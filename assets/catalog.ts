@@ -46,4 +46,16 @@ export const catalog: CatalogEntry[] = [
   { file: 'wall', category: 'architecture', variants: [{}, { opening: { x: 0, y: 0, w: 0, h: 0 }, width: 400, pictures: [[-60, 180], [0, 190], [60, 176]] }] },
   { file: 'floor', category: 'architecture', variants: [{}, { width: 400, rug: 'runner', rugWidth: 260, seed: 3 }, { width: 400, rug: 'none' }] },
   { file: 'skyline', category: 'architecture', variants: [{}, { density: 0.2, sky: false, seed: 5 }] },
+
+  // City ice rink
+  { file: 'ice-rink', category: 'architecture', variants: [{}, { radius: 400, gates: [-90] }] },
+  { file: 'rink-rail', category: 'architecture', variants: [{}, { from: 20, to: 160 }] },
+  { file: 'round-podium', category: 'architecture', variants: [{}, { radius: 110, steps: 2 }] },
+  { file: 'rink-hut', category: 'architecture', variants: [{}, { goods: 'cocoa', sign: 'CHOKLAD', seed: 2 }] },
+  { file: 'city-facade', category: 'architecture', variants: [{}, { width: 460, floors: 5, tone: 3, sign: '', tower: true, seed: 2 }] },
+  { file: 'plaza', category: 'architecture', variants: [{ width: 1600 }] },
+  { file: 'light-tree', category: 'nature', variants: [{}, { height: 340, seed: 5 }] },
+  { file: 'globe-lamp', category: 'props', variants: [{}] },
+  { file: 'gate-sign', category: 'props', variants: [{}, { text: 'UT', arrow: 'left', tone: 0 }] },
+  { file: 'park-bench', category: 'furniture', variants: [{}, { width: 130 }] },
 ];

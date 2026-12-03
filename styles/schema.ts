@@ -22,7 +22,8 @@ export type MaterialName =
   | 'skin' | 'hair' | 'clothTop' | 'clothBottom'
   | 'building'
   | 'snow' | 'stone' | 'cobble' | 'roof' | 'iron'
-  | 'fir' | 'falu' | 'straw';
+  | 'fir' | 'falu' | 'straw'
+  | 'ice' | 'bark' | 'granite' | 'skate';
 
 export interface StyleTokens {
   name: '2d' | 'mat' | 'mono';

@@ -1,0 +1,139 @@
+/** Turns a track into a posed body: points in 3D (forward, right, up), then shapes on screen. */
+import { footAt } from './gait.ts';
+import type { Track } from './figure-path.ts';
+import type { Figure, HandHold } from './figure-types.ts';
+
+export type V3 = [number, number, number];
+/** Colors by slot, see `palette` in figure-draw.ts. */
+export const C = { coat: 0, legs: 3, skin: 6, hair: 9, skate: 12, accent: 15, trim: 18, blade: 21 } as const;
+export const SHAPE = { limb: 0, torso: 1, head: 2, plain: 3 } as const;
+
+export interface Shape { type: number; a: V3; b: V3; ra: number; rb: number; color: number; /** Moves the shape nearer in the paint order. */ bias: number; yaw: number; extra: number; /** Sorted by this point instead of its own middle. Keeps a swinging arm on one side of the coat. */ anchor?: V3 }
+
+const TAU = Math.PI * 2;
+const mix = (a: number, b: number, u: number) => a + (b - a) * u;
+const mix3 = (a: V3, b: V3, u: number): V3 => [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u)];
+const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const len = (a: V3) => Math.hypot(...a);
+
+/** Middle joint of a two-bone limb that bends toward `pole`. Pulls the end in when it is out of reach. */
+export function joint(root: V3, end: V3, l1: number, l2: number, pole: V3): { mid: V3; end: V3 } {
+  let d = sub(end, root), n = len(d);
+  const max = (l1 + l2) * 0.998;
+  if (n > max) { d = mul(d, max / n); n = max; }
+  const dir = mul(d, 1 / n), along = (l1 * l1 + n * n - l2 * l2) / (2 * n), out = Math.sqrt(Math.max(0, l1 * l1 - along * along));
+  let side = sub(pole, mul(dir, dot(pole, dir)));
+  side = mul(side, 1 / (len(side) || 1));
+  return { mid: add(root, add(mul(dir, along), mul(side, out))), end: add(root, d) };
+}
+
+/** One skate through a full stroke: glide on the blade, push out to the side, carry it back in. [u, forward, out, up, toe-out] */
+const STROKE: [number, number, number, number, number][] = [[0, 12, 5, 0, 0], [0.24, 5, 5, 0, 0.04], [0.4, -1, 10, 0, 0.25], [0.53, -15, 29, 0, 0.6], [0.63, -25, 29, 6, 0.55], [0.78, -20, 13, 9, 0.25], [0.91, 4, 5, 5, 0.05]];
+function stroke(u: number): [number, number, number, number] {
+  u -= Math.floor(u);
+  const n = STROKE.length, key = (i: number) => { const k = STROKE[((i % n) + n) % n], turns = Math.floor(i / n); return [k[0] + turns, k[1], k[2], k[3], k[4]]; };
+  let i = n - 1;
+  while (STROKE[i][0] > u) i--;
+  const a = key(i - 1), b = key(i), c = key(i + 1), e = key(i + 2), w = c[0] - b[0], x = (u - b[0]) / w;
+  return [1, 2, 3, 4].map((q) => {
+    const m0 = ((c[q] - a[q]) / (c[0] - a[0])) * w, m1 = ((e[q] - b[q]) / (e[0] - b[0])) * w;
+    const v = (2 * x ** 3 - 3 * x * x + 1) * b[q] + (x ** 3 - 2 * x * x + x) * m0 + (3 * x * x - 2 * x ** 3) * c[q] + (x ** 3 - x * x) * m1;
+    return q === 3 ? Math.max(0, v) : v;
+  }) as [number, number, number, number];
+}
+
+const THIGH = 32, SHIN = 33, ANKLE = 17, UPPER = 23, FORE = 21;
+
+/** Body shapes in the figure's own axes: forward, right, up, in cm for a 170 cm adult. */
+export function pose(figure: Figure, track: Track, phase: number, strokeLength: number): Shape[] {
+  const { look, move, seed } = figure, child = look.height < 135, r = child ? 20.5 : 16.5, shapes: Shape[] = [];
+  const put = (type: number, a: V3, b: V3, ra: number, rb: number, color: number, bias = 0, extra = 0, yaw = 0) => shapes.push({ type, a, b, ra, rb, color, bias, extra, yaw });
+  const k = look.height / 170, sit = move.kind === 'sit', ice = track.ice, spin = track.spin;
+  const u = track.distance / strokeLength, walk = track.distance / (58 * k);
+  const breath = Math.sin(TAU * (phase * (14 + (seed % 4)) + seed * 0.13));
+
+  // ---- feet: ankle position plus heading of each foot
+  const foot = (side: 1 | -1) => {
+    if (sit) { const lift = move.act === 'lace' && side > 0 ? 8 : 0; return { at: [32 + lift * 0.6, side * 10, ANKLE + lift * 0.4] as V3, out: 0.1, pitch: lift ? 0.25 : 0 }; }
+    const s = stroke(u + (side > 0 ? 0 : 0.5)), g = footAt(walk + (side > 0 ? 0 : 0.5), 58, ANKLE);
+    let at = mix3([g.ankle[0], side * 7, g.ankle[1]], [s[0], side * s[1], ANKLE + s[2]], ice), out = s[3] * ice, pitch = g.pitch * (1 - ice) * 0.6 - s[2] * 0.02 * ice;
+    if (spin) { at = mix3(at, side > 0 ? [0, 1, ANKLE] : [7, -5, ANKLE + 24], spin); out *= 1 - spin; pitch *= 1 - spin; }
+    return { at, out, pitch };
+  };
+  const feet = { [1]: foot(1), [-1]: foot(-1) } as Record<1 | -1, ReturnType<typeof foot>>;
+
+  // ---- hips and spine
+  const crouch = sit ? 0 : ice * (child ? 5 : 6) * (1 - spin);
+  const hip: V3 = sit ? [0, 0, 53] : [-2 * ice, ice * 6 * Math.sin(TAU * (u + 0.02)) * (1 - spin), 79 - crouch + (1 - ice) * (-3 + Math.cos(2 * TAU * (walk - 0.3))) + ice * 1.4 * Math.cos(2 * TAU * u)];
+  const bend = sit ? (move.act === 'lace' ? 0.78 : 0.06) : mix(0.04, child ? 0.2 : 0.3, ice) * (1 - spin);
+  const roll = sit ? 0 : ice * 0.05 * Math.sin(TAU * (u + 0.04)) * (1 - spin);
+  const spine: V3 = [Math.sin(bend), Math.sin(roll), Math.cos(bend)], at = (q: number, f = 0, side = 0): V3 => add(add(hip, mul(spine, q)), [f * Math.cos(bend), side, -f * Math.sin(bend)]);
+  const twist = sit ? 0 : 0.16 * mix(Math.sin(TAU * walk), Math.sin(TAU * u), ice) * (1 - spin);
+
+  // ---- legs, always painted under the coat
+  for (const side of [1, -1] as const) {
+    const f = feet[side], top = add(hip, [0, side * 7.5, -2]), leg = joint(top, f.at, THIGH, SHIN, [1, side * 0.12, sit ? 0.6 : 0]);
+    const first = shapes.length;
+    put(SHAPE.limb, top, leg.mid, 8, 7.2, C.legs, -26);
+    put(SHAPE.limb, leg.mid, add(leg.end, [0, 0, 9]), 7.2, 6.6, C.legs, -25);
+    const c = Math.cos(f.out), s = Math.sin(f.out) * side, p = Math.sin(f.pitch), toe = (q: number, up: number): V3 => add(leg.end, [q * c, q * s, up + q * p]);
+    put(SHAPE.limb, mix3(leg.end, leg.mid, 0.34), toe(-1.5, -3), 7.3, 6.6, C.skate, -24, -4);
+    put(SHAPE.limb, toe(-2.5, -5), toe(8.5, -5.6), 5.9, 5.5, C.skate, -23);
+    put(SHAPE.plain, toe(-8, -15.6), toe(13, -15.6), 1.15, 1.15, C.blade, -24.6);
+    put(SHAPE.plain, toe(-5, -10), toe(-5, -15), 1.1, 1.1, C.blade, -24.5);
+    put(SHAPE.plain, toe(8, -10), toe(8, -15), 1.1, 1.1, C.blade, -24.5);
+    // one leg is one stack: trousers, blade, boot. Only the two legs change places, when the body turns
+    for (const part of shapes.slice(first)) part.anchor = [sit ? 20 : 0, side * 7.5, 40];
+  }
+
+  // ---- coat and scarf
+  const flare = look.skirt ? 25 : 20.5, low = sit ? -4 : look.skirt ? -20 : -12;
+  put(SHAPE.torso, at(low), at(42 + breath * 0.3), flare, 15, C.coat, 0, 0, twist);
+  put(SHAPE.limb, at(50.5, 2, -6), at(50.5, 2, 6), 6.2, 6.2, C.accent, 1.5);
+  const fly = sit ? 0 : 0.5 + 0.5 * ice + 0.12 * Math.sin(TAU * (phase * 41 + seed * 0.3));
+  put(SHAPE.limb, at(49, -9, -5), add(at(49, -12, -7), [-13 * fly, -2, -24 + 11 * fly]), 4.6, 4.2, C.accent, 1);
+  // the scarf's end and loose hair both hang down the back: one shared depth, hair on top
+  const behind: V3 = at(42, -14), nape = shapes.length - 1;
+
+  // ---- head
+  const glance = sit ? (move.act === 'lace' ? 0 : 0.6 * Math.sin(TAU * (phase * 2 + seed * 0.17)) ** 3) : 0.55 * Math.sin(TAU * (phase * (2 + (seed % 3)) + seed * 0.21)) ** 3 * (1 - spin);
+  const head = add(at(53), [0, 0, r * 0.93]), turned = (f: number, up: number, side = 0): V3 => add(head, [f * Math.cos(glance) - side * Math.sin(glance), f * Math.sin(glance) + side * Math.cos(glance), up]);
+  if (look.hair === 'long') put(SHAPE.limb, turned(-r * 0.5, -r * 0.35), turned(-r * 0.72 - 4 * ice, -r * 1.75 + 3 * ice), r * 0.66, r * 0.5, C.hair, 1.6);
+  if (look.hair === 'braid') { const tip = turned(-r * 0.95 - 6 * ice, -r * 1.95 + 5 * ice, 2 * Math.sin(TAU * u)); put(SHAPE.limb, turned(-r * 0.75, -r * 0.5), tip, 5.4, 3.8, C.hair, 2); put(SHAPE.plain, tip, add(tip, [-0.6, 0, -2]), 3.4, 3.4, C.accent + 1, 2.2); }
+  for (const part of shapes.slice(nape)) part.anchor = behind;
+  put(SHAPE.head, head, head, r, r, C.skin, 2, { bobble: 0, beanie: 0, helmet: 1, none: 2 }[look.hat], glance);
+  if (look.hat === 'bobble') put(SHAPE.limb, add(head, [-1.5, 0, r * 1.36]), add(head, [-1.7, 0, r * 1.4]), 6.4, 6.4, C.trim, 3);
+
+  // ---- arms
+  const arms = 'arms' in move ? move.arms : 'swing', hold: HandHold | undefined = 'hold' in move ? move.hold : undefined;
+  for (const side of [1, -1] as const) {
+    const shoulder = at(43, side * -17 * Math.sin(twist), side * 17), beat = mix(Math.sin(TAU * (walk + 0.25)), Math.sin(TAU * u), ice) * side;
+    let hand: V3, pole: V3 = [-1, side * 0.6, -0.2];
+    if (sit) {
+      const tug = Math.sin(TAU * phase * 26) * Math.max(0, Math.sin(TAU * phase * 5));
+      hand = move.act === 'lace' ? add(feet[1].at, [4 + tug * 2, side * (4 + Math.abs(tug) * 5), 13 + Math.abs(tug) * 4]) : [23, side * 10, 64];
+    } else {
+      const swung: V3 = add(shoulder, [mix(-beat * 16, -beat * 24, ice) + 3 + 3 * ice, side * (5 + 7 * ice), -35 + Math.abs(beat) * (3 + 6 * ice)]);
+      const back: V3 = add(at(8), [-17, side * 3.5, 0]), out: V3 = add(shoulder, [4 + 3 * Math.sin(TAU * u + side), side * 31, -13 + 4 * Math.sin(TAU * (u + side * 0.2))]);
+      hand = mix3(swung, arms === 'back' ? back : arms === 'out' ? out : swung, ice);
+      if (arms === 'back') pole = [-0.4, side, 0];
+      if (spin) { hand = mix3(hand, add(at(37), [15, side * -3, 3]), spin); pole = mix3(pole, [0.1, side, -0.6], spin); }
+      if (hold && (hold.side === 'right') === (side > 0)) { hand = [3, (side * hold.gap) / 2 / k, hold.height / k]; pole = [-0.3, 0, -1]; }
+    }
+    const arm = joint(shoulder, hand, UPPER, FORE, pole), dir = mul(sub(arm.end, arm.mid), 1 / (len(sub(arm.end, arm.mid)) || 1));
+    const first = shapes.length;
+    put(SHAPE.limb, shoulder, arm.mid, 7, 6.2, C.coat, 4);
+    put(SHAPE.limb, arm.mid, sub(arm.end, mul(dir, 2)), 6.2, 5.9, C.coat, 4.5, 3.2);
+    put(SHAPE.limb, add(arm.end, mul(dir, 3.2)), add(arm.end, mul(dir, 5)), 5.9, 5.7, C.accent, 5);
+    // hands behind the back stay where they are; every other arm goes with its shoulder
+    if (arms !== 'back' || ice < 0.5) for (const part of shapes.slice(first)) part.anchor = at(22, 0, side * 21);
+  }
+
+  // lean into the curve: shear, so the blades stay where they are
+  const tan = Math.tan(track.lean);
+  for (const s of shapes) for (const p of [s.a, s.b]) if (p[2] > 0) p[1] -= p[2] * tan;
+  return shapes.map((s) => ({ ...s, a: mul(s.a, k), b: mul(s.b, k), anchor: s.anchor && mul(s.anchor, k), ra: s.ra * k, rb: s.rb * k }));
+}

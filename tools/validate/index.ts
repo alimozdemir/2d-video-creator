@@ -2,6 +2,7 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { XMLValidator } from 'fast-xml-parser';
 import { catalog, exportName } from '../../assets/catalog.ts';
+import { checkCrowd } from './crowd.ts';
 import { checkWalk } from './motion.ts';
 import type { Vec } from '../../engine/gait.ts';
 import type { SceneConfig } from '../../engine/types.ts';
@@ -69,9 +70,11 @@ for (const style of allStyles) {
 }
 
 // Every walker in every scene, with the legs exactly as drawn.
-let walkers = 0;
+let walkers = 0, figureCount = 0;
 for (const file of globSync('scenes/**/*.ts', { cwd: root })) {
   const { scene } = (await import(new URL(file, root).href)) as { scene: SceneConfig };
+  problems.push(...new Set(checkCrowd(scene)));
+  figureCount += scene.figures?.length ?? 0;
   for (const p of scene.placements) {
     if (!p.travel?.gait) continue;
     walkers++;
@@ -84,5 +87,5 @@ for (const file of globSync('scenes/**/*.ts', { cwd: root })) {
 }
 
 for (const p of problems) console.log(`FAIL ${p}`);
-console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations and ${walkers} walkers checked. Required styles: ${activeStyles.join(', ')}.`);
+console.log(`${problems.length ? `${problems.length} problem(s)` : 'All good'}: ${catalog.length} assets, ${checked} variations, ${walkers} walkers and ${figureCount} skaters checked. Required styles: ${activeStyles.join(', ')}.`);
 process.exit(problems.length ? 1 : 0);

@@ -78,14 +78,32 @@ Sliding feet are the first thing people notice. Walking is solved, not drawn:
 9. Start and end outside the frame. The engine checks this.
 10. `npm run validate` measures foot slip, ground contact and overstretch for every walker.
 
-## 5. Never jump
+## 5. People who turn all the way round
+
+A flat SVG cannot turn without popping between views. Skaters on a round rink therefore use **figures** (`scene.figures`), not assets:
+
+- `engine/figure-path.ts` says where a figure is, which way it faces and how fast it goes.
+- `engine/figure-pose.ts` places the joints in 3D (forward, right, up) and adds coat, scarf and skates.
+- `engine/figure-draw.ts` draws them in the flat style. Face, buttons and hat pattern wrap around the body, and the light stays at the upper left whichever way the figure faces.
+
+Rules learned on the ice rink:
+
+1. Everyone keeps to a lane: one radius, one number of `laps`. Figures in a lane then never meet. Two people side by side need the same `laps` and a `hold` with the same `gap` and `height`.
+2. A push starts under the body, goes out and back, and the foot comes home in the air. `strokes` sets how many per loop: about 330 cm per left-right pair for adults, 210 to 230 for children.
+3. A `visit` is a whole story: out of a hidden place, through the entry gate, round the ice, out of the exit gate, away. Both ends must be covered by something in front, such as a hut.
+4. Newcomers and people on their second round share a lane. Choose the timing so that they interleave.
+5. Put spins where the viewer sees them, not behind the tree.
+6. Signs, railings and bystanders must not cover the places where something happens.
+7. `npm run validate` follows every figure and reports collisions, anyone who crosses the railing beside a gate, jumps and sharp turns.
+
+## 6. Never jump
 
 - Everything must be a function of `t` and repeat over the loop: whole cycles, seeded randomness, no clocks.
 - Things enter and leave out of view, or fade. Effect areas reach past the frame on all sides, by more than the largest flake plus the camera drift.
 - Constants that describe another drawing (a chimney top, a cup rim) are computed from that drawing's numbers, not guessed.
 - Avoid `flip` on people who stand: it also flips the light. Use `look: -0.8`. For walkers it is needed and accepted.
 
-## 6. Check your work
+## 7. Check your work
 
 Run `npm run dev`, open the scene, and go through this list. Skipping it is how the faults got in.
 

@@ -4,6 +4,7 @@ import { tileNoise } from '../fx/shared.ts';
 import type { StyleTokens } from '../styles/schema.ts';
 import { loadTokens, renderAsset, sliceAsset } from './assets.ts';
 import { reachPose } from './arm.ts';
+import { createFigure } from './figure-draw.ts';
 import { bodyDrop, legPose, type LegShape, type Vec } from './gait.ts';
 import { material, roleColor, planeVertex, shadowFragment } from './materials.ts';
 import { applyMotion, wave, type Pose } from './motion.ts';
@@ -50,7 +51,7 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
   checkConfig(config);
   const depth = config.camera.depth ?? 500;
 
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: true, preserveDrawingBuffer: true });
   renderer.outputColorSpace = LinearSRGBColorSpace; // values are already sRGB, pass them through
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(width, height, false);
@@ -96,6 +97,25 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
     }
   });
 
+  // figures slot into their layer by the height they stand on, so they pass behind and in front of things
+  const rink = config.rink, figures = (rink ? config.figures ?? [] : []).map((f, i) => createFigure(f, rink!, tokens, config.loopSeconds, i));
+  const slots: { z: number; order: number }[] = [];
+  let iceOrder = 0;
+  if (rink) {
+    const { group } = layerOf(rink.layer);
+    for (const f of figures) group.add(f.object);
+    let n = 0;
+    items.forEach((entry, i) => {
+      // paint order counts meshes, so walk through them again
+      const meshes: Mesh[] = [];
+      if (entry.fx) effectOf.get(entry.item)!.object.traverse((o) => { if (o instanceof Mesh) meshes.push(o); }); else meshes.push(...build[i]!.meshes);
+      n += meshes.length;
+      if (entry.item.layer !== rink.layer) { if (!slots.length) iceOrder = n - 1; return; }
+      if (entry.z <= ICE_Z) iceOrder = n - 1;
+      slots.push({ z: entry.z, order: n - 1 });
+    });
+  }
+
   function renderFrame(t: number): void {
     const loop = config.loopSeconds;
     const phase = (((t % loop) + loop) % loop) / loop;
@@ -113,6 +133,13 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
       for (const motion of node.motions) applyMotion(motion, phase, loop, node.hinge, pose);
       node.group.matrix.copy(pose.matrix);
       for (const m of node.materials) { m.uniforms.brightness.value = pose.brightness; m.uniforms.opacity.value = pose.opacity; m.uniforms.twinkle.value = pose.twinkle; }
+    }
+    for (const f of figures) {
+      const y = f.update(phase);
+      if (y === null) continue;
+      let order = iceOrder;
+      for (const slot of slots) if (slot.z <= -y) order = Math.max(order, slot.order);
+      f.setOrder(order + 0.2 + 0.7 * (1 - y / viewH), iceOrder + 0.2);
     }
     for (const fx of effects) fx.update(phase);
     renderer.render(scene, camera);
@@ -220,6 +247,8 @@ async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pix
   return { object, meshes, limbs, nodes: [...nodes.values()] };
 }
 
+/** Things in the rink's layer at or below this z lie flat under the figures' shadows and reflections. */
+const ICE_Z = -5000;
 const limbParts = (arm: 'armL' | 'armR') => [arm, `fore${arm[3]}`, `hand${arm[3]}`];
 const GAIT_PARTS = ['R', 'L'].flatMap((n) => ['leg', 'shin', 'foot', 'arm', 'fore', 'hand'].map((q) => q + n)).concat('torso', 'head');
 

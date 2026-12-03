@@ -28,6 +28,10 @@ export const tokens: StyleTokens = {
     fir: { light: '#728672', base: '#566A59', shade: '#3E5045' },
     falu: { light: '#A0695F', base: '#83524B', shade: '#613D3A' },
     straw: { light: '#CDB78F', base: '#B09A72', shade: '#887556' },
+    ice: { light: '#D3DBE0', base: '#B5C1CA', shade: '#8F9EAB' },
+    bark: { light: '#766560', base: '#5A4C4A', shade: '#413738' },
+    granite: { light: '#97959C', base: '#78777F', shade: '#5B5B65' },
+    skate: { light: '#E9E5DF', base: '#D0CBC6', shade: '#A5A1A1' },
   },
   facades: [
     { light: '#AD7267', base: '#915B53', shade: '#6E4541' },
