@@ -1,7 +1,7 @@
 {
   "name": "stortorget-1950s-christmas",
   "title": "A 1950s Christmas Evening on Stortorget, Gamla Stan",
-  "idea": "A snowy dusk in the fifties on the old square: the big tree sparkles, a Lucia choir sings in front of it, an old gentleman with pipe and cane listens, a sleigh carriage rolls past and a man walks his white poodle by the glögg stall.",
+  "idea": "A snowy 1950s dusk on the old square: the big tree sparkles, a Lucia choir sings in front of it, an old gentleman with pipe and cane listens, a carriage rolls past and a man walks his white poodle.",
   "framing": "wide",
   "theme": "1950s",
   "filter": "none",
@@ -124,186 +124,18 @@
           "beard": false
         }
       ]
-    },
-    {
-      "goods": "glogg",
-      "sign": "GLÖGG",
-      "side": "left",
-      "vendor": {
-        "age": "adult",
-        "coat": "blue",
-        "accent": "red",
-        "hat": "fur",
-        "hair": "short",
-        "hairColor": "dark",
-        "beard": false
-      },
-      "customers": [
-        {
-          "age": "adult",
-          "coat": "green",
-          "accent": "cream",
-          "hat": "fur",
-          "hair": "short",
-          "hairColor": "dark",
-          "beard": false
-        },
-        {
-          "age": "adult",
-          "coat": "blue",
-          "accent": "cream",
-          "hat": "beanie",
-          "hair": "short",
-          "hairColor": "dark",
-          "beard": false
-        },
-        {
-          "age": "adult",
-          "coat": "red",
-          "accent": "cream",
-          "hat": "bobble",
-          "hair": "long",
-          "hairColor": "blond",
-          "beard": false
-        }
-      ]
-    },
-    {
-      "goods": "crafts",
-      "sign": "HANTVERK",
-      "side": "right",
-      "vendor": {
-        "age": "adult",
-        "coat": "yellow",
-        "accent": "blue",
-        "hat": "bobble",
-        "hair": "long",
-        "hairColor": "blond",
-        "beard": false
-      },
-      "customers": [
-        {
-          "age": "adult",
-          "coat": "beige",
-          "accent": "red",
-          "hat": "bobble",
-          "hair": "long",
-          "hairColor": "blond",
-          "beard": false
-        },
-        {
-          "age": "adult",
-          "coat": "yellow",
-          "accent": "cream",
-          "hat": "beanie",
-          "hair": "long",
-          "hairColor": "auburn",
-          "beard": false
-        },
-        {
-          "age": "adult",
-          "coat": "red",
-          "accent": "cream",
-          "hat": "bobble",
-          "hair": "braid",
-          "hairColor": "blond",
-          "beard": false
-        }
-      ]
-    },
-    {
-      "goods": "sausage",
-      "sign": "KORV",
-      "side": "right",
-      "vendor": {
-        "age": "adult",
-        "coat": "red",
-        "accent": "cream",
-        "hat": "beanie",
-        "hair": "short",
-        "hairColor": "dark",
-        "beard": false
-      },
-      "customers": [
-        {
-          "age": "adult",
-          "coat": "purple",
-          "accent": "yellow",
-          "hat": "fur",
-          "hair": "short",
-          "hairColor": "auburn",
-          "beard": false
-        },
-        {
-          "age": "adult",
-          "coat": "yellow",
-          "accent": "green",
-          "hat": "bobble",
-          "hair": "long",
-          "hairColor": "blond",
-          "beard": false
-        }
-      ]
-    },
-    {
-      "goods": "candy",
-      "sign": "POLKAGRIS",
-      "side": "right",
-      "vendor": {
-        "age": "adult",
-        "coat": "beige",
-        "accent": "red",
-        "hat": "bobble",
-        "hair": "long",
-        "hairColor": "auburn",
-        "beard": false
-      },
-      "customers": [
-        {
-          "age": "adult",
-          "coat": "green",
-          "accent": "red",
-          "hat": "bobble",
-          "hair": "long",
-          "hairColor": "dark",
-          "beard": false
-        },
-        {
-          "age": "child",
-          "coat": "red",
-          "accent": "blue",
-          "hat": "bobble",
-          "hair": "short",
-          "hairColor": "dark",
-          "beard": false
-        },
-        {
-          "age": "adult",
-          "coat": "beige",
-          "accent": "blue",
-          "hat": "beanie",
-          "hair": "short",
-          "hairColor": "auburn",
-          "beard": false
-        }
-      ]
     }
   ],
   "props": [
     {
       "kind": "street-lamp",
       "side": "left",
-      "row": "middle"
-    },
-    {
-      "kind": "straw-goat",
-      "side": "left",
-      "row": "middle"
+      "row": "back"
     },
     {
       "kind": "street-lamp",
       "side": "right",
-      "row": "middle"
+      "row": "back"
     }
   ],
   "groups": [
@@ -456,15 +288,6 @@
           "hat": "bobble",
           "hair": "braid",
           "hairColor": "blond",
-          "beard": false
-        },
-        {
-          "age": "adult",
-          "coat": "purple",
-          "accent": "green",
-          "hat": "fur",
-          "hair": "short",
-          "hairColor": "dark",
           "beard": false
         }
       ],
@@ -706,7 +529,6 @@
   "wishes": [
     "a fedora chosen per person (the 1950s theme maps hats by kind, not by name)",
     "a headscarf as its own hat choice",
-    "the base scene's lone listeners in the middle row and its retriever walker, which would exceed the wide limits of 7 groups and 3 dogs",
-    "room for the base scene's tree-sale rack and stone well beside the tree, between the stalls (the middle row puts the well in front of a stall)"
+    "the base scene's lone listeners in the middle row and its retriever walker, which would exceed the wide limits of 7 groups and 3 dogs"
   ]
 }

@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "scenario": "node tools/scenario/index.ts",
     "look": "node tools/look/index.ts",
+    "export": "node tools/export/index.ts",
     "showcase": "tools/showcase/shot.sh gamla-stan 2d && tools/showcase/shot.sh bookshop 2d"
   },
   "devDependencies": {

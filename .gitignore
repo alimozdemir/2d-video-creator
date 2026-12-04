@@ -5,3 +5,5 @@ dist
 tools/showcase/*.html
 # pictures from npm run look
 looks
+# videos from npm run export
+videos

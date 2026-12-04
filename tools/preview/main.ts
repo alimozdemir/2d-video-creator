@@ -8,6 +8,8 @@ import { themeNames, themes, type ThemeName } from '../../styles/themes.ts';
 import { filterNames, filters, type FilterName } from '../../styles/filters/index.ts';
 import { findPops } from './pops.ts';
 import { checkSeam, type Finding } from './seam.ts';
+import { capture } from './capture.ts';
+import { ambience } from '../../audio/ambience.ts';
 
 declare global {
   interface Window {
@@ -103,6 +105,8 @@ async function open(source: SceneConfig) {
     window.ready = true;
     // for npm run look --motion: check everything and leave the result in the page
     if (query.has('motion')) list([...checkSeam(loaded, canvas), ...await findPops(loaded, canvas, () => {})]);
+    // for npm run export: draw every frame and send it to the command
+    if (query.has('capture')) await capture(loaded, canvas, query);
   } catch (e) {
     message.textContent = `Could not load the scene.\n${(e as Error).message}`;
     throw e;
@@ -122,7 +126,36 @@ function setPlaying(on: boolean) {
   last = 0;
   play.textContent = on ? 'Pause' : 'Play';
   if (on) requestAnimationFrame(tick);
+  listen();
 }
+
+// The sound the export adds, one loop of it, played along while the scene plays. Made the first time it is asked for.
+const soundButton = $<HTMLButtonElement>('sound');
+let soundOn = false, audio: AudioContext | null = null, sound: { key: string; buffer: AudioBuffer; layers: string[] } | null = null, voice: AudioBufferSourceNode | null = null;
+function listen() {
+  voice?.stop();
+  voice = null;
+  if (!soundOn || !playing || !current) return;
+  const config = current.config, key = JSON.stringify([config.name, config.theme, config.filter, config.people]);
+  audio ??= new AudioContext();
+  if (sound?.key !== key) {
+    const made = ambience(config, { seconds: config.loopSeconds, rate: audio.sampleRate });
+    const buffer = audio.createBuffer(2, made.left.length, made.rate);
+    buffer.copyToChannel(made.left, 0);
+    buffer.copyToChannel(made.right, 1);
+    sound = { key, buffer, layers: made.layers };
+  }
+  soundButton.title = sound.layers.join('; ');
+  voice = audio.createBufferSource();
+  voice.buffer = sound.buffer;
+  voice.loop = true;
+  voice.playbackRate.value = Number($<HTMLSelectElement>('speed').value);
+  voice.connect(audio.destination);
+  void audio.resume();
+  voice.start(0, time % sound.buffer.duration);
+}
+soundButton.onclick = () => { soundOn = !soundOn; soundButton.textContent = soundOn ? 'Sound on' : 'Sound off'; listen(); };
+$<HTMLSelectElement>('speed').onchange = () => listen();
 
 play.onclick = () => setPlaying(!playing);
 slider.oninput = () => { setPlaying(false); show(Number(slider.value)); };
