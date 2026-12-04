@@ -112,13 +112,3 @@ export function room(left: Float32Array, right: Float32Array, rate: number, { si
   };
   return [channel(left, 0), channel(right, spread)];
 }
-
-/** Stretches a buffer made at a lower rate to `n` samples, linearly. Filter afterwards to remove the steps. */
-export function upsample(src: Float32Array, factor: number, n: number): Float32Array {
-  const out = new Float32Array(n), m = src.length;
-  for (let i = 0; i < n; i++) {
-    const p = i / factor, j = Math.floor(p), f = p - j;
-    out[i] = src[j % m] * (1 - f) + src[(j + 1) % m] * f;
-  }
-  return out;
-}

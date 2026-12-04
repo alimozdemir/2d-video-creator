@@ -1,5 +1,5 @@
 /**
- * Turns a scene into a video with quiet ambience: crowd, wind and bells, made from the scene itself.
+ * Turns a scene into a video with quiet ambience: wind and bells, made from the scene itself.
  *   npm run export -- <scene> [--minutes 60] [--no-audio] [--volume -3] [--fps 30] [--crf 18] [--theme 1900s] [--filter 1970s] [--people storybook]
  * writes videos/<scene>/<scene>.mp4, thumbnail.jpg and description.txt.
  *

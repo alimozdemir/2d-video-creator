@@ -36,7 +36,7 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 | `engine/` | Loading, layers, rig, motion, walking (`gait.ts`), animals (`quadruped.ts`, `animals.ts`), wheels (`vehicle.ts`), leashes and reins (`rope.ts`, `ties.ts`), arms (`arm.ts`), skaters and other turning people (`figure-*.ts`) |
 | `fx/` | Snow, rain, steam, light, fog and more |
 | `scenes/` | Hand-written scenes, plain data |
-| `audio/` | The ambience: wind, crowd and bells, synthesized from the scene |
+| `audio/` | The ambience: wind and bells, synthesized from the scene |
 | `scenario/` | Scenario format, prompt, LLM connection and composer |
 | `scenarios/` | Scenarios as JSON. Each one is also a scene |
 | `tools/` | Preview, gallery, validator, stills, scenario and look commands |
@@ -79,7 +79,7 @@ There are no clocks or unseeded random numbers in scene logic, and t = loop leng
 - Capture: headless Chrome opens `?render=1&capture=1`, calls `renderFrame(i / fps)` for one loop and sends the raw pixels to ffmpeg (`libx264 -preset veryfast -crf 18`), about 50 frames per second
 - The loop seam is checked before every capture
 - The loop is encoded once and repeated with `-stream_loop` to any length, without encoding it again
-- Audio layers (crowd, wind, bells), quiet, made from the scene; `--no-audio` leaves them out
+- Audio layers (wind, bells), quiet, made from the scene; `--no-audio` leaves them out
 - Title, description and thumbnail from the scenario's title and idea
 
 ## Export
@@ -95,10 +95,9 @@ It writes `videos/<scene>/` (not in git): `<scene>.mp4`, `thumbnail.jpg` (the fr
 | Layer | When | How |
 |---|---|---|
 | Wind | Always; a muffled draught indoors | Noise opened by slow gusts. Stronger the more snow falls, calmer in fog |
-| Crowd | Outdoors, when people are in the scene | Distant voices too far away to understand, about one for every second person, panned to where people stand, louder the busier the square |
 | Church bells | Outdoors, near houses | A short peal from the church tower when one is in the scene, else far off behind the roofs; once per sound loop |
 | Harness bells | With a carriage | Jingle with the steps of a driving horse, louder while it is in view; a waiting horse jingles when it tosses its head |
 
-The sound is low on purpose: about -30 LUFS for a busy square and -33 to -35 for a quiet one, and bell strikes are softened above -6 dBFS. `--volume` adds or takes away dB. The sound loops every `--audio-loop` seconds (5 minutes, in whole loops of the scene), so it does not repeat every minute while the picture does, and the harness bells stay in step with the horse. `--no-audio` exports the picture alone.
+The sound is low on purpose: about -33 to -35 LUFS, with no voices, and bell strikes are softened above -6 dBFS. `--volume` adds or takes away dB. The sound loops every `--audio-loop` seconds (5 minutes, in whole loops of the scene), so it does not repeat every minute while the picture does, and the harness bells stay in step with the horse. `--no-audio` exports the picture alone.
 
 In `npm run dev`, **Sound off/on** plays one loop of the same sound along with the picture; its tooltip lists the layers.

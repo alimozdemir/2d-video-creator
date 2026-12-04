@@ -1,16 +1,15 @@
 /**
- * Quiet ambience for a scene: wind, the murmur of the people in it, and bells, made from the scene config alone.
+ * Quiet ambience for a scene: wind and bells, made from the scene config alone. There are no voices.
  * Nothing is recorded and nothing is random from run to run. The sound is meant to sit under the picture, so it is low:
- * about -36 dBFS RMS for wind alone and up to -33 for a busy square (near -30 LUFS), and peaks are softened above -6 dBFS.
+ * about -36 dBFS RMS for the wind, and peaks are softened above -6 dBFS.
  *
  * Every sound has a reason in the picture:
  * - wind blows outdoors; it is stronger the more snow falls, calmer in fog, and only a muffled draught indoors
- * - the crowd has one voice for about every second person in view, panned to where people stand
  * - church bells ring a short peal once per sound loop: from the tower when one stands in the scene, else far off behind the roofs
  * - harness bells jingle with the steps of a driving carriage horse, louder while it is in view, and when a waiting horse tosses its head
  */
 import type { Placement, SceneConfig } from '../engine/types.ts';
-import { addAt, around, lowpass, noise, pan, random, room, Svf, upsample } from './dsp.ts';
+import { addAt, around, lowpass, noise, pan, random, room, Svf } from './dsp.ts';
 
 export interface Ambience { rate: number; left: Float32Array<ArrayBuffer>; right: Float32Array<ArrayBuffer>; /** What can be heard, in words. */ layers: string[] }
 export interface AmbienceOptions {
@@ -26,8 +25,6 @@ export interface Sources {
   outdoors: boolean;
   /** 0 calm .. 1 stormy. */
   wind: number;
-  /** x of each person, world cm. */
-  people: number[];
   /** The bell tower: in the picture, or somewhere beyond the roofs. */
   church: { x: number; near: boolean } | null;
   carriages: Placement[];
@@ -37,12 +34,6 @@ export interface Sources {
 
 export function sourcesOf(config: SceneConfig): Sources {
   const outdoors = config.type === 'exterior', half = config.camera.width / 2;
-  const people = config.placements.filter((p) => p.asset.startsWith('characters/')).map((p) => p.x + (p.travel ? p.travel.distance / 2 : 0));
-  for (const p of config.placements) if (p.asset === 'animals/horse-carriage') {
-    const riders = 1 + ((p.params?.guests as unknown[] | undefined)?.length ?? 0);
-    for (let i = 0; i < riders; i++) people.push(p.travel ? 0 : p.x);
-  }
-  if (config.rink) for (const _ of config.figures ?? []) people.push(config.rink.x);
   // snow per area against a light snowfall; fog means still air
   const snow = config.fx.filter((f) => f.type === 'snow').reduce((sum, f) => sum + f.count / (f.width * f.height), 0) / 1.8e-4;
   const fog = Math.max(0, ...config.fx.filter((f) => f.type === 'fog' && f.layer !== 'sky').map((f) => f.opacity ?? 1));
@@ -50,7 +41,7 @@ export function sourcesOf(config: SceneConfig): Sources {
   const wind = Math.max(0.15, Math.min(1, (snow > 0 ? 0.42 + 0.22 * Math.log2(Math.max(1, snow)) : rain ? 0.45 : 0.3) - 0.3 * fog));
   const tower = config.placements.find((p) => p.asset === 'architecture/church-tower'), town = config.placements.some((p) => /^architecture\/(gable-house|city-facade|rooftops|skyline)/.test(p.asset));
   const church = tower ? { x: tower.x, near: true } : outdoors && town ? { x: half * 0.6, near: false } : null;
-  return { outdoors, wind, people, church, carriages: config.placements.filter((p) => p.asset === 'animals/horse-carriage'), half };
+  return { outdoors, wind, church, carriages: config.placements.filter((p) => p.asset === 'animals/horse-carriage'), half };
 }
 
 export function ambience(config: SceneConfig, { seconds, rate = 48000, volume = 0 }: AmbienceOptions): Ambience {
@@ -64,17 +55,10 @@ export function ambience(config: SceneConfig, { seconds, rate = 48000, volume = 
   const words = src.wind < 0.3 ? 'a calm breeze' : src.wind < 0.6 ? 'a light wind' : 'gusty wind';
   const db = (x: number) => Math.pow(10, x / 20);
 
-  // Each layer is measured on its own and set in dB against the crowd: the wind under it, bells above it only at their strikes.
-  const busy = Math.min(1, src.people.length / 30), talk = src.outdoors && src.people.length > 0;
+  // the wind is the bed and sets the level; bells and jingles are measured against it, above it only at their strikes
   const [wl, wr] = wind(n, rate, src.wind, src.outdoors, length);
-  mix(wl, wr, (talk ? db(-9 + 10 * src.wind) : 1) / rms(wl, wr), 0);
+  mix(wl, wr, 1 / rms(wl, wr), 0);
   layers.push(src.outdoors ? words : 'a muffled draught behind the windows');
-  if (talk) {
-    const [cl, cr] = crowd(n, rate, src, length);
-    mix(cl, cr, db(-3 + 3 * busy) / rms(cl, cr), db(-5));
-    layers.push(`murmur of ${src.people.length} people`);
-  }
-  // the bed sets the level; bells and jingles are measured against it, not the other way round
   const bed = rms(left, right);
   if (src.church !== null && src.outdoors) {
     const [bl, br] = bells(n, rate, src, length), top = peak(bl, br);
@@ -93,7 +77,7 @@ export function ambience(config: SceneConfig, { seconds, rate = 48000, volume = 
   // nothing under 50 Hz: on headphones it is pressure, not wind
   for (const ch of [left, right]) { const f = new Svf(rate).tune(50, 0.707), copy = ch.slice(); around(n, rate * 0.5, (i, write) => { f.run(copy[i]); if (write) ch[i] = copy[i] - f.low; }); }
   // level: quiet on purpose, then a soft knee keeps bell strikes from jumping out
-  const gain = db(-36 + 3 * busy + volume) / bed;
+  const gain = db(-36 + volume) / bed;
   const knee = 0.5;
   for (const ch of [left, right]) for (let i = 0; i < n; i++) {
     const x = ch[i] * gain, a = Math.abs(x);
@@ -144,84 +128,6 @@ function wind(n: number, rate: number, strength: number, outdoors: boolean, leng
     return out;
   };
   return [channel(101, 0), channel(202, 0.45)];
-}
-
-/** Vowels as the first two formants of an adult voice, Hz. */
-const VOWELS: [number, number][] = [[730, 1090], [270, 2290], [300, 870], [530, 1840], [660, 1720], [570, 840], [440, 1020], [490, 1350], [390, 1990], [640, 1190]];
-
-/**
- * Talk too far away to understand: voices with their own pitch, speaking in phrases of syllables with pauses for the others.
- * Made at a third of the rate, since distance leaves nothing above 2.5 kHz, then smoothed with a soft bed of walla below it.
- */
-function crowd(n: number, rate: number, src: Sources, length: number): [Float32Array, Float32Array] {
-  const low = 3, r = rate / low, m = Math.ceil(n / low), rand = random(7);
-  const left = new Float32Array(m), right = new Float32Array(m);
-  const voices = Math.round(Math.max(2, Math.min(16, src.people.length * 0.5)));
-  for (let v = 0; v < voices; v++) {
-    const kind = rand(), base = kind < 0.12 ? 240 + rand() * 50 : kind < 0.55 ? 175 + rand() * 55 : 95 + rand() * 40, scale = base > 230 ? 1.3 : base > 160 ? 1.15 : 1;
-    const x = src.people[Math.floor(rand() * src.people.length)] ?? 0, [gl, gr] = pan((x / src.half) * 0.75), gain = 0.45 + 0.55 * rand();
-    for (let t = rand() * 6; t < length; ) {
-      const dur = 0.6 + rand() * 2.6, phrase = speak(dur, base, scale, r, rand);
-      addAt(left, t * r, phrase, gl * gain);
-      addAt(right, t * r, phrase, gr * gain);
-      t += dur + 0.3 + Math.pow(rand(), 2) * 5.5;
-    }
-  }
-  // walla: the blur of many more voices than are drawn
-  const walla = (seed: number) => {
-    const white = noise(m, random(seed)), out = new Float32Array(m), f = new Svf(r).tune(480, 0.9), cycles = Math.max(1, Math.round(length / 23));
-    around(m, r * 0.5, (i, write) => { f.run(white[i]); if (write) out[i] = f.band * (0.75 + 0.25 * Math.sin((2 * Math.PI * cycles * i) / m)); });
-    return out;
-  };
-  let speech = 0;
-  for (let i = 0; i < m; i += 5) speech += left[i] * left[i];
-  speech = Math.sqrt(speech / Math.ceil(m / 5)) || 1;
-  const wl = walla(303), wr = walla(404);
-  let w = 0;
-  for (let i = 0; i < m; i += 5) w += wl[i] * wl[i];
-  w = Math.sqrt(w / Math.ceil(m / 5)) || 1;
-  for (let i = 0; i < m; i++) { left[i] = left[i] / speech + (wl[i] / w) * 0.35; right[i] = right[i] / speech + (wr[i] / w) * 0.35; }
-  const outL = upsample(left, low, n), outR = upsample(right, low, n);
-  lowpass(outL, rate, 2300);
-  lowpass(outR, rate, 2300);
-  return [outL, outR];
-}
-
-/** One phrase of one voice: a buzzing source with a falling pitch, shaped into syllables by two moving formants. */
-function speak(dur: number, base: number, scale: number, r: number, rand: () => number): Float32Array {
-  const len = Math.round(dur * r), out = new Float32Array(len);
-  const f1 = new Svf(r), f2 = new Svf(r), f3 = new Svf(r).tune(2600 * scale, 7), hiss = new Svf(r).tune(3600, 1.5), tilt = new Svf(r).tune(1500, 0.6);
-  let phase = 0, a = VOWELS[0][0] * scale, b = VOWELS[0][1] * scale, pitch = base, syllable = 0, sylEnd = 0, target: [number, number] = VOWELS[0], accent = 1, loud = 1, burst = 0;
-  const glide = 1 - Math.exp(-1 / (0.035 * r)), follow = 1 - Math.exp(-1 / (0.06 * r));
-  for (let i = 0; i < len; i++) {
-    if (i >= sylEnd) {
-      syllable = i;
-      sylEnd = i + Math.round((0.11 + rand() * 0.17) * r);
-      target = VOWELS[Math.floor(rand() * VOWELS.length)];
-      accent = 1 + (rand() - 0.5) * 0.14;
-      loud = 0.55 + 0.45 * rand();
-      burst = rand() < 0.55 ? Math.round((0.015 + rand() * 0.03) * r) : 0;
-    }
-    const u = i / len, s = (i - syllable) / (sylEnd - syllable);
-    // the pitch falls over the phrase and rises a little at the end of some
-    pitch += (base * accent * (1.08 - 0.16 * u) - pitch) * follow;
-    a += (target[0] * scale - a) * glide;
-    b += (target[1] * scale - b) * glide;
-    if (i % 8 === 0) { f1.tune(a, 6); f2.tune(b, 9); }
-    const dt = pitch / r;
-    phase += dt;
-    if (phase >= 1) phase -= 1;
-    // a sawtooth without the harshest aliasing (polyBLEP)
-    let saw = 2 * phase - 1;
-    if (phase < dt) { const t = phase / dt; saw -= t + t - t * t - 1; } else if (phase > 1 - dt) { const t = (phase - 1) / dt; saw -= t * t + t + t + 1; }
-    tilt.run(saw + (rand() * 2 - 1) * 0.06);
-    const voiced = f1.run(tilt.low).band + f2.run(tilt.low).band * 0.8 + f3.run(tilt.low).band * 0.3;
-    const shape = Math.pow(Math.sin(Math.PI * Math.min(1, s * 1.08)), 0.7) * loud;
-    const edge = Math.min(1, i / (0.05 * r), (len - i) / (0.08 * r));
-    const consonant = i - syllable < burst ? hiss.run(rand() * 2 - 1).band * 0.35 : 0;
-    out[i] = (voiced * shape + consonant) * edge;
-  }
-  return out;
 }
 
 /** Partials of a church bell against its nominal: hum, prime, tierce, quint, nominal and above; [ratio, level, seconds to fade]. */
