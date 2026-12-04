@@ -1,0 +1,25 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-04T17:49:06.188Z",
+  "layer": "sky",
+  "panels": [
+    {
+      "prompt": "Image 1 is the window of a painting. Paint, in exactly its style, brushwork, light and palette, what is seen through that window: Only sky at dusk: deep blue-violet at the top fading to a soft pink-orange glow along the bottom, a few low snow clouds, light falling snow. No land, no mountains, no trees.\nA wide panorama seen side-on from a moving train, the horizon at the same height all the way across, nothing cut off at the top. No window frame, no glass, no curtains, no interior, no people, no text.",
+      "raw": "gen/sky-1.png",
+      "cost": 0.03
+    }
+  ],
+  "aspect": "21:9",
+  "resolution": "2K",
+  "opaque": true,
+  "blend": 202,
+  "replaced": {
+    "paint": "sky",
+    "seed": 1,
+    "width": 1200
+  },
+  "cycles": {
+    "before": 0,
+    "after": 0
+  }
+}

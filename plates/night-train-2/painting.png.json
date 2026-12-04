@@ -1,0 +1,13 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-04T17:47:26.294Z",
+  "prompt": "Image 1 is a reference painting. Repaint the same scene as a new, finer painting in a wide 16:9 frame: a cozy wood-panelled sleeper compartment on a night train in winter, at dusk.\nA girl of about eight, painted realistically with natural proportions and a real child's face (not a cartoon, not doll-like), sits on the lower bunk wrapped in a red tartan blanket, chin resting on her hands, gazing out of the window, a worn plush rabbit in her lap. The upper bunk with white bedding is above her.\nA large rectangular window with softly rounded corners and a brass frame fills most of the right half of the picture. Its glass is clear and unobstructed in the middle and shows a snowy landscape under a blue-violet dusk sky with a soft pink-orange glow near the horizon. A string of small warm fairy lights runs along the top of the window frame. Red velvet curtains are tied back at both sides of the window, outside the glass.\nOn the small folding wooden table below the window: a white mug of hot cocoa with a wisp of steam, a plate of gingerbread cookies, a brass candle lantern with a lit candle, a glass jar with a pine sprig and red berries, a closed green book. A brass wall lamp with a frosted glass shade glows warmly on the wood at the left.\nWarm amber light inside against the cool blue outside. Painterly oil and gouache, soft visible brushwork, rich detail, cinematic and calm. No text, no watermark, no user interface, no buttons.",
+  "refs": [
+    "../night-train/painting.webp"
+  ],
+  "aspect": "16:9",
+  "resolution": "2K",
+  "quality": "high",
+  "raw": "gen/painting.png",
+  "cost": 0.03
+}

@@ -10,7 +10,7 @@ export const toolConfig = (folder: string, port: number): UserConfig => ({
     name: 'watch-project',
     // Vite only watches its root, so new files elsewhere would go unnoticed until a restart.
     configureServer(server) {
-      server.watcher.add(['assets', 'styles', 'scenes', 'scenario', 'scenarios', 'engine', 'fx'].map(repo));
+      server.watcher.add(['assets', 'styles', 'scenes', 'scenario', 'scenarios', 'plates', 'engine', 'fx'].map(repo));
     },
   }],
 });

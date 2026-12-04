@@ -7,3 +7,7 @@ tools/showcase/*.html
 looks
 # videos from npm run export
 videos
+# keys (OPENROUTER_API_KEY)
+.env
+# raw image-model answers, kept for npm run gen --reuse
+plates/*/gen/

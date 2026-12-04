@@ -1,0 +1,114 @@
+/**
+ * Painted scenes ("plates"): a finished painting, made by a person or an image model, animated in layers.
+ * Plain data, like SceneConfig. Every position is in pixels of the painting: x to the right, y down from its top-left corner,
+ * so coordinates can be read straight off the image.
+ *
+ * Back to front, a plate scene is usually:
+ *   what is seen through a window (sky, far, mid, near strips that scroll at their own speed, snow)
+ *   the glass (frost)
+ *   the painting itself, with a hole where the window is
+ *   light and air in the room (lamp beams, flames, steam, fairy lights)
+ */
+import type { Fx } from '../types.ts';
+import type { FilterName } from '../../styles/filters/index.ts';
+
+export type Point = [x: number, y: number];
+export interface Rect { x: number; y: number; width: number; height: number }
+
+/** Colors are hex, e.g. `#ffe9c8`. */
+export type Hex = string;
+
+/**
+ * Cuts a hole into a painting that has none, e.g. its window, so what lies behind can move.
+ * The hole is a convex polygon with rounded corners. Inside it, `keep` rules keep what hangs in front of the glass.
+ */
+export interface Cut {
+  /** Corners in order, clockwise or not. */
+  hole: Point[];
+  /** Corner rounding in px. */
+  radius?: number;
+  /** Soft edge in px. */
+  feather?: number;
+  /**
+   * Inside these rectangles, pixels that match stay painted:
+   * `warm` keeps reds, oranges and yellows (fairy lights, curtains, lamp glare),
+   * `dark` keeps what is darker or more colorful than snow and sky (a sprig, a cup),
+   * `colorful` only what is warmer or greener than a blue-white view, so dark strokes painted in the view go (a sprig against snow).
+   */
+  keep?: { rect: Rect; where: 'warm' | 'dark' | 'colorful' }[];
+}
+
+/** Small motions of a region of the painting, by bending the picture. Keep amounts to one or two pixels. */
+export interface Warp {
+  /** `lift` moves the region up and down (breathing), `sway` swings its lower part sideways (curtains), pinned at the top. */
+  kind: 'lift' | 'sway';
+  /** Center and radii of the soft ellipse that moves. */
+  at: Point;
+  radius: Point;
+  /** Pixels at the center. */
+  amount: number;
+  /** Whole cycles per loop. */
+  cycles: number;
+  /** 0..1, shifts the cycle. */
+  offset?: number;
+}
+
+/** A soft-edged rectangle: outside it the layer is see-through, fading over `feather` px. */
+export interface Clip { rect: Rect; feather?: number }
+
+/** Opacity that breathes: down by `amount` (0..1) and back, `cycles` whole times per loop. */
+export interface Pulse { amount: number; cycles: number; offset?: number }
+
+/** A layer that moves past the window. It must tile: its right edge continues into its left edge. */
+export type StripSource =
+  /** An image file, e.g. a generated panorama. `blend` px of its ends are cross-faded, so any image tiles. */
+  | { image: string; blend?: number }
+  /** Painted at load time, as a stand-in until an image exists. See engine/plate/paint.ts. */
+  | { paint: 'sky' | 'far' | 'mid' | 'near'; seed: number; width: number };
+
+export type PlateLayer =
+  /**
+   * The painting, or a painted overlay (e.g. a generated variant of it). `at` is where its top-left corner lies; default 0,0.
+   * `clip` keeps only a soft-edged rectangle of it, `opacity` and `pulse` fade it, `blend: 'screen'` only brightens what lies below:
+   * a variant with the lamp brighter, clipped to the lamp and pulsing, makes the lamp glow from inside the painting.
+   */
+  | { id: string; kind: 'image'; image: string; at?: Point; cut?: Cut; warps?: Warp[]; clip?: Clip; opacity?: number; pulse?: Pulse; blend?: 'normal' | 'screen'; prompt?: string }
+  /**
+   * Fills `rect` with a strip that scrolls `cycles` times per loop: positive to the right, negative to the left, 0 stands still.
+   * Things move faster the nearer they are. `bob` shakes it a little up and down, as a carriage does on its rails.
+   * The strip's height fills the rect; its width follows from its aspect.
+   */
+  | { id: string; kind: 'strip'; rect: Rect; source: StripSource; cycles: number; bob?: { amount: number; cycles: number }; prompt?: string }
+  | { id: string; kind: 'fx'; fx: PlateFx[] };
+
+type Plain<T> = T extends unknown ? Omit<T, 'layer' | 'color'> & { color?: Hex } : never;
+
+/** The engine's own effects (steam, light, dust, snow, gradient, vignette...), with x and y in painting pixels, and the plate effects. */
+export type PlateFx =
+  | Plain<Fx>
+  /** Fairy lights or other bulbs that are painted already: a soft halo over each, breathing out of step. */
+  | { type: 'bulbs'; points: Point[]; radius: number; color?: Hex; opacity?: number; amount: number; cycles: number; seed: number }
+  /** A beam of light from a lamp: a soft cone from `from` to `to`, with motes drifting in it. */
+  | { type: 'beam'; from: Point; to: Point; width: [start: number, end: number]; color?: Hex; opacity?: number; motes: number; seed: number }
+  /** Steam over a hot drink: soft wisps that curl wider as they rise, puffs drifting up them. `at` is the middle of the drink's surface. */
+  | { type: 'vapor'; at: Point; width: number; height: number; cycles: number; color?: Hex; opacity?: number; seed: number }
+  /** Frost growing in from the edges of a pane. Same corners as a cut hole. */
+  | { type: 'frost'; hole: Point[]; radius?: number; depth: number; color?: Hex; opacity?: number; seed: number }
+  /** Snow seen from a moving carriage: it falls and is swept sideways `drift` times across `rect` per loop. */
+  | { type: 'drift'; rect: Rect; count: number; radius: [number, number]; fall: number; drift: number; color?: Hex; opacity?: number; seed: number };
+
+export interface PlateScene {
+  kind: 'plate';
+  name: string;
+  title?: string;
+  idea?: string;
+  type: 'interior' | 'exterior';
+  loopSeconds: number;
+  /** Output size of the video. */
+  size: { width: number; height: number };
+  /** The part of the painting in view, in its pixels. Its shape must match `size`. */
+  frame: Rect;
+  filter?: FilterName;
+  /** Back to front. */
+  layers: PlateLayer[];
+}

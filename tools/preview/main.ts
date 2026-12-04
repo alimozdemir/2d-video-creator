@@ -1,4 +1,6 @@
 import { loadScene, type LoadedScene } from '../../engine/scene.ts';
+import { loadPlate } from '../../engine/plate/load.ts';
+import type { PlateScene } from '../../engine/plate/types.ts';
 import type { SceneConfig } from '../../engine/types.ts';
 import { compose } from '../../scenario/compose.ts';
 import type { Scenario } from '../../scenario/schema.ts';
@@ -24,7 +26,12 @@ const files = import.meta.glob<{ scene: SceneConfig }>('../../scenes/*/*/*.ts', 
 const written = Object.values(files).map((f) => f.scene).filter((s) => activeStyles.includes(s.style));
 // scenarios are composed into scenes right here, so a changed JSON file shows up at once
 const scenarios = import.meta.glob<{ default: Scenario }>('../../scenarios/*.json', { eager: true });
-const scenes = [...written, ...Object.values(scenarios).map((f) => compose(f.default).scene)];
+// painted scenes: a painting animated in layers, see docs/PLATES.md
+const plateFiles = import.meta.glob<{ default: PlateScene }>('../../plates/*/plate.json', { eager: true });
+const plateImages = import.meta.glob<string>('../../plates/*/*.{webp,png,jpg,jpeg}', { eager: true, query: '?url', import: 'default' });
+const plates = new Map(Object.entries(plateFiles).map(([path, f]) => [f.default.name, { plate: f.default, folder: path.slice(0, path.lastIndexOf('/') + 1) }]));
+const plateShell = (p: PlateScene): SceneConfig => ({ name: p.name, style: '2d', type: p.type, filter: p.filter, loopSeconds: p.loopSeconds, size: p.size, camera: { width: p.frame.width, drift: { x: 0, y: 0, cyclesX: 1, cyclesY: 1 } }, layers: [], placements: [], fx: [] });
+const scenes = [...written, ...Object.values(scenarios).map((f) => compose(f.default).scene), ...[...plates.values()].map(({ plate }) => plateShell(plate))];
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const picker = $<HTMLSelectElement>('scene'), peoplePicker = $<HTMLSelectElement>('people'), themePicker = $<HTMLSelectElement>('theme'), filterPicker = $<HTMLSelectElement>('filter'), slider = $<HTMLInputElement>('time'), play = $<HTMLButtonElement>('play'), message = $('message');
 const query = new URLSearchParams(location.search);
@@ -32,6 +39,8 @@ document.body.classList.toggle('render', query.has('render'));
 
 let current: LoadedScene | null = null, playing = false, time = 0;
 window.ready = false;
+// for npm run look: a frame that loads only once the scene is drawn holds the page's load, so headless Chrome does not take its picture while images still decode
+if (query.has('hold')) { const frame = document.createElement('iframe'); frame.src = '/__hold'; frame.style.display = 'none'; document.body.append(frame); }
 
 function show(t: number) {
   if (!current) return;
@@ -82,7 +91,10 @@ async function open(source: SceneConfig) {
   canvas.id = 'canvas';
   $('canvas').replaceWith(canvas);
   try {
-    const loaded = await loadScene(canvas, config, { pixelRatio: Number(query.get('scale') ?? 1), detail });
+    const painted = plates.get(config.name), options = { pixelRatio: Number(query.get('scale') ?? 1), detail };
+    const loaded = painted
+      ? await loadPlate(canvas, { ...painted.plate, filter: config.filter }, { ...options, url: (file) => plateImages[painted.folder + file] ?? fail(`${config.name}: there is no file ${file} next to plate.json`) })
+      : await loadScene(canvas, config, options);
     if (!query.has('render')) canvas.style.cssText = `aspect-ratio:${config.size.width}/${config.size.height}`;
     current = loaded;
     const [x, y, zoom] = query.has('view') ? query.get('view')!.split(',').map(Number) : [view.x, view.y || 1, view.zoom];
@@ -92,7 +104,7 @@ async function open(source: SceneConfig) {
     window.renderFrame = loaded.renderFrame;
     slider.max = String(config.loopSeconds);
     $('report').replaceChildren();
-    $('layers').replaceChildren($('layers').querySelector('legend')!, ...config.layers.map((layer) => {
+    $('layers').replaceChildren($('layers').querySelector('legend')!, ...loaded.config.layers.map((layer) => {
       const label = document.createElement('label'), box = document.createElement('input');
       box.type = 'checkbox';
       box.checked = true;
@@ -103,15 +115,19 @@ async function open(source: SceneConfig) {
     show(time || Number(query.get('t') ?? 0));
     message.textContent = '';
     window.ready = true;
+    if (query.has('hold')) void fetch('/__release');
     // for npm run look --motion: check everything and leave the result in the page
     if (query.has('motion')) list([...checkSeam(loaded, canvas), ...await findPops(loaded, canvas, () => {})]);
     // for npm run export: draw every frame and send it to the command
     if (query.has('capture')) await capture(loaded, canvas, query);
   } catch (e) {
     message.textContent = `Could not load the scene.\n${(e as Error).message}`;
+    if (query.has('hold')) void fetch('/__release');
     throw e;
   }
 }
+
+function fail(message: string): never { throw new Error(message); }
 
 // Playback only moves the time slider. Scenes never see a clock.
 let last = 0;

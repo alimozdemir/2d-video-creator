@@ -1,0 +1,79 @@
+{
+  "kind": "plate",
+  "name": "night-train-2",
+  "title": "Night train through the snow (Flux)",
+  "idea": "The night train, repainted by Flux 3.1 from the first painting: a girl in a sleeper compartment watches snowy forests and lit cabins go by, cocoa steaming and a candle burning beside her.",
+  "type": "interior",
+  "loopSeconds": 60,
+  "size": { "width": 1920, "height": 1080 },
+  "frame": { "x": 0, "y": 0, "width": 2666, "height": 1499.625 },
+  "layers": [
+    {
+      "id": "sky", "kind": "strip", "rect": { "x": 1250, "y": 95, "width": 1200, "height": 1000 }, "cycles": 0,
+      "source": { "image": "sky.webp", "blend": 0 },
+      "prompt": "Only sky at dusk: deep blue-violet at the top fading to a soft pink-orange glow along the bottom, a few low snow clouds, light falling snow. No land, no mountains, no trees."
+    },
+    {
+      "id": "far", "kind": "strip", "rect": { "x": 1250, "y": 95, "width": 1200, "height": 1000 }, "cycles": 2,
+      "bob": { "amount": 1.5, "cycles": 40 },
+      "source": { "image": "far.webp", "blend": 0 },
+      "prompt": "Far away: a long ridge of rounded hills covered in dark snowy pine forest, their tops at about the middle of the picture, a few tiny warm lit windows of a distant village at their foot, a wide snow field across the lower third. Nothing close by, no railway tracks, no roads."
+    },
+    {
+      "id": "far-snow", "kind": "fx",
+      "fx": [{ "type": "drift", "rect": { "x": 1250, "y": 95, "width": 1200, "height": 1000 }, "count": 320, "radius": [1.1, 2.4], "fall": 3, "drift": 2, "opacity": 0.55, "seed": 3 }]
+    },
+    {
+      "id": "mid", "kind": "strip", "rect": { "x": 1250, "y": 95, "width": 1200, "height": 1000 }, "cycles": 5,
+      "bob": { "amount": 1.5, "cycles": 40 },
+      "source": { "image": "mid.webp", "blend": 0 },
+      "prompt": "Middle distance: groves of tall snow-laden fir trees with clearings between them, their tops reaching a little above the middle of the picture, one small red wooden cottage with a snowy roof and warm glowing windows, a snow field in front along the bottom third. Dusk light. No railway tracks, no roads, no fences."
+    },
+    {
+      "id": "near", "kind": "strip", "rect": { "x": 1250, "y": 95, "width": 1200, "height": 1000 }, "cycles": 14,
+      "bob": { "amount": 1.5, "cycles": 40 },
+      "source": { "image": "near.webp", "blend": 0 },
+      "prompt": "Right beside the train, seen from it as it passes fast: a neighbouring railway track running perfectly straight and level along the very bottom of the picture, a low snowbank behind it filling the bottom quarter, its top edge the only horizon, wooden telegraph poles and a few dark snowy firs very close, softened by horizontal motion blur. Dusk light on the snow. Above the snowbank there is nothing but the backdrop: no distant trees, no forest line, no hills, no buildings, no wires."
+    },
+    {
+      "id": "snow", "kind": "fx",
+      "fx": [{ "type": "drift", "rect": { "x": 1250, "y": 95, "width": 1200, "height": 1000 }, "count": 320, "radius": [2.0, 5.0], "fall": 5, "drift": 9, "opacity": 0.85, "seed": 6 }]
+    },
+    {
+      "id": "glass", "kind": "fx",
+      "fx": [{ "type": "frost", "hole": [[1275, 245], [2385, 118], [2420, 1068], [1275, 1030]], "radius": 60, "depth": 85, "opacity": 0.8, "seed": 7 }]
+    },
+    {
+      "id": "painting", "kind": "image", "image": "painting.png",
+      "cut": {
+        "hole": [[1275, 245], [2385, 118], [2420, 1068], [1275, 1030]], "radius": 60, "feather": 2.5,
+        "keep": [
+          { "rect": { "x": 1150, "y": 0, "width": 1350, "height": 300 }, "where": "warm" },
+          { "rect": { "x": 2340, "y": 0, "width": 200, "height": 1100 }, "where": "warm" },
+          { "rect": { "x": 1990, "y": 850, "width": 400, "height": 250 }, "where": "colorful" }
+        ]
+      },
+      "warps": [
+        { "kind": "lift", "at": [880, 1090], "radius": [240, 160], "amount": 2.0, "cycles": 14 },
+        { "kind": "sway", "at": [2410, 600], "radius": [90, 480], "amount": 2.5, "cycles": 6 },
+        { "kind": "sway", "at": [1060, 480], "radius": [80, 260], "amount": 2.0, "cycles": 6, "offset": 0.35 }
+      ]
+    },
+    {
+      "id": "no-steam", "kind": "image", "image": "no-steam.webp",
+      "clip": { "rect": { "x": 1545, "y": 1040, "width": 125, "height": 62 }, "feather": 6 },
+      "prompt": "The painting with the painted steam over the mug removed, so the animated steam is the only one."
+    },
+    {
+      "id": "room", "kind": "fx",
+      "fx": [
+        { "type": "beam", "from": [555, 640], "to": [500, 1150], "width": [120, 560], "color": "#ffd9a0", "opacity": 0.2, "motes": 40, "seed": 8 },
+        { "type": "light", "x": 555, "y": 610, "width": 380, "height": 380, "color": "#ffd08a", "opacity": 0.22, "flicker": { "seed": 2, "strength": 0.04 } },
+        { "type": "light", "x": 2003, "y": 1170, "width": 260, "height": 300, "color": "#ffb45c", "opacity": 0.55, "flicker": { "seed": 5, "strength": 0.55 } },
+        { "type": "light", "x": 2000, "y": 1230, "width": 900, "height": 400, "color": "#ffb45c", "opacity": 0.2, "flicker": { "seed": 5, "strength": 0.55 } },
+        { "type": "vapor", "at": [1600, 1100], "width": 150, "height": 340, "cycles": 20, "opacity": 0.75, "seed": 9 },
+        { "type": "bulbs", "points": [[1250, 248], [1370, 208], [1485, 250], [1612, 240], [1727, 170], [1898, 222], [2130, 195], [2288, 112]], "radius": 30, "amount": 0.5, "cycles": 3, "opacity": 0.35, "seed": 11 }
+      ]
+    }
+  ]
+}

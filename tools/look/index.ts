@@ -21,9 +21,16 @@ if (!existsSync(chrome)) { console.error(`Chrome is not at ${chrome}. Set CHROME
 
 const out = fileURLToPath(new URL('../../looks/', import.meta.url));
 mkdirSync(out, { recursive: true });
-const server = await createServer({ ...toolConfig('preview', 5190), configFile: false, logLevel: 'error', server: { ...toolConfig('preview', 5190).server, strictPort: false, hmr: false } });
+const config = toolConfig('preview', 5190);
+// headless Chrome takes its picture once the page has loaded; the page holds its load with a frame on /__hold, answered when it calls /__release
+let release: (() => void)[] = [];
+config.plugins!.push({ name: 'hold', configureServer(s) {
+  s.middlewares.use('/__hold', (_req, res) => { const done = () => res.end('ok'); release.push(done); setTimeout(done, 120_000); });
+  s.middlewares.use('/__release', (_req, res) => { for (const done of release) done(); release = []; res.end('ok'); });
+} });
+const server = await createServer({ ...config, configFile: false, logLevel: 'error', server: { ...config.server, strictPort: false, hmr: false } });
 await server.listen();
-const base = `http://localhost:${(server.httpServer!.address() as { port: number }).port}/?render=1&scene=${encodeURIComponent(scene)}${args.people ? `&people=${encodeURIComponent(args.people)}` : ''}${args.theme ? `&theme=${encodeURIComponent(args.theme)}` : ''}${args.filter ? `&filter=${encodeURIComponent(args.filter)}` : ''}`;
+const base = `http://localhost:${(server.httpServer!.address() as { port: number }).port}/?render=1&hold=1&scene=${encodeURIComponent(scene)}${args.people ? `&people=${encodeURIComponent(args.people)}` : ''}${args.theme ? `&theme=${encodeURIComponent(args.theme)}` : ''}${args.filter ? `&filter=${encodeURIComponent(args.filter)}` : ''}`;
 
 /** Opens a page in headless Chrome and returns what Chrome prints. Page errors end the run. */
 function open(url: string, extra: string[], seconds: number): Promise<string> {

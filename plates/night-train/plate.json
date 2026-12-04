@@ -1,0 +1,74 @@
+{
+  "kind": "plate",
+  "name": "night-train",
+  "title": "Night train through the snow",
+  "idea": "A girl in a sleeper compartment watches a snowy evening go by, cocoa steaming beside her and fairy lights over the window.",
+  "type": "interior",
+  "loopSeconds": 60,
+  "size": { "width": 1920, "height": 1080 },
+  "frame": { "x": 0, "y": 50, "width": 954, "height": 536.625 },
+  "layers": [
+    {
+      "id": "sky", "kind": "strip", "rect": { "x": 446, "y": 46, "width": 452, "height": 374 }, "cycles": 0,
+      "source": { "paint": "sky", "seed": 1, "width": 452 },
+      "prompt": "Only sky: an evening sky, deep blue-violet at the top fading to a soft pink-orange glow at the bottom, a few low snow clouds. No land, no mountains."
+    },
+    {
+      "id": "far", "kind": "strip", "rect": { "x": 446, "y": 46, "width": 452, "height": 374 }, "cycles": 1,
+      "bob": { "amount": 0.7, "cycles": 40 },
+      "source": { "paint": "far", "seed": 2, "width": 1700 },
+      "prompt": "Far away: a range of soft snowy mountains at dusk, lit pink-orange from the low sun, a dark pine forest along the valley floor, a snow field, two or three tiny warm lit windows in the distance. The mountains fill the upper half, the snow field the lower part. Nothing close by."
+    },
+    {
+      "id": "far-snow", "kind": "fx",
+      "fx": [{ "type": "drift", "rect": { "x": 446, "y": 46, "width": 452, "height": 374 }, "count": 220, "radius": [0.45, 1.0], "fall": 3, "drift": 2, "opacity": 0.55, "seed": 3 }]
+    },
+    {
+      "id": "mid", "kind": "strip", "rect": { "x": 446, "y": 46, "width": 452, "height": 374 }, "cycles": 3,
+      "bob": { "amount": 0.7, "cycles": 40 },
+      "source": { "paint": "mid", "seed": 4, "width": 1680 },
+      "prompt": "Middle distance: groves of snow-laden fir trees with clearings between them, one small red wooden cabin with warm glowing windows, a snow field in front. The trees rise to about the middle of the picture. Dusk light."
+    },
+    {
+      "id": "near", "kind": "strip", "rect": { "x": 446, "y": 46, "width": 452, "height": 374 }, "cycles": 10,
+      "bob": { "amount": 0.7, "cycles": 40 },
+      "source": { "paint": "near", "seed": 5, "width": 1950 },
+      "prompt": "Right beside the track, seen from a fast train: a low snowbank along the bottom third, two dark wooden telegraph poles with drooping wires, one dark fir very close, all with strong horizontal motion blur. Dusk."
+    },
+    {
+      "id": "snow", "kind": "fx",
+      "fx": [{ "type": "drift", "rect": { "x": 446, "y": 46, "width": 452, "height": 374 }, "count": 240, "radius": [0.8, 2.2], "fall": 5, "drift": 9, "opacity": 0.85, "seed": 6 }]
+    },
+    {
+      "id": "glass", "kind": "fx",
+      "fx": [{ "type": "frost", "hole": [[456, 108], [888, 56], [888, 410], [459, 394]], "radius": 22, "depth": 34, "opacity": 0.8, "seed": 7 }]
+    },
+    {
+      "id": "painting", "kind": "image", "image": "painting.webp",
+      "cut": {
+        "hole": [[456, 108], [888, 56], [888, 410], [459, 394]], "radius": 22, "feather": 1.5,
+        "keep": [
+          { "rect": { "x": 430, "y": 0, "width": 470, "height": 160 }, "where": "warm" },
+          { "rect": { "x": 838, "y": 0, "width": 70, "height": 430 }, "where": "warm" },
+          { "rect": { "x": 715, "y": 338, "width": 150, "height": 80 }, "where": "dark" }
+        ]
+      },
+      "warps": [
+        { "kind": "lift", "at": [300, 420], "radius": [110, 70], "amount": 1.0, "cycles": 14 },
+        { "kind": "sway", "at": [880, 300], "radius": [45, 240], "amount": 1.4, "cycles": 6 },
+        { "kind": "sway", "at": [378, 190], "radius": [40, 100], "amount": 1.0, "cycles": 6, "offset": 0.35 }
+      ]
+    },
+    {
+      "id": "room", "kind": "fx",
+      "fx": [
+        { "type": "beam", "from": [197, 262], "to": [165, 520], "width": [52, 250], "color": "#ffd9a0", "opacity": 0.24, "motes": 30, "seed": 8 },
+        { "type": "light", "x": 197, "y": 238, "width": 150, "height": 150, "color": "#ffd08a", "opacity": 0.22, "flicker": { "seed": 2, "strength": 0.04 } },
+        { "type": "light", "x": 724, "y": 455, "width": 130, "height": 150, "color": "#ffb45c", "opacity": 0.55, "flicker": { "seed": 5, "strength": 0.55 } },
+        { "type": "light", "x": 720, "y": 480, "width": 380, "height": 180, "color": "#ffb45c", "opacity": 0.2, "flicker": { "seed": 5, "strength": 0.55 } },
+        { "type": "steam", "x": 577, "y": 428, "width": 44, "height": 95, "cycles": 10, "color": "#fff1e0", "opacity": 0.5 },
+        { "type": "bulbs", "points": [[436, 110], [449, 106], [490, 91], [533, 106], [580, 104], [621, 76], [684, 96], [769, 86], [826, 51], [857, 22]], "radius": 9, "amount": 0.5, "cycles": 3, "opacity": 0.35, "seed": 11 }
+      ]
+    }
+  ]
+}

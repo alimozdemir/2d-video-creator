@@ -8,6 +8,8 @@
     "validate": "node tools/validate/index.ts",
     "typecheck": "tsc --noEmit",
     "scenario": "node tools/scenario/index.ts",
+    "plate": "node tools/plate/index.ts",
+    "gen": "node tools/gen/index.ts",
     "look": "node tools/look/index.ts",
     "export": "node tools/export/index.ts",
     "showcase": "tools/showcase/shot.sh gamla-stan 2d && tools/showcase/shot.sh bookshop 2d"

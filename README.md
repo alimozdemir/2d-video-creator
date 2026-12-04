@@ -7,6 +7,9 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 | Christmas market on Stortorget, Gamla Stan | `scenes/2d/exterior/gamla-stan-christmas.ts` |
 | Round ice rink in the city center | `scenes/2d/exterior/city-ice-rink.ts` |
 | Rainy bookshop (early test) | `scenes/2d/interior/rainy-bookshop.ts` |
+| Night train through the snow (painted) | `plates/night-train/plate.json` |
+
+Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a finished painting animated in layers, see [docs/PLATES.md](docs/PLATES.md).
 
 ## Commands
 
@@ -15,6 +18,9 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 | `npm install` | Set up |
 | `npm run dev` | Scene preview: scrubber, layers, zoom, slow motion, frame steps, loop-seam check, pop scan |
 | `/new-scene …` in Claude Code | Writes a new scene from your description, see [docs/SCENARIOS.md](docs/SCENARIOS.md) |
+| `/new-plate …` in Claude Code | Builds a painted scene with Claude: from a painting you give it, or from an idea (it generates the painting), see [docs/PLATES.md](docs/PLATES.md) |
+| `npm run gen -- image` / `strip` / `layer` | Generates pictures with an image model through OpenRouter (Flux 3.1): new paintings, edits and combinations, window strips, layers. Needs `OPENROUTER_API_KEY` in `.env` (see `.env.example`) |
+| `npm run plate -- grid <image>` / `prompts <name>` | Pixel grid to read coordinates off a painting; the image prompts of a plate |
 | `npm run scenario` | The scenario tool behind it: brief, checks, unattended batches |
 | `npm run look -- <scene>` | Pictures, close-ups and motion checks of a scene |
 | `npm run export -- <scene>` | A one-hour video of the scene with quiet sound, see [Export](#export) |
@@ -39,6 +45,8 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 | `audio/` | The ambience: wind and bells, synthesized from the scene |
 | `scenario/` | Scenario format, prompt, LLM connection and composer |
 | `scenarios/` | Scenarios as JSON. Each one is also a scene |
+| `plates/`, `engine/plate/` | Painted scenes and their engine: strips, cut, warps, plate effects |
+| `tools/gen/` | Image generation through OpenRouter, keying, stitching strips |
 | `tools/` | Preview, gallery, validator, stills, scenario and look commands |
 | `.claude/skills/` | `new-scene`: how Claude writes, looks at and fixes a scene |
 
@@ -50,6 +58,7 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 - [Themes: what things look like](docs/THEMES.md)
 - [Filters: colors and film effects](docs/FILTERS.md)
 - [Writing scenes with an LLM](docs/SCENARIOS.md)
+- [Painted scenes](docs/PLATES.md)
 
 ## How scenes work
 

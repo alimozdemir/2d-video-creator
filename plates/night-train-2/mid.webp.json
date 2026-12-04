@@ -1,0 +1,28 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-04T18:18:14.515Z",
+  "layer": "mid",
+  "steps": [
+    {
+      "prompt": "Image 1 is the window of a painting. Paint, in exactly its style, brushwork, light and palette, what is seen through that window: Middle distance: groves of tall snow-laden fir trees with clearings between them, their tops reaching a little above the middle of the picture, one small red wooden cottage with a snowy roof and warm glowing windows, a snow field in front along the bottom third. Dusk light. No railway tracks, no roads, no fences.\nA wide panorama seen side-on from a moving train, nothing cut off at the top. No window frame, no glass, no curtains, no interior, no people, no text. Everything is level: the horizon, the ground line and anything that runs along it (rails, a fence, a road) are straight and horizontal from edge to edge, at the same height at the left and the right edge, so the two ends of the picture can meet.\nOnly the land and what stands on it are painted; there is no sky. The background is one flat, even, pure chroma green (#00FF00) with no texture, gradient, shadow or light on it, so it can be keyed out. Nothing in the subject is that green.",
+      "raw": "gen/mid-1.png",
+      "cost": 0.03
+    },
+    {
+      "prompt": "Image 1 is a painted panorama whose two ends were put together down its middle, so there is a break there. Repaint the picture as one continuous scene, keeping all of it as it is except the break: the horizon, the ground line and anything that runs along it (rails, a fence, a road) run on straight through the middle at the same height, the land and light flow on, and there is no vertical line. Same style, same scale, same detail.\nOnly the land and what stands on it are painted; there is no sky. The background is one flat, even, pure chroma green (#00FF00) with no texture, gradient, shadow or light on it, so it can be keyed out. Nothing in the subject is that green.",
+      "raw": "gen/mid-loop.png",
+      "cost": 0.03
+    }
+  ],
+  "aspect": "21:9",
+  "resolution": "2K",
+  "opaque": false,
+  "replaced": {
+    "image": "mid.webp",
+    "blend": 0
+  },
+  "cycles": {
+    "before": 3,
+    "after": 3
+  }
+}

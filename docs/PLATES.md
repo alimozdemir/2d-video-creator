@@ -1,0 +1,74 @@
+# Painted scenes (plates)
+
+The second way to make a scene. Code-drawn scenes (`scenes/`, `scenarios/`) build everything from SVG assets. A painted scene starts from a finished painting, made by a person or an image model, and animates it in layers on top and behind.
+
+A plate lives in `plates/<name>/`: `plate.json` and its images. It shows up in `npm run dev` and works with `npm run look` and `npm run export` like any scene.
+
+## Layers
+
+Back to front. Every position is in pixels of the painting, x to the right and y down from its top-left corner, so it can be read straight off the image.
+
+| Kind | What it does |
+|---|---|
+| `strip` | Fills a rectangle (the window) with a strip that scrolls `cycles` whole times per loop. Positive moves right, 0 stands still. Nearer strips get more cycles, so the view has depth. `bob` shakes it a pixel, like a carriage on rails |
+| `image` | A painting, or a layer over it. `cut` makes a hole in it, `warps` bend small regions (breathing, curtains). `clip` keeps a soft-edged rectangle of it, `opacity` and `pulse` fade it, `blend: "screen"` only brightens |
+| `fx` | Effects, from the engine (`steam`, `light`, `dust`, `snow`, `gradient`, `vignette`…) and for plates (`bulbs`, `beam`, `frost`, `drift`) |
+
+A strip comes from an image (`{ "image": "far.webp", "blend": 120 }`) or is painted at load as a stand-in (`{ "paint": "far", "seed": 2, "width": 1700 }`: `sky`, `far`, `mid`, `near`). An image strip must be wider than its rectangle, have alpha where it is see-through, and tile; `blend` cross-fades its ends so any image tiles.
+
+### Cutting the window out
+
+Generated paintings come flat, with the view painted into the window. `cut.hole` is the glass as a polygon with rounded corners. Inside it, `keep` rules keep what hangs in front of the glass: `warm` for fairy lights, curtains and lamp glare, `dark` for a sprig or a cup, `colorful` for a sprig when the view behind it has dark strokes that must go. Hide the strip layers in the preview to see the hole.
+
+### Effects for plates
+
+| Effect | |
+|---|---|
+| `bulbs` | Halos over painted bulbs, each breathing out of step |
+| `beam` | A cone of lamplight with motes drifting in it |
+| `frost` | Rime and crystal ferns growing in from the frame of a pane. Painted once, it does not move |
+| `drift` | Snow seen from a moving carriage: falls, and is swept sideways `drift` times per loop |
+| `vapor` | Steam over a hot drink: wisps that curl wider as they rise, puffs drifting up. Softer and fuller than the engine's `steam`; if the painting already has painted steam, patch it out with a `layer` (see below) |
+
+Engine effects keep their meaning: `x`, `y` is the center, for `steam` the point it rises from. Colors are hex.
+
+### Layers made from the painting
+
+An image model can edit the painting itself, so a layer lines up with it pixel for pixel. Some uses:
+
+- **A light that breathes from inside the painting.** A variant with the lamp, candle or window brighter, clipped to it, with `pulse` and `blend: "screen"`:
+  `{ "id": "lamp-glow", "kind": "image", "image": "lamp-glow.webp", "blend": "screen", "opacity": 0.7, "clip": { "rect": { "x": 150, "y": 190, "width": 100, "height": 90 }, "feather": 30 }, "pulse": { "amount": 0.5, "cycles": 6 } }`
+- **Night falling, or a lamp switched on**: a variant of the whole picture, faded in with `pulse` over the loop.
+- **A figure on its own** (`--key border`), over the painting with the figure removed, so it can move more than a warp allows.
+
+## Generating pictures
+
+`npm run gen` talks to an image model through OpenRouter, by default Flux 3.1 (`black-forest-labs/flux-3-1-image`, change it with `OPENROUTER_IMAGE_MODEL`). Put the key in `.env` at the repo root as `OPENROUTER_API_KEY=...` (see `.env.example`).
+
+| Command | |
+|---|---|
+| `npm run gen -- image <out> --prompt "..."` | A new picture. `--ref a.png` edits one, several `--ref`s combine them (call them "image 1", "image 2"... in the prompt, up to 10). `--aspect 16:9`, `--res 1K..4K` (default 2K), `--quality low` for a cheap draft, `--fit <file>` scales the result to a file's size, `--key top|border` makes a flat green backdrop transparent |
+| `npm run gen -- strip <plate> <layer>` | Paints a strip from its `prompt`, using the painting's window as the style reference, as one picture that loops: everything level from edge to edge, then turned by half its width so its ends meet in the middle, where the model repaints them as one scene. Every strip but the backmost gets a green backdrop, keyed out. Saves `<layer>.webp`, points the layer at it, and changes its `cycles` so it moves at the same speed on screen |
+| `npm run gen -- layer <plate> <id> --prompt "..."` | Edits the painting into a layer of the same size (`--key border` for a figure or object on its own) and prints the layer to add |
+
+Each picture gets a `.json` beside it with the model, prompt, references and cost. The model's raw answers (the picture and its repainted loop) stay in `gen/`, so `--reuse` reprocesses them (another key, another height) without paying again. `--dry` prints the request and spends nothing.
+
+Strip prompts describe only what is seen: the command adds the style reference, the side-on panorama, and the backdrop.
+
+## Making one
+
+1. **The painting.** 16:9 or larger, 2000 px wide or more for a sharp 1080p video. Light that can move (lamps, candles, a window) makes the best plates. Without one, generate it: `npm run gen -- image plates/<name>/painting.png --prompt "..." --res 2K`.
+2. **Read the coordinates.** `npm run plate -- grid <image> --area x,y,w,h --step 10` writes a zoomed copy with a pixel grid into `looks/`.
+3. **Write `plate.json`.** `frame` is the part in view; its shape must match `size`. Cut the window, set the strips, place the effects on the light sources.
+4. **Look.** `npm run look -- <name> --t 5,33`, close-ups with `--view x,y,zoom` (x from the middle of the frame, y from its bottom, as for every scene), and `--motion` for the seam and jumps.
+5. **Replace the stand-ins.** `npm run gen -- strip <name> <layer>` for each strip (`npm run plate -- prompts <name>` lists them). Then look again: the seam, the land's height in the window, the speed.
+6. **Layers for better motion.** `npm run gen -- layer` for glows, variants and figures, as above.
+
+`/new-plate` in Claude Code does all of it with you: from an idea or a painting, through generating, measuring, writing, looking and checking.
+
+## Rules
+
+- Every `cycles`, `fall` and `drift` is a whole number, so the loop closes.
+- Warps stay at one or two pixels: a painting that bends more looks melted.
+- Each motion has a reason in the picture: steam over a hot drink, flicker on a flame, sway on a curtain in a moving carriage.
+- Filters add their film finish; they do not recolor the painting.

@@ -161,8 +161,9 @@ try {
   await run(['-stream_loop', '-1', '-i', loopFile, ...(sound ? ['-stream_loop', '-1', '-i', audioFile] : []), '-t', String(seconds), '-frames:v', String(Math.round(seconds * fps)), '-map', '0:v', ...(sound ? ['-map', '1:a', '-c:a', 'aac', '-b:a', '160k'] : []), '-c:v', 'copy', '-movflags', '+faststart', video]);
   await run(['-ss', String(Number(args.thumbnail) % info!.loop), '-i', loopFile, '-frames:v', '1', '-q:v', '2', join(out, 'thumbnail.jpg')]);
 
-  const file = fileURLToPath(new URL(`../../scenarios/${scene}.json`, import.meta.url));
-  const scenario = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) as { title?: string; idea?: string } : {};
+  // a scenario or a painted scene can give the title and idea
+  const file = [`../../scenarios/${scene}.json`, `../../plates/${scene}/plate.json`].map((f) => fileURLToPath(new URL(f, import.meta.url))).find(existsSync) ?? '';
+  const scenario = file ? JSON.parse(readFileSync(file, 'utf8')) as { title?: string; idea?: string } : {};
   const count = (x: number, unit: string) => `${+x.toFixed(2)} ${unit}${x === 1 ? '' : 's'}`;
   const length = seconds >= 3600 ? count(seconds / 3600, 'hour') : count(seconds / 60, 'minute');
   const title = scenario.title ?? scene.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
