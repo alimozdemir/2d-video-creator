@@ -12,6 +12,10 @@ export interface FigureLook {
   skirt?: boolean;
   /** Dark hockey skates instead of white ones. */
   darkSkates?: boolean;
+  /** Winter boots instead of skates, for people who only walk by. */
+  shoes?: boolean;
+  /** Coat length 0..1, for people in shoes. Skaters always wear short coats. */
+  length?: number;
 }
 
 /** Holding hands with someone at the `side`, whose center is `gap` cm away. Both use the same hand `height`. */
@@ -26,7 +30,12 @@ export type FigureMove =
    * Starts `offset` seconds into the loop. Both ends must be hidden behind something.
    */
   | { kind: 'visit'; offset: number; laps: number; radius: number; arms: Arms; /** Distance to the right of the path, for people side by side. */ side?: number; hold?: HandHold }
-  | { kind: 'sit'; x: number; depth: number; yaw: number; act: 'lace' | 'rest' };
+  | { kind: 'sit'; x: number; depth: number; yaw: number; act: 'lace' | 'rest' }
+  /**
+   * A walk along `path` ([x, depth] knots), once per loop, starting `offset` seconds into it. Both ends must be hidden behind something.
+   * The pace follows the perspective, so the steps fit the ground at every depth.
+   */
+  | { kind: 'walk'; path: [number, number][]; offset: number; arms?: Arms; /** Distance to the right of the path, for people side by side. */ side?: number; hold?: HandHold; /** cm per second near the viewer, default 68. */ pace?: number };
 
 export interface Figure { id?: string; look: FigureLook; move: FigureMove; seed: number }
 
@@ -42,6 +51,10 @@ export interface Rink {
   /** Height of the podium. */
   riser: number;
   tilt: number;
+  /** How much smaller people get one radius farther away: 0.1 unless a deep view needs more. */
+  shrink?: number;
+  /** Beyond `depth`, as in a lane that leads away, things shrink faster, toward nothing at the frame height `horizon`. */
+  far?: { depth: number; horizon: number };
   /** Where people get on and off, in degrees: 0 is right, -90 toward the viewer. */
   entry: number;
   exit: number;

@@ -1,7 +1,7 @@
 /** Draws posed figures in the flat style: hard-edged tones, light from the upper left whichever way the figure faces. */
 import { Group, InstancedBufferAttribute, InstancedBufferGeometry, KeepStencilOp, Mesh, NotEqualStencilFunc, PlaneGeometry, ReplaceStencilOp, Vector3, type ShaderMaterial } from 'three';
 import type { StyleTokens, Tone } from '../styles/schema.ts';
-import { tracker } from './figure-path.ts';
+import { sizeAt, tracker } from './figure-path.ts';
 import { pose, type Shape, type V3 } from './figure-pose.ts';
 import type { Figure, Rink } from './figure-types.ts';
 import { material, planeVertex, roleColor, shadowFragment } from './materials.ts';
@@ -125,7 +125,7 @@ export function createFigure(figure: Figure, rink: Rink, tokens: StyleTokens, lo
   const { look, move } = figure, m = tokens.material, vec = (hex: string) => { const n = parseInt(hex.slice(1), 16); return new Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
   const tones = (t: Tone) => [vec(t.light), vec(t.base), vec(t.shade)], accent = vec(tokens.accents[look.accent]), ink = roleColor(tokens, 'color.ink');
   const dark = accent.clone().lerp(ink, tokens.shading.opacity.shadow);
-  const pal = [...tones(tokens.coats[look.coat]), ...tones(m.clothBottom), ...tones(m.skin), ...tones(m[look.hairTone]), ...tones(look.darkSkates ? m.iron : m.skate), accent, accent, dark, vec(m.ceramic.base), vec(m.paper.shade), vec(m.ceramic.shade), vec(m.granite.light), vec(m.granite.light), vec(m.granite.base), ...(tokens.theme === '1990s' ? [accent, accent, dark] : tones(index % 2 ? m.woodDark : tokens.theme === '1950s' ? m.granite : m.iron))];
+  const pal = [...tones(tokens.coats[look.coat]), ...tones(m.clothBottom), ...tones(m.skin), ...tones(m[look.hairTone]), ...tones(look.shoes ? m.woodDark : look.darkSkates ? m.iron : m.skate), accent, accent, dark, vec(m.ceramic.base), vec(m.paper.shade), vec(m.ceramic.shade), vec(m.granite.light), vec(m.granite.light), vec(m.granite.base), ...(tokens.theme === '1990s' ? [accent, accent, dark] : tones(index % 2 ? m.woodDark : tokens.theme === '1950s' ? m.granite : m.iron))];
   const trousers = tokens.theme === '1900s' || tokens.theme === '1950s' ? (look.hair === 'short' ? m.granite : m.iron) : null;
   if (trousers) pal.splice(3, 3, ...tones(trousers));
   const shared = { pal: { value: pal }, ink: { value: ink }, outline: { value: tokens.stroke.outline }, pattern: { value: tokens.theme === '1990s' ? accent : vec(m.ceramic.light) }, cheek: { value: vec(m.fabricA.light) }, mouth: { value: vec(m.fabricA.shade) }, button: { value: vec(m.metal.light) }, hatColor: { value: accent }, tilt: { value: rink.tilt }, unit: { value: 1 }, tall: { value: look.height * 0.85 }, iceCenter: { value: [0, 0] }, iceRadius: { value: [rink.radius - 4, (rink.radius - 4) * rink.tilt] } };
@@ -163,7 +163,7 @@ export function createFigure(figure: Figure, rink: Rink, tokens: StyleTokens, lo
       const x = rink.x + at.x, y = rink.y + at.depth * rink.tilt + at.ground;
       glass.mesh.visible = Math.hypot(at.x, at.depth) < rink.radius;
       if (glass.mesh.visible) { write(glass, [...placed].reverse(), -1); glass.mesh.material.uniforms.iceCenter.value = [rink.x - x, rink.y - y]; }
-      object.position.set(x, y, 0);
+      object.position.set(x, y - (look.shoes ? 6 * size * (look.height / 170) : 0), 0);
       shadow.scale.set(50 * size * (look.height / 170), 50 * size * rink.tilt * (look.height / 170), 1);
       return y - at.ground;
     },
@@ -171,5 +171,4 @@ export function createFigure(figure: Figure, rink: Rink, tokens: StyleTokens, lo
   };
 }
 
-/** A little perspective: people at the front of the rink are larger than at the back. */
-export const sizeAt = (rink: Rink, depth: number) => 1 - (depth / rink.radius) * 0.1;
+export { sizeAt };

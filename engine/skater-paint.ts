@@ -148,14 +148,14 @@ const inkFragment = `uniform vec3 ink; varying vec4 vInfo;
 export function createPaintedFigure(figure: Figure, rink: Rink, tokens: StyleTokens, loop: number): FigureView {
   const { look, move, seed } = figure, m = tokens.material, theme = tokens.theme;
   const vec = (hex: string) => { const n = parseInt(hex.slice(1), 16); return new Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
-  const helmet = look.hat === 'helmet', w = outfit(tokens, { height: look.height, coat: look.coat, accent: look.accent, hair: look.hair, seed, hat: helmet ? 'bobble' : look.hat as 'bobble' | 'beanie' | 'none', length: look.skirt ? 0.9 : 0.1 });
+  const helmet = look.hat === 'helmet', w = outfit(tokens, { height: look.height, coat: look.coat, accent: look.accent, hair: look.hair, seed, hat: helmet ? 'bobble' : look.hat as 'bobble' | 'beanie' | 'none', length: look.shoes ? look.length ?? 0.5 : look.skirt ? 0.9 : 0.1 });
   // nobody skates in a coat that reaches the calves
-  w.hem = Math.max(w.hem, w.kind === 'child' ? 62 : theme === 'pastel' ? 58 : 50);
+  if (!look.shoes) w.hem = Math.max(w.hem, w.kind === 'child' ? 62 : theme === 'pastel' ? 58 : 50);
   const hat: BodyLook['hat'] = helmet && (theme === 'pastel' || theme === '1990s') ? 'helmet' : w.hat, hair = hairdo(tokens, w.kind, look.hair) as BodyLook['hair'], woman = w.kind === 'woman';
-  const body = createBody({ outfit: w, hat, hair, seed });
+  const body = createBody({ outfit: w, hat, hair, seed, shoes: look.shoes });
   const tones = (t: Tone) => [vec(t.light), vec(t.base), vec(t.shade)], ink = roleColor(tokens, 'color.ink'), accent = vec(tokens.accents[look.accent]), plain = (c: Vector3) => [c.clone().lerp(vec(m.ceramic.light), 0.16), c, c.clone().lerp(ink, 0.3)];
   const cloth = (t: Tone) => (t.light === t.shade ? plain(vec(t.base)) : tones(t)), band = hat === 'bobble' || hat === 'beanie' ? (hat === 'bobble' ? m.ceramic : w.coat) : m.iron, wool = w.scarf === 'tucked' && theme !== 'pastel' ? m.ceramic : null;
-  const all = [w.coat, w.legs.tone, m.skin, w.coat, w.glove, look.darkSkates ? m.iron : m.skate, m.granite, m[look.hairTone], w.hatTone, null, w.skirt?.tone ?? w.coat, m.woodDark, band, m.iron, m.ceramic, w.hatTone, m.skin].map((t) => (t ? cloth(t) : wool ? tones(wool) : plain(accent))).flat();
+  const all = [w.coat, w.legs.tone, m.skin, w.coat, w.glove, look.shoes ? m.woodDark : look.darkSkates ? m.iron : m.skate, m.granite, m[look.hairTone], w.hatTone, null, w.skirt?.tone ?? w.coat, m.woodDark, band, m.iron, m.ceramic, w.hatTone, m.skin].map((t) => (t ? cloth(t) : wool ? tones(wool) : plain(accent))).flat();
   const K0 = look.height / 170, kind = { single: 0, double: 1, toggle: 2, zip: 3 }[w.closure], B = { man: [106, 88, 145], woman: [106, 89, 145.5], child: [104, 80, 135.5] }[w.kind];
   const arms = Array.from({ length: 6 }, () => new Vector3());
   const shared = {
@@ -195,10 +195,11 @@ export function createPaintedFigure(figure: Figure, rink: Rink, tokens: StyleTok
       body.update(K, at.yaw, s, phase);
       ([1, -1] as const).forEach((side, i) => [K.arms[side].root, K.arms[side].mid, K.arms[side].end].forEach((p, j) => arms[i * 3 + j].set(...turn([p[0], p[1] - Math.max(0, p[2]) * K.tan, p[2]]))));
       shared.scale.value = s;
-      const x = rink.x + at.x, y = rink.y + at.depth * rink.tilt + at.ground;
+      // without a blade the sole is 6 cm lower
+      const x = rink.x + at.x, y = rink.y + at.depth * rink.tilt + at.ground, drop = look.shoes ? 6 * s : 0;
       glass.visible = Math.hypot(at.x, at.depth) < rink.radius;
       shared.iceCenter.value = [rink.x - x, rink.y - y];
-      object.position.set(x, y, 0);
+      object.position.set(x, y - drop, 0);
       shadow.scale.set(50 * s, 50 * s * rink.tilt, 1);
       return y - at.ground;
     },

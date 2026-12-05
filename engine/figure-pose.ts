@@ -139,9 +139,11 @@ export function pose(figure: Figure, track: Track, phase: number, strokeLength: 
     const c = Math.cos(f.out), s = Math.sin(f.out) * side, p = Math.sin(f.pitch), toe = (q: number, up: number): V3 => add(leg.end, [q * c, q * s, up + q * p]);
     put(SHAPE.limb, mix3(leg.end, leg.mid, 0.34), toe(-1.5, -3), 7.3 * B.boot, 6.6 * B.boot, C.skate, -24, -4);
     put(SHAPE.limb, toe(-2.5, -5), toe(8.5, -5.6), 5.9, 5.5, C.skate, -23);
-    put(SHAPE.plain, toe(-8, -15.6), toe(13, -15.6), 1.15, 1.15, C.blade, -24.6);
-    put(SHAPE.plain, toe(-5, -10), toe(-5, -15), 1.1, 1.1, C.blade, -24.5);
-    put(SHAPE.plain, toe(8, -10), toe(8, -15), 1.1, 1.1, C.blade, -24.5);
+    if (!look.shoes) {
+      put(SHAPE.plain, toe(-8, -15.6), toe(13, -15.6), 1.15, 1.15, C.blade, -24.6);
+      put(SHAPE.plain, toe(-5, -10), toe(-5, -15), 1.1, 1.1, C.blade, -24.5);
+      put(SHAPE.plain, toe(8, -10), toe(8, -15), 1.1, 1.1, C.blade, -24.5);
+    }
     // one leg is one stack: trousers, blade, boot. Only the two legs change places, when the body turns
     for (const part of shapes.slice(first)) part.anchor = [sit ? 20 : 0, side * 7.5, 40];
   }

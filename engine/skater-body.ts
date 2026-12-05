@@ -11,7 +11,7 @@ import type { Skeleton, V3 } from './figure-pose.ts';
 export const PART = { coat: 0, legs: 1, skin: 2, sleeve: 3, glove: 4, boot: 5, steel: 6, hair: 7, hat: 8, scarf: 9, skirt: 10, fur: 11, band: 12, sole: 13, white: 14, cowl: 15, neck: 16 } as const;
 type Part = (typeof PART)[keyof typeof PART];
 
-export interface BodyLook { outfit: Outfit; hat: HatShape | 'helmet'; hair: 'short' | 'long' | 'braid' | 'updo' | 'set'; seed: number }
+export interface BodyLook { outfit: Outfit; hat: HatShape | 'helmet'; hair: 'short' | 'long' | 'braid' | 'updo' | 'set'; seed: number; /** Winter boots: the same boot without a blade. */ shoes?: boolean }
 
 const TAU = Math.PI * 2;
 const add = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -138,6 +138,7 @@ export function createBody(look: BodyLook): Body {
       const top = curve([[-7, -4], [-4, -0.5], [2, -0.6], [7, -4], [12, -6.2], [15.6, -8.6]]), girt = curve([[-7, 2.4], [-4, 3.7], [2, 3.8], [9, 4.3], [13, 3.6], [15.6, 1.2]]);
       grid(PART.boot, 11, 12, (i, t) => { const x = -7.4 + (i / 10) * 23, a = t * TAU, T = top(x), end = i === 0 || i === 10 ? 0 : 1; return [toe(x, (T - 11.2) / 2 + ((T + 11.2) / 2) * Math.cos(a) * end, girt(x) * b * Math.sin(a) * end), girt(x) * Math.sin(a), 20 + x, 1]; });
       grid(PART.sole, 6, 8, (i, t) => { const x = -7.6 + (i / 5) * 23, a = t * TAU, end = i === 0 || i === 5 ? 0 : 1; return [toe(x, -11 + 1.1 * Math.cos(a) * end, (girt(x) * b + 0.3) * Math.sin(a) * end), 0, 0, 0]; });
+      if (look.shoes) continue;
       grid(PART.steel, 6, 4, (i, t) => { const x = -10 + (i / 5) * 25.5, a = t * TAU + TAU / 8, end = i === 0 || i === 5 ? 0.2 : 1; return [toe(x, -15.4 + (i === 5 ? 0.8 : 0) + 1.3 * Math.cos(a) * end, 0.6 * Math.sin(a) * end), 0, 0, 0]; });
       for (const x of [-4.6, 8]) grid(PART.steel, 2, 5, (i, t) => [toe(x + 1.5 * Math.cos(t * TAU), -10.6 - i * 4.2, 1 * Math.sin(t * TAU)), 0, 0, 0]);
     }

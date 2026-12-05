@@ -6,6 +6,7 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 |---|---|
 | Christmas market on Stortorget, Gamla Stan | `scenes/2d/exterior/gamla-stan-christmas.ts` |
 | Round ice rink in the city center | `scenes/2d/exterior/city-ice-rink.ts` |
+| Small ice rink in Gamla Stan, with a lane that bends away behind the square | `scenes/2d/exterior/gamla-stan-rink.ts` |
 | Rainy bookshop (early test) | `scenes/2d/interior/rainy-bookshop.ts` |
 | Night train through the snow (painted) | `plates/night-train/plate.json` |
 

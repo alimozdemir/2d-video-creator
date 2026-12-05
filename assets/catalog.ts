@@ -39,10 +39,12 @@ export const catalog: CatalogEntry[] = [
   { file: 'string-lights', category: 'props', variants: [{}, { width: 400, sag: 40, stars: false }] },
   { file: 'tree-rack', category: 'props', variants: [{}, { width: 200, seed: 5 }] },
   { file: 'gable-house', category: 'architecture', variants: [
-    {}, { gable: 'bell', facade: 1, seed: 2 }, { gable: 'triangle', facade: 5, quoins: false, seed: 3 }, { gable: 'mansard', facade: 6, quoins: false, seed: 4 }, { gable: 'stepped', facade: 2, floors: 2, bays: 2, width: 240, seed: 5, lit: 0.3 } ] },
+    {}, { gable: 'bell', facade: 1, seed: 2 }, { gable: 'triangle', facade: 5, quoins: false, seed: 3 }, { gable: 'mansard', facade: 6, quoins: false, seed: 4 }, { gable: 'stepped', facade: 2, floors: 2, bays: 2, width: 240, seed: 5, lit: 0.3 },
+    { gable: 'bell', facade: 3, seed: 6, side: 'right', vanish: [700, 1400], recede: 0.3, sideBays: 2, sideShop: true }, { gable: 'mansard', facade: 4, seed: 7, side: 'left', vanish: [-600, 1500], recede: 0.12 } ] },
   { file: 'church-tower', category: 'architecture', variants: [{}, { height: 1400, hour: 8.5 }] },
   { file: 'rooftops', category: 'architecture', variants: [{}, { width: 1800, seed: 3 }] },
   { file: 'cobble-square', category: 'architecture', variants: [{ width: 1400 }, { width: 1400, seed: 9 }] },
+  { file: 'street', category: 'architecture', variants: [{}, { rows: [[0, 0, 260], [0, 260, 180], [120, 420, 120], [320, 520, 80]], seed: 7 }] },
   { file: 'christmas-tree', category: 'nature', variants: [{}, { height: 500, width: 290, seed: 8 }] },
 
   // Rainy bookshop

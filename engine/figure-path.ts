@@ -20,6 +20,13 @@ export interface Track {
 
 const TAU = Math.PI * 2, rad = Math.PI / 180;
 export const ease = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * u * (u * (u * 6 - 15) + 10); };
+/** A little perspective: people at the front are larger than at the back. */
+export const sizeAt = (rink: Rink, depth: number) => {
+  const near = (d: number) => 1 - (d / rink.radius) * (rink.shrink ?? 0.1), far = rink.far;
+  if (!far || depth <= far.depth) return near(depth);
+  const y = (d: number) => rink.y + rink.tilt * d;
+  return near(far.depth) * Math.max(0, (far.horizon - y(depth)) / (far.horizon - y(far.depth)));
+};
 /** Ground height: the ice, then a ramp down to the square. */
 const RAMP = 120;
 export const groundAt = (rink: Rink, x: number, depth: number) => -rink.riser * Math.min(1, Math.max(0, (Math.hypot(x, depth) - rink.edge) / RAMP));
@@ -50,6 +57,30 @@ export function visitRoute(rink: Rink, move: Extract<FigureMove, { kind: 'visit'
   return { points, s, time, total: s[s.length - 1], seconds: time[time.length - 1], on, off };
 }
 
+/** A smooth line through knots, with its length at each point. */
+function smoothPath(knots: P[]): { points: P[]; s: number[] } {
+  const points: P[] = [];
+  for (let i = 0; i < knots.length - 1; i++) for (let j = 0; j < 12; j++) points.push(catmull(knots[Math.max(0, i - 1)], knots[i], knots[i + 1], knots[Math.min(knots.length - 1, i + 2)], j / 12));
+  points.push(knots[knots.length - 1]);
+  const s = [0];
+  for (let i = 1; i < points.length; i++) s.push(s[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  return { points, s };
+}
+
+/**
+ * The route of a walk. Far away a person covers less ground per second and per step, as in a picture with depth:
+ * `steps` is the ground covered in the person's own size, which drives the feet.
+ */
+export function walkRoute(rink: Rink, move: Extract<FigureMove, { kind: 'walk' }>) {
+  const { points, s } = smoothPath(move.path), pace = move.pace ?? WALK, time = [0], steps = [0];
+  for (let i = 1; i < s.length; i++) {
+    const size = sizeAt(rink, (points[i][1] + points[i - 1][1]) / 2), ds = s[i] - s[i - 1];
+    time.push(time[i - 1] + ds / (pace * size));
+    steps.push(steps[i - 1] + ds / size);
+  }
+  return { points, s, time, steps, total: s[s.length - 1], seconds: time[time.length - 1] };
+}
+
 /** Returns the figure's track at a phase, or null while it is out of sight. */
 export function tracker(rink: Rink, move: FigureMove, loop: number): (phase: number) => Track | null {
   if (move.kind === 'sit') {
@@ -70,6 +101,20 @@ export function tracker(rink: Rink, move: FigureMove, loop: number): (phase: num
       for (const at of spins?.at ?? []) turn += TAU * spins!.turns * ease(around(phase * loop, at) / spins!.duration) * (around(phase * loop, at) < spins!.duration ? 1 : 0);
       const v = (circle / loop) * (1 - spin);
       return { x: move.radius * Math.cos(a), depth: move.radius * Math.sin(a), ground: 0, yaw: a + Math.PI / 2 + turn, distance: circle * share, ice: 1, spin, lean: Math.atan((v * v) / (981 * move.radius)) };
+    };
+  }
+  if (move.kind === 'walk') {
+    const route = walkRoute(rink, move), side = move.side ?? 0, n = route.points.length;
+    if (route.seconds > loop) throw new Error(`A walk takes ${route.seconds.toFixed(0)} s, longer than the loop`);
+    const find = (list: number[], v: number) => { let lo = 0, hi = list.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (list[mid] <= v) lo = mid; else hi = mid; } return lo; };
+    const at = (q: number): P => { q = Math.min(route.total, Math.max(0, q)); const i = find(route.s, q), j = Math.min(n - 1, i + 1), u = (q - route.s[i]) / (route.s[j] - route.s[i] || 1); return [route.points[i][0] + (route.points[j][0] - route.points[i][0]) * u, route.points[i][1] + (route.points[j][1] - route.points[i][1]) * u]; };
+    const heading = (q: number) => { const a = at(q - 30), b = at(q + 30); return Math.atan2(b[1] - a[1], b[0] - a[0]); };
+    return (phase) => {
+      const t = (((phase * loop - move.offset) % loop) + loop) % loop;
+      if (t >= route.seconds) return null;
+      const i = find(route.time, t), j = Math.min(n - 1, i + 1), u = (t - route.time[i]) / (route.time[j] - route.time[i] || 1);
+      const q = route.s[i] + (route.s[j] - route.s[i]) * u, yaw = heading(q), [px, pd] = at(q), x = px + side * Math.sin(yaw), depth = pd - side * Math.cos(yaw);
+      return { x, depth, ground: groundAt(rink, x, depth), yaw, distance: route.steps[i] + (route.steps[j] - route.steps[i]) * u, ice: 0, spin: 0, lean: 0 };
     };
   }
   const route = visitRoute(rink, move), side = move.side ?? 0;

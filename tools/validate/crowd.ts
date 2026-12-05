@@ -1,8 +1,8 @@
 /** Follows every figure of a rink through the loop and reports anyone who bumps into somebody or cuts a corner. */
-import { tracker, type Track } from '../../engine/figure-path.ts';
+import { sizeAt, tracker, type Track } from '../../engine/figure-path.ts';
 import type { SceneConfig } from '../../engine/types.ts';
 
-/** Two bodies closer than this overlap. Children count as smaller. */
+/** Two bodies closer than this overlap. Children count as smaller, and so does everyone far away, where the picture shrinks. */
 const BODY = 44;
 
 export function checkCrowd(scene: SceneConfig): string[] {
@@ -18,7 +18,7 @@ export function checkCrowd(scene: SceneConfig): string[] {
     const now = tracks.map((track) => track(i / n)), t = (i / n) * loop;
     now.forEach((a, p) => {
       if (!a) return;
-      const size = figures[p].look.height < 135 ? 0.8 : 1, r = Math.hypot(a.x, a.depth);
+      const size = (figures[p].look.height < 135 ? 0.8 : 1) * Math.min(1, sizeAt(rink, a.depth)), r = Math.hypot(a.x, a.depth);
       for (let q = p + 1; q < now.length; q++) {
         const b = now[q];
         if (b) note(`figures ${p} and ${q}`, Math.hypot(a.x - b.x, a.depth - b.depth) / (BODY * size * (figures[q].look.height < 135 ? 0.8 : 1)), t);

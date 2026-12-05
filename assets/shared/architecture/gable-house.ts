@@ -18,8 +18,21 @@ export interface GableHouseParams {
   /** Share of windows with lights on, 0..1. */
   lit: number;
   seed: number;
+  /**
+   * A side wall seen in perspective, for houses along a street or stepping back from a square. `none` shows the front only.
+   * The wall and its roof run from the front corner toward `vanish`, `recede` of the way there.
+   */
+  side: 'none' | 'left' | 'right';
+  /** Vanishing point in cm from the anchor: x to the right, y up from the ground. */
+  vanish: [number, number];
+  /** Share of the way to the vanishing point that the side wall reaches, 0..1. */
+  recede: number;
+  /** Window columns along the side wall. */
+  sideBays: number;
+  /** A lit shop window and a door on the ground floor of the side wall. */
+  sideShop: boolean;
 }
-export const defaults: GableHouseParams = { width: 340, floors: 3, floorHeight: 205, bays: 3, facade: 0, gable: 'stepped', quoins: true, lit: 0.7, seed: 1 };
+export const defaults: GableHouseParams = { width: 340, floors: 3, floorHeight: 205, bays: 3, facade: 0, gable: 'stepped', quoins: true, lit: 0.7, seed: 1, side: 'none', vanish: [0, 1500], recede: 0.1, sideBays: 1, sideShop: false };
 type Outline = { data: string; open: string; ledges: [number, number, number][]; slopes: string[]; balls: [number, number][] };
 
 export function gableHouseArt(t: StyleTokens) {
@@ -38,7 +51,8 @@ export function gableHouseArt(t: StyleTokens) {
     const L = -W / 2;
     let lights = '';
 
-    // ---- roof volume and chimneys behind the gable
+    // ---- side wall and roof in perspective, behind the facade
+    const side = p.side === 'none' ? null : sideWall(p, W, eaves, gableH, tone, r);
     let back = '';
     const chimney = (x: number, top: number, w: number) => {
       let s = rect(x, top, w, -top + eaves + 40, m.falu.shade) + rect(x, top, w * 0.55, -top + eaves + 40, m.falu.base);
@@ -123,7 +137,63 @@ export function gableHouseArt(t: StyleTokens) {
     }
 
     const street = trappings(t, L, W, eaves, GROUND, p.seed) + groundFloor(L, W, tone, p, r);
-    return svg(W + 60, H, back + wall + top + street + rig('lights', [0, -GROUND], lights + signLight(t, p.seed % 2 ? -W * 0.26 : W * 0.26, L, W, GROUND, p.seed)));
+    // The side wall and its window light are parts of their own: a scene sorts them by the wall's far end,
+    // so that someone who walks along the wall passes in front of it.
+    const sides = side ? rig('side', [(p.side === 'left' ? -W : W) / 2, 0], side.body) : '', sideLights = side ? rig('sideLights', [(p.side === 'left' ? -W : W) / 2, 0], side.light) : '';
+    return svg(Math.max(W / 2 + 30, side?.reach ?? 0) * 2, Math.max(H, side?.height ?? 0), sides + back + wall + top + street + rig('lights', [0, -GROUND], lights + signLight(t, p.seed % 2 ? -W * 0.26 : W * 0.26, L, W, GROUND, p.seed)) + sideLights);
+  }
+
+  /** The side wall of `p.side` and the roof above it, drawn toward the vanishing point. */
+  function sideWall(p: GableHouseParams, W: number, eaves: number, gableH: number, tone: typeof m.wall, r: Rnd) {
+    const dir = p.side === 'left' ? -1 : 1, x0 = (dir * W) / 2, V: [number, number] = [p.vanish[0], -p.vanish[1]];
+    /** A point of the front corner line at height y, `u` of the way along the wall. */
+    const at = (u: number, y: number, x = x0): [number, number] => [x + u * p.recede * (V[0] - x), y + u * p.recede * (V[1] - y)];
+    const quad = (u1: number, u2: number, y1: number, y2: number, fill: string, a = {}) => {
+      const pts = [at(u1, y1), at(u2, y1), at(u2, y2), at(u1, y2)];
+      return path('M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L') + 'Z', fill, a);
+    };
+    const band = (y: number, h: number, fill: string) => quad(0, 1, y, y + h, fill);
+    let s = quad(0, 1, eaves, 0, tone.shade), light = '';
+    // weathered plaster, a plinth and the cornices of each floor
+    s += times(6, () => { const u = between(r, 0.05, 0.8), y = between(r, eaves + 40, -80); return quad(u, u + between(r, 0.08, 0.18), y, y + between(r, 14, 40), tone.base, { opacity: o.glow }); });
+    s += band(-46, 46, m.stone.shade) + band(-GROUND - 7, 13, m.stone.base);
+    for (let f = 1; f < p.floors; f++) s += band(eaves + f * p.floorHeight, 10, tone.base);
+    // windows, darker and narrower than on the front because they are seen at a slant
+    const nb = Math.max(1, Math.round(p.sideBays));
+    for (let f = 0; f < p.floors; f++) {
+      const y1 = eaves + f * p.floorHeight + 42, y2 = y1 + p.floorHeight - 77;
+      for (let b = 0; b < nb; b++) {
+        const c = (b + 0.5) / nb, hw = 0.24 / nb, lit = r() < p.lit;
+        s += quad(c - hw - 0.05 / nb, c + hw + 0.05 / nb, y1 - 10, y2 + 6, m.stone.base);
+        s += quad(c - hw, c + hw, y1, y2, lit ? t.color.windowLit : t.color.skyTop);
+        if (lit) { s += quad(c - hw, c + hw, y1, y1 + (y2 - y1) * 0.3, t.color.glow); light += quad(c - hw - 0.04 / nb, c + hw + 0.04 / nb, y1 - 8, y2 + 8, t.color.glow, { opacity: o.glass }); }
+        else s += quad(c - hw, c + hw, y1 + (y2 - y1) * 0.5, y2, t.color.skyBottom, { opacity: o.glow });
+        s += line(`M${at(c, y1).map((v) => v.toFixed(1)).join(' ')}L${at(c, y2).map((v) => v.toFixed(1)).join(' ')}`, m.paper.base, 3);
+        s += quad(c - hw - 0.06 / nb, c + hw + 0.06 / nb, y2 + 4, y2 + 12, m.snow.light);
+      }
+    }
+    if (p.sideShop) {
+      const door = t.coats[(p.facade + 3) % 4];
+      s += quad(0.12, 0.56, -210, -52, door.shade) + quad(0.14, 0.54, -200, -60, t.color.windowLit) + quad(0.14, 0.54, -200, -150, t.color.glow);
+      s += quad(0.33, 0.35, -200, -60, door.base) + quad(0.68, 0.86, -176, 0, door.shade) + quad(0.7, 0.84, -168, 0, door.base);
+      light += quad(0.08, 0.6, -230, -30, t.color.glow, { opacity: o.glass }) + quad(0.6, 0.94, -200, -120, t.color.glow, { opacity: o.glass });
+      s += quad(0.1, 0.58, -224, -212, m.snow.light);
+    }
+    // the corner, lit a little from the square
+    s += quad(0, 0.02, eaves, 0, tone.base);
+    // roof: from the eave up to the ridge, both running toward the vanishing point
+    const ridge: [number, number] = p.gable === 'mansard' ? [dir * (W / 2 - 78), eaves - gableH] : [0, eaves - gableH + 14];
+    const e0 = at(0, eaves), e1 = at(1, eaves), r0 = ridge, r1 = at(1, ridge[1], ridge[0]);
+    const roof = `M${e0.join(' ')}L${r0.join(' ')}L${r1.map((v) => v.toFixed(1)).join(' ')}L${e1.map((v) => v.toFixed(1)).join(' ')}Z`;
+    // snow lies on the roof; the tiles only show in a few streaks running up the slope
+    s += path(roof, m.snow.shade) + clipped('side', path(roof, m.snow.shade), times(6, (i) => {
+      const u = (i + 0.3 + r() * 0.4) / 6, a = at(u, eaves), b = at(u, ridge[1], ridge[0]);
+      return line(`M${a.map((v) => v.toFixed(1)).join(' ')}L${b.map((v) => v.toFixed(1)).join(' ')}`, m.roof.shade, 6 * (1 - u * p.recede), { opacity: o.glow });
+    }) + path(`M${r0.join(' ')}L${r1.map((v) => v.toFixed(1)).join(' ')}L${at(1, (ridge[1] * 2 + eaves) / 3, ridge[0] * 0.67 + x0 * 0.33).map((v) => v.toFixed(1)).join(' ')}L${[ridge[0] * 0.67 + x0 * 0.33, (ridge[1] * 2 + eaves) / 3].join(' ')}Z`, m.snow.light));
+    s += line(`M${e0.join(' ')}L${e1.map((v) => v.toFixed(1)).join(' ')}`, m.roof.shade, 12) + line(`M${(e0[0]).toFixed(1)} ${(e0[1] - 5).toFixed(1)}L${e1[0].toFixed(1)} ${(e1[1] - 5).toFixed(1)}`, m.snow.light, 8);
+    s += icicles(Math.min(e0[0], e1[0]), Math.max(e0[1], e1[1]) + 4, Math.abs(e1[0] - e0[0]), 12, m.snow.base, r);
+    const xs = [e1[0], r1[0], at(1, 0)[0]], ys = [e1[1], r1[1], ridge[1]];
+    return { body: s, light, reach: Math.max(...xs.map(Math.abs)) + 20, height: -Math.min(...ys) + 40 };
   }
 
 
