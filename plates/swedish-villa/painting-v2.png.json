@@ -1,0 +1,13 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-04T20:30:42.289Z",
+  "prompt": "Edit image 1, keeping its composition, room, lighting, painterly brushwork and pastel palette exactly. Changes:\n1. Make the woven rug larger: it spreads under the whole coffee table and the front of the sofa, reaching toward the fireplace hearth.\n2. Decorate the empty walls: on the right wall above and beside the fireplace hang a framed muted landscape painting, and add a small wall shelf with a few ceramic vases and a trailing plant on the wall between the window and the fireplace; maybe a small framed print near the corner. Keep them quiet and Scandinavian.\n3. Outside the window, move the iron street lamp further away from the glass, smaller, standing out in the snow, and add a row of three or four more old-fashioned iron street lamps receding into the distance along a snowy path toward the forest and mountains, each with a warm amber glow, smaller and fainter the further they are.\nEverything else stays the same. No people, no text, no logos, no watermarks.",
+  "refs": [
+    "painting-v1.png"
+  ],
+  "aspect": "16:9",
+  "resolution": "2K",
+  "quality": "low",
+  "raw": "gen/painting-v2.png",
+  "cost": 0.02
+}

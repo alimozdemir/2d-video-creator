@@ -1,0 +1,11 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-04T20:26:47.335Z",
+  "prompt": "Painted interior of a modern Swedish villa at night in winter, wide shot from a low eye level, the camera turned about 30 degrees to the right so the room recedes diagonally. Large floor-to-ceiling windows fill the left side of the room. Through them: heavy snow falling through dark blue air, a snow-covered mountain range on the horizon, a thin half moon shining between drifting dark clouds, and an old-fashioned iron street lamp with a warm amber glow standing in the snow, its light falling on the drifts.\n\nInside, warm, slightly untidy and lived-in: a low wooden coffee table in the foreground with two cups of hot drink, steam rising gently from them. A rumpled wool blanket over a sofa, scattered cushions, a few books and a knitted throw. A stone fireplace with a crackling fire, flames glowing, set into the right middle wall. Pale oak floor, a soft woven rug, a simple Scandinavian pendant lamp with warm bulbs.\n\nPainterly, realistic brushwork with soft edges, pastel palette: muted blues and greys outside, creamy whites inside, warm ochre and rose light from the fire and lamps. Cozy, quiet, gently lit. No people, no text, no logos, no watermarks.",
+  "refs": [],
+  "aspect": "16:9",
+  "resolution": "2K",
+  "quality": "low",
+  "raw": "gen/painting.png",
+  "cost": 0.02
+}
