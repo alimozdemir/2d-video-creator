@@ -24,7 +24,7 @@ Pairs that suit each other: `1900s` with the filter `1900s`, `1950s` with `vinta
 ## How it works
 
 - `styles/themes.ts` lists the themes and their general rules: rounded corners (`corners`), straight cuts instead of curves (`cut`), head size and limb thickness. `assets/finish.ts` applies the first two to every asset, so a new asset follows the theme without extra work.
-- A drawing asks `t.theme` when it needs another shape. Those shapes are in `assets/eras/`: `clothes.ts`, `hats.ts`, `street.ts`, `stalls.ts`, `buildings.ts`, `interior.ts`.
+- A drawing asks `t.theme` when it needs another shape. Those shapes are in `assets/eras/`: `clothes.ts`, `hats.ts`, `street.ts`, `stalls.ts`, `buildings.ts`.
 - Storybook skaters have their clothes in `engine/figure-pose.ts` and `engine/figure-draw.ts`. Painted ones wear what `assets/people/outfit.ts` says.
 
 Rules that keep every scene working in every theme:

@@ -47,19 +47,6 @@ export const catalog: CatalogEntry[] = [
   { file: 'street', category: 'architecture', variants: [{}, { rows: [[0, 0, 260], [0, 260, 180], [120, 420, 120], [320, 520, 80]], seed: 7 }] },
   { file: 'christmas-tree', category: 'nature', variants: [{}, { height: 500, width: 290, seed: 8 }] },
 
-  // Rainy bookshop
-  { file: 'reader', category: 'characters', variants: [{}, { hair: 'long', hairTone: 'straw', top: 1, book: 5, glasses: false }, { hair: 'short', hairTone: 'wood', top: 3, book: 6, blanket: false }] },
-  { file: 'chair', category: 'furniture', variants: [{}, { fabric: 0, pillow: false }, { fabric: 6, part: 'back' }, { fabric: 6, part: 'front' }] },
-  { file: 'table', category: 'furniture', variants: [{}, { width: 80, books: false, doily: false }] },
-  { file: 'bookshelf', category: 'furniture', variants: [{}, { ladder: true, seed: 2 }, { width: 80, height: 160, shelves: 4, fill: 0.6, seed: 3 }] },
-  { file: 'lamp', category: 'furniture', variants: [{}, { lit: false, height: 140 }] },
-  { file: 'cup', category: 'props', variants: [{}, { color: 3, saucer: false }] },
-  { file: 'plant', category: 'nature', variants: [{}, { size: 60, leaves: 8, stand: false, seed: 4 }] },
-  { file: 'window', category: 'architecture', variants: [{}, { width: 120, panes: 2, curtains: false, sillItems: false }] },
-  { file: 'wall', category: 'architecture', variants: [{}, { opening: { x: 0, y: 0, w: 0, h: 0 }, width: 400, pictures: [[-60, 180], [0, 190], [60, 176]] }] },
-  { file: 'floor', category: 'architecture', variants: [{}, { width: 400, rug: 'runner', rugWidth: 260, seed: 3 }, { width: 400, rug: 'none' }] },
-  { file: 'skyline', category: 'architecture', variants: [{}, { density: 0.2, sky: false, seed: 5 }] },
-
   // City ice rink
   { file: 'ice-rink', category: 'architecture', variants: [{}, { radius: 400, gates: [-90] }] },
   { file: 'rink-rail', category: 'architecture', variants: [{}, { from: 20, to: 160 }] },

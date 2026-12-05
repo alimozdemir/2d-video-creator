@@ -22,7 +22,7 @@ People are drawn in one of two ways. The choice is separate from the theme (what
 | `outfit.ts` | What each person wears in each theme, as data |
 | `head.ts` | Face, hair and hats from the front, from behind and in profile |
 | `things.ts` | Cup, present, lantern, shopping, pipe, walking stick |
-| `standing.ts`, `walking.ts`, `singer.ts`, `seated.ts`, `seller.ts` | The figures |
+| `standing.ts`, `walking.ts`, `singer.ts`, `seller.ts` | The figures |
 
 A form is painted in this order: base tone, a gradient that turns it away from the light, strokes that get lighter or darker with the surface, folds, then a little cool light on the far edge. All strokes of one tone share one path, so a figure stays about 200 KB of SVG.
 

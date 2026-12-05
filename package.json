@@ -13,7 +13,7 @@
     "look": "node tools/look/index.ts",
     "export": "node tools/export/index.ts",
     "music": "node tools/music/index.ts",
-    "showcase": "tools/showcase/shot.sh gamla-stan 2d && tools/showcase/shot.sh bookshop 2d"
+    "showcase": "tools/showcase/shot.sh gamla-stan 2d"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

@@ -15,7 +15,7 @@ You are adding one asset to a library of 2D vector assets for cozy, looping ambi
 1. `styles/schema.ts`: the roles you may use for color, stroke, opacity and proportions.
 2. `styles/active.ts`, then the `STYLE.md` of each active style: how it looks.
 3. `assets/kit.ts`: the drawing helpers.
-4. One finished asset of similar size, for the expected level of detail: `assets/shared/props/cup.ts` (small), `assets/shared/furniture/chair.ts` (medium), `assets/shared/furniture/bookshelf.ts` (dense), `assets/shared/characters/reader.ts` (rigged).
+4. One finished asset of similar size, for the expected level of detail: `assets/shared/props/kick-sled.ts` (small), `assets/shared/furniture/park-bench.ts` (medium), `assets/shared/furniture/market-stall.ts` (dense), `assets/shared/characters/townsperson.ts` (rigged).
 
 ## Files to create or change
 

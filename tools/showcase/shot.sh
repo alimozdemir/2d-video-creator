@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds a still for each given style and renders it to a 3840x2160 PNG. Usage: shot.sh <gamla-stan|bookshop> 2d mat mono
+# Builds a still for each given style and renders it to a 3840x2160 PNG. Usage: shot.sh <gamla-stan> 2d mat mono
 cd "$(dirname "$0")" || exit 1
 scene=$1; shift
 for style in "$@"; do
