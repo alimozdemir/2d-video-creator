@@ -1,0 +1,13 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-05T14:53:43.094Z",
+  "prompt": "Repaint image 1 at higher quality, keeping exactly the same composition, objects, colours, lighting and painterly oil brushwork. No text.",
+  "refs": [
+    "avatar-v2-lamp.png"
+  ],
+  "aspect": "1:1",
+  "resolution": "1K",
+  "quality": "high",
+  "raw": "gen/avatar.png",
+  "cost": 0.015
+}

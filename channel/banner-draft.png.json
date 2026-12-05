@@ -1,0 +1,11 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-05T14:50:19.394Z",
+  "prompt": "A wide painterly realistic view of a quiet lamp-lit reading corner by a large window, a cat asleep on a blanket, outside a blue snowy evening over old town roofs, calm open space across the middle band, warm against cool, no text.",
+  "refs": [],
+  "aspect": "16:9",
+  "resolution": "2K",
+  "quality": "low",
+  "raw": "gen/banner-draft.png",
+  "cost": 0.02
+}

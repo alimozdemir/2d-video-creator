@@ -1,0 +1,11 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-05T14:50:02.704Z",
+  "prompt": "A painterly illustration of a single lit window of a small wooden cabin on a snowy blue evening, warm amber light, a candle and a steaming cup on the sill, centred, simple bold shapes that read at very small size, soft visible brushwork, no text.",
+  "refs": [],
+  "aspect": "1:1",
+  "resolution": "1K",
+  "quality": "low",
+  "raw": "gen/avatar-draft.png",
+  "cost": 0.0075
+}

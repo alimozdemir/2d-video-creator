@@ -1,0 +1,13 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-05T14:52:04.163Z",
+  "prompt": "Close-up of a steaming ceramic mug and a lit candle on a wooden windowsill, large in the centre, frosted pane and blue snowy evening behind. Painted in the same painterly realistic oil style, brush texture, palette and warm lamplight as image 1. Square channel avatar to be cropped to a circle and read at very small size: one large subject filling the frame, strong light against dark, soft background, no text, no border.",
+  "refs": [
+    "banner-draft.png"
+  ],
+  "aspect": "1:1",
+  "resolution": "1K",
+  "quality": "low",
+  "raw": "gen/avatar-v2-cup.png",
+  "cost": 0.0075
+}

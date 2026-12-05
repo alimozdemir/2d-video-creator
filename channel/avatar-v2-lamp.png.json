@@ -1,0 +1,13 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-05T14:52:23.982Z",
+  "prompt": "Close-up of the glowing linen table lamp from image 1 beside a frosted window with falling snow in blue dusk, the lamp large in the centre. Painted in the same painterly realistic oil style, brush texture, palette and warm lamplight as image 1. Square channel avatar to be cropped to a circle and read at very small size: one large subject filling the frame, strong light against dark, soft background, no text, no border.",
+  "refs": [
+    "banner-draft.png"
+  ],
+  "aspect": "1:1",
+  "resolution": "1K",
+  "quality": "low",
+  "raw": "gen/avatar-v2-lamp.png",
+  "cost": 0.0075
+}
