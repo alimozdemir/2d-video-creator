@@ -24,6 +24,7 @@ Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a fi
 | `npm run scenario` | The scenario tool behind it: brief, checks, unattended batches |
 | `npm run look -- <scene>` | Pictures, close-ups and motion checks of a scene |
 | `npm run export -- <scene>` | A one-hour video of the scene with quiet sound, see [Export](#export) |
+| `npm run music -- init <scene>` / `plan` / `render <mix>` | A music video: the scene's loop under songs from `music/`, each song's name shown as it starts, set up in `mixes/<mix>.json`, see [docs/MUSIC.md](docs/MUSIC.md) |
 | `npm run gallery` | All assets and their variations, in any theme and filter, with painted or storybook people, or side by side |
 | `npm run validate` | Checks colors, sizes, rig parts, determinism, the feet of every walker, dog and horse, rolling wheels, and collisions between skaters |
 | `npm run typecheck` | Strict TypeScript check |
@@ -43,6 +44,7 @@ Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a fi
 | `fx/` | Snow, rain, steam, light, fog and more |
 | `scenes/` | Hand-written scenes, plain data |
 | `audio/` | The ambience: wind and bells, synthesized from the scene |
+| `music/`, `mixes/` | Songs for music videos (not in git), and one mix file per music video |
 | `scenario/` | Scenario format, prompt, LLM connection and composer |
 | `scenarios/` | Scenarios as JSON. Each one is also a scene |
 | `plates/`, `engine/plate/` | Painted scenes and their engine: strips, cut, warps, plate effects |
@@ -59,6 +61,7 @@ Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a fi
 - [Filters: colors and film effects](docs/FILTERS.md)
 - [Writing scenes with an LLM](docs/SCENARIOS.md)
 - [Painted scenes](docs/PLATES.md)
+- [Music videos](docs/MUSIC.md)
 
 ## How scenes work
 
@@ -74,6 +77,7 @@ There are no clocks or unseeded random numbers in scene logic, and t = loop leng
 | 2. Scenes and engine | Layers, motion, walking, skating, effects, themes, filters, painted people, preview | done |
 | 3. Scenario engine | Scenes written with an LLM: one sentence in, a checked scene out, as many as you like | built, see [docs/SCENARIOS.md](docs/SCENARIOS.md) |
 | 4. Capture and video | Turn finished scenes into videos with quiet sound | built, see [Export](#export) |
+| 5. Music videos | The 60 s loop under a playlist, song names in ASS subtitles, one JSON per video | built, see [docs/MUSIC.md](docs/MUSIC.md) |
 
 **Phase 3, scenario engine** merges what used to be spread over two phases: the JSON format an LLM writes, and the checks that keep scenes correct.
 

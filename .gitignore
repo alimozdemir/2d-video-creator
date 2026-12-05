@@ -11,3 +11,7 @@ videos
 .env
 # raw image-model answers, kept for npm run gen --reuse
 plates/*/gen/
+
+# songs for npm run music (licensed audio, kept out of git)
+music/*
+!music/README.md

@@ -12,6 +12,7 @@
     "gen": "node tools/gen/index.ts",
     "look": "node tools/look/index.ts",
     "export": "node tools/export/index.ts",
+    "music": "node tools/music/index.ts",
     "showcase": "tools/showcase/shot.sh gamla-stan 2d && tools/showcase/shot.sh bookshop 2d"
   },
   "devDependencies": {
