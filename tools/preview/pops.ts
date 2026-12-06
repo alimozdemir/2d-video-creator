@@ -8,11 +8,12 @@ const breathe = () => new Promise<void>((done) => { const { port1, port2 } = new
 
 /**
  * Draws every frame of the loop and looks for tiles whose change suddenly spikes against the frames around it:
- * something appeared, vanished or jumped. Snow, rain and dust are hidden, because flakes cross tiles all the time.
+ * something appeared, vanished or jumped. Snow, rain and dust are hidden, because flakes cross tiles all the time,
+ * and so are a plate's drawing sequences (a hand-drawn fire), which cut from drawing to drawing on purpose.
  */
 export async function findPops(scene: LoadedScene, canvas: HTMLCanvasElement, report: (done: number) => void, fps = 30): Promise<Finding[]> {
   const gl = canvas.getContext('webgl2')!, w = canvas.width, h = canvas.height, frames = Math.round(scene.config.loopSeconds * fps);
-  const cols = Math.ceil(w / TILE), rows = Math.ceil(h / TILE), noisy = ['snow', 'rain', 'glassDrops', 'dust'];
+  const cols = Math.ceil(w / TILE), rows = Math.ceil(h / TILE), noisy = ['snow', 'rain', 'glassDrops', 'dust', 'sequence'];
   for (const type of noisy) scene.setFxVisible(type, false);
   scene.setFinishVisible(false); // grain changes everywhere at once
   let before = new Uint8Array(w * h * 4), now = new Uint8Array(w * h * 4);

@@ -40,11 +40,25 @@ const imageFragment = `
       float wave = 6.2832 * (b.z * phase + b.w);
       // lift: the region rises and settles; sway: its lower part swings, pinned at the top
       if (b.x < 0.5) q.y += b.y * f * (0.5 - 0.5 * cos(wave));
-      else q.x -= b.y * f * clamp((p.y - a.y + a.w) / (2.0 * a.w), 0.0, 1.0) * sin(wave);
+      else if (b.x < 1.5) q.x -= b.y * f * clamp((p.y - a.y + a.w) / (2.0 * a.w), 0.0, 1.0) * sin(wave);
+      else {
+        // rise: waves that climb the region (their crests move up as the phase turns), stronger toward its top, pinned at the bottom;
+        // whole multiples of the wave, so the loop closes
+        vec2 s = (p - a.xy) / a.w;
+        float up = clamp((a.y + a.w - p.y) / (2.0 * a.w), 0.0, 1.0);
+        up = up * (0.35 + 0.65 * up);
+        float side = 0.55 * sin(9.0 * s.y + wave + 2.0 * sin(3.0 * s.x + 1.3))
+                   + 0.30 * sin(17.0 * s.y + 2.0 * wave + 6.0 * s.x)
+                   + 0.15 * sin(29.0 * s.y + 3.0 * wave - 9.0 * s.x);
+        float lick = 0.6 * sin(13.0 * s.y + 2.0 * wave + 4.0 * s.x + 0.7) + 0.4 * sin(23.0 * s.y + 3.0 * wave - 5.0 * s.x);
+        q.x += b.y * f * up * side;
+        q.y += 0.8 * b.y * f * up * (0.5 + 0.5 * lick);
+      }
     }
+    // the texture is premultiplied, so filtering next to a cut edge does not pull in the black of see-through pixels
     vec4 c = texture2D(map, vec2(q.x / size.x, 1.0 - q.y / size.y));
-    float a = c.a * opacity * (1.0 - pulse.x * (0.5 - 0.5 * cos(6.2832 * (pulse.y * phase + pulse.z))));
-    gl_FragColor = vec4(c.rgb * a, a);
+    float k = opacity * (1.0 - pulse.x * (0.5 - 0.5 * cos(6.2832 * (pulse.y * phase + pulse.z))));
+    gl_FragColor = c * k;
   }`;
 
 const stripFragment = `
@@ -72,10 +86,11 @@ const canvasOf = (img: HTMLImageElement) => {
 };
 
 /** Fades a picture out beyond a rectangle, over `feather` px. */
-function clip(pic: HTMLCanvasElement, { rect, feather = 0 }: Clip): void {
+function clip(pic: HTMLCanvasElement, { rect, feather = 0 }: Clip, [ox, oy]: Point = [0, 0]): void {
   const ctx = pic.getContext('2d')!, data = ctx.getImageData(0, 0, pic.width, pic.height), px = data.data;
+  // the rect is in painting pixels; the picture's top-left corner lies at ox, oy
   for (let y = 0; y < pic.height; y++) for (let x = 0; x < pic.width; x++) {
-    const d = Math.max(rect.x - x, x - rect.x - rect.width, rect.y - y, y - rect.y - rect.height);
+    const d = Math.max(rect.x - x - ox, x + ox - rect.x - rect.width, rect.y - y - oy, y + oy - rect.y - rect.height);
     const k = d <= -feather ? 1 : d >= 0 ? 0 : -d / feather;
     px[(y * pic.width + x) * 4 + 3] *= k * k * (3 - 2 * k);
   }
@@ -107,8 +122,9 @@ function tile(img: HTMLImageElement, blend: number): HTMLCanvasElement {
   return out;
 }
 
-const texture = (canvas: HTMLCanvasElement, repeat = false) => {
+const texture = (canvas: HTMLCanvasElement, repeat = false, premultiply = false) => {
   const t = new CanvasTexture(canvas);
+  t.premultiplyAlpha = premultiply;
   t.minFilter = LinearFilter;
   t.generateMipmaps = false;
   if (repeat) t.wrapS = RepeatWrapping;
@@ -173,27 +189,40 @@ export async function loadPlate(canvas: HTMLCanvasElement, source: PlateScene, {
 
   async function build(layer: PlateLayer): Promise<{ object: Object3D; update?: (phase: number) => void; type?: string }[]> {
     if (layer.kind === 'image') {
-      const img = await loadImage(url(layer.image)), pic = canvasOf(img);
-      if (layer.cut) {
-        const ctx = pic.getContext('2d')!, data = ctx.getImageData(0, 0, pic.width, pic.height);
-        applyCut(data.data, pic.width, pic.height, layer.cut);
-        ctx.putImageData(data, 0, 0);
-      }
-      if (layer.clip) clip(pic, layer.clip);
+      // the drawings of a sequence are prepared like the layer's own image and shown in turn
+      const pics = await Promise.all([layer.image, ...(layer.sequence?.images ?? [])].map(async (file) => {
+        const pic = canvasOf(await loadImage(url(file)));
+        if (layer.cut) {
+          const ctx = pic.getContext('2d')!, data = ctx.getImageData(0, 0, pic.width, pic.height);
+          applyCut(data.data, pic.width, pic.height, layer.cut);
+          ctx.putImageData(data, 0, 0);
+        }
+        if (layer.clip) clip(pic, layer.clip, layer.at);
+        return pic;
+      }));
+      const pic = pics[0];
+      if (pics.some((p) => p.width !== pic.width || p.height !== pic.height)) fail(`${layer.id}: every drawing of a sequence must be the size of ${layer.image}`);
+      const maps = pics.map((p) => texture(p, false, true));
       const warps = layer.warps ?? [];
       if (warps.length > MAX_WARPS) fail(`${layer.id}: at most ${MAX_WARPS} warps`);
       // unused slots are padded, the shader stops at `warps`
       const flat = (list: number[][]) => new Float32Array([...list, ...Array(MAX_WARPS - list.length).fill([0, 0, 1, 1])].flat());
       const uniforms = {
-        map: { value: texture(pic) }, size: { value: [pic.width, pic.height] }, phase: { value: 0 }, warps: { value: warps.length },
+        map: { value: maps[0] }, size: { value: [pic.width, pic.height] }, phase: { value: 0 }, warps: { value: warps.length },
         opacity: { value: layer.opacity ?? 1 }, pulse: { value: [layer.pulse?.amount ?? 0, layer.pulse?.cycles ?? 0, layer.pulse?.offset ?? 0] },
         warpA: { value: flat(warps.map((w: Warp) => [w.at[0], w.at[1], w.radius[0], w.radius[1]])) },
-        warpB: { value: flat(warps.map((w: Warp) => [w.kind === 'lift' ? 0 : 1, w.amount, w.cycles, w.offset ?? 0])) },
+        warpB: { value: flat(warps.map((w: Warp) => [w.kind === 'lift' ? 0 : w.kind === 'sway' ? 1 : 2, w.amount, w.cycles, w.offset ?? 0])) },
       };
       const mesh = new Mesh(new PlaneGeometry(pic.width, pic.height), material(planeVertex, imageFragment, uniforms, layer.blend ?? 'normal'));
       const [x, y] = to([(layer.at?.[0] ?? 0) + pic.width / 2, (layer.at?.[1] ?? 0) + pic.height / 2]);
       mesh.position.set(x, y, 0);
-      return [{ object: mesh, update: warps.length || layer.pulse ? (phase) => { uniforms.phase.value = phase; } : undefined }];
+      const steps = (layer.sequence?.cycles ?? 0) * maps.length;
+      const update = (phase: number) => {
+        uniforms.phase.value = phase;
+        if (maps.length > 1) uniforms.map.value = maps[Math.floor(phase * steps) % maps.length];
+      };
+      // a sequence swaps drawings on purpose; its type lets the jump check leave it out
+      return [{ object: mesh, update: warps.length || layer.pulse || maps.length > 1 ? update : undefined, type: maps.length > 1 ? 'sequence' : undefined }];
     }
     if (layer.kind === 'strip') {
       const { rect, source } = layer;

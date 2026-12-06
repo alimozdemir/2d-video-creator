@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T13:19:09.066Z",
+  "prompt": "Image 1 is a crop of an anime-style painting: a fire burning in a stone fireplace behind an iron fire guard. Redraw it as another drawing of a hand-drawn anime fire animation cycle: the same fire, same size, same golden-orange colors and the same flat cel-shaded painterly style, but the flame tongues are drawn at a different moment: the tongues lean a little to the left, the tallest one splits into two tips, one small tip has broken off and floats just above. The logs, embers, fire guard, bricks, arch, plants and everything outside the flames stay exactly the same and in the same place. Keep the exact framing, no zoom. No text.",
+  "refs": [
+    "gen/fire-ref.jpg"
+  ],
+  "aspect": "1:1",
+  "resolution": "1K",
+  "quality": "high",
+  "fit": "plates/cat-bookshelfs-winter/gen/fire-ref.jpg",
+  "raw": "gen/gen/fire-1.png",
+  "cost": 0.015
+}

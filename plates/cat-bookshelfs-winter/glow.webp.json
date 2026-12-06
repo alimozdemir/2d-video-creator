@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T13:11:30.916Z",
+  "prompt": "Image 1 is a painting. Make every flame and lamp in it glow brighter and warmer: the fire in the fireplace burns hotter and more golden, the candle flames, the oil lamp on the little round table and the three wall lamps shine brighter with a soft warm bloom around them. Nothing moves, nothing else changes.\nKeep the painting's exact framing, perspective, style and light: everything that is not asked to change stays where it is.",
+  "refs": [
+    "gen/painting-ref.jpg"
+  ],
+  "aspect": "16:9",
+  "resolution": "4K",
+  "quality": "high",
+  "fit": "plates/cat-bookshelfs-winter/painting.png",
+  "raw": "gen/glow.png",
+  "cost": 0.14
+}

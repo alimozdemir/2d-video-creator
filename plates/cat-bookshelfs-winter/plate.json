@@ -1,0 +1,92 @@
+{
+  "kind": "plate",
+  "name": "cat-bookshelfs-winter",
+  "title": "Library by the fire, cat asleep",
+  "idea": "A warm old library on a snowy Christmas night: the fire crackling in the hearth, candles on the mantel, a cat asleep on the rug, tea steaming by the oil lamp, snow falling over the town outside the arched window.",
+  "type": "interior",
+  "loopSeconds": 60,
+  "size": { "width": 1920, "height": 1080 },
+  "frame": { "x": 0, "y": 0, "width": 5333, "height": 2999.8125 },
+  "layers": [
+    {
+      "id": "view", "kind": "image", "image": "painting.png",
+      "clip": { "rect": { "x": 1320, "y": 60, "width": 1480, "height": 1840 }, "feather": 0 }
+    },
+    {
+      "id": "snow-far", "kind": "fx",
+      "fx": [{ "type": "drift", "rect": { "x": 1320, "y": 60, "width": 1480, "height": 1840 }, "count": 520, "radius": [2.2, 4.5], "fall": 3, "drift": 1, "opacity": 0.6, "seed": 3 }]
+    },
+    {
+      "id": "snow-near", "kind": "fx",
+      "fx": [{ "type": "drift", "rect": { "x": 1320, "y": 60, "width": 1480, "height": 1840 }, "count": 240, "radius": [4.5, 9], "fall": 5, "drift": 2, "opacity": 0.9, "seed": 6 }]
+    },
+    {
+      "id": "painting", "kind": "image", "image": "painting.png",
+      "cut": {
+        "hole": [
+          [[1700, 168], [1765, 124], [1765, 520], [1560, 494], [1600, 330]],
+          [[1803, 100], [2000, 84], [2178, 88], [2178, 574], [1803, 526]],
+          [[2216, 110], [2476, 224], [2476, 608], [2216, 580]],
+          [[2512, 242], [2600, 332], [2680, 468], [2700, 636], [2512, 614]],
+          [[1540, 546], [1765, 574], [1765, 931], [1440, 908], [1470, 752]],
+          [[1803, 580], [2178, 630], [2178, 1312], [1803, 1293]],
+          [[2216, 636], [2476, 666], [2476, 1332], [2216, 1316]],
+          [[2512, 674], [2712, 697], [2770, 1000], [2770, 1048], [2512, 1024]],
+          [[1438, 958], [1765, 968], [1765, 1283], [1438, 1268]],
+          [[1350, 950], [1400, 950], [1400, 1263], [1350, 1261]],
+          [[2512, 1053], [2770, 1078], [2770, 1352], [2512, 1336]],
+          [[1350, 1294], [1400, 1296], [1400, 1883], [1350, 1883]],
+          [[1438, 1298], [1765, 1314], [1765, 1883], [1438, 1883]],
+          [[1803, 1325], [2178, 1347], [2178, 1883], [1803, 1883]],
+          [[2216, 1345], [2476, 1366], [2476, 1700], [2216, 1765]],
+          [[2512, 1369], [2770, 1386], [2770, 1700], [2512, 1700]]
+        ],
+        "radius": 4, "feather": 1.5,
+        "keep": [
+          { "rect": { "x": 1300, "y": 0, "width": 420, "height": 560 }, "where": "warm" },
+          { "rect": { "x": 1300, "y": 540, "width": 260, "height": 380 }, "where": "warm" },
+          { "rect": { "x": 1300, "y": 900, "width": 110, "height": 1050 }, "where": "warm" },
+          { "rect": { "x": 2680, "y": 0, "width": 220, "height": 1100 }, "where": "warm" },
+          { "rect": { "x": 1800, "y": 1790, "width": 170, "height": 160 }, "where": "red" },
+          { "rect": { "x": 1970, "y": 1745, "width": 430, "height": 205 }, "where": "red" },
+          { "rect": { "x": 2400, "y": 1655, "width": 76, "height": 295 }, "where": "red" },
+          { "rect": { "x": 2476, "y": 1612, "width": 324, "height": 338 }, "where": "red" }
+        ]
+      },
+      "warps": [
+        { "kind": "lift", "at": [1110, 2420], "radius": [260, 170], "amount": 6, "cycles": 22 }
+      ]
+    },
+    {
+      "id": "fire", "kind": "image", "image": "fire-0.webp", "at": [150, 1300],
+      "clip": { "rect": { "x": 400, "y": 1530, "width": 540, "height": 720 }, "feather": 50 },
+      "sequence": { "images": ["fire-1.webp", "fire-2.webp", "fire-3.webp"], "cycles": 120 },
+      "prompt": "Four drawings of the fire, like a hand-drawn anime cycle: the painting's own, then three Flux redraws of the fireplace crop (fire-N.webp.json), 8 drawings a second."
+    },
+    {
+      "id": "lamp-glow", "kind": "image", "image": "glow.webp", "blend": "screen", "opacity": 0.45,
+      "clip": { "rect": { "x": 2990, "y": 1400, "width": 230, "height": 420 }, "feather": 50 },
+      "pulse": { "amount": 0.5, "cycles": 9 }
+    },
+    {
+      "id": "room", "kind": "fx",
+      "fx": [
+        { "type": "light", "x": 645, "y": 1930, "width": 760, "height": 760, "color": "#ffb04a", "opacity": 0.45, "flicker": { "seed": 5, "strength": 0.5 } },
+        { "type": "light", "x": 800, "y": 2350, "width": 2600, "height": 1500, "color": "#ff9a3c", "opacity": 0.16, "flicker": { "seed": 5, "strength": 0.5 } },
+        { "type": "light", "x": 298, "y": 725, "width": 120, "height": 200, "color": "#ffd28a", "opacity": 0.45, "flicker": { "seed": 21, "strength": 0.3 } },
+        { "type": "light", "x": 425, "y": 675, "width": 130, "height": 210, "color": "#ffd28a", "opacity": 0.45, "flicker": { "seed": 22, "strength": 0.3 } },
+        { "type": "light", "x": 1038, "y": 800, "width": 120, "height": 200, "color": "#ffd28a", "opacity": 0.45, "flicker": { "seed": 23, "strength": 0.3 } },
+        { "type": "light", "x": 1140, "y": 915, "width": 120, "height": 200, "color": "#ffd28a", "opacity": 0.45, "flicker": { "seed": 24, "strength": 0.3 } },
+        { "type": "light", "x": 370, "y": 720, "width": 560, "height": 520, "color": "#ffc070", "opacity": 0.14, "flicker": { "seed": 21, "strength": 0.2 } },
+        { "type": "light", "x": 1090, "y": 860, "width": 560, "height": 520, "color": "#ffc070", "opacity": 0.14, "flicker": { "seed": 23, "strength": 0.2 } },
+        { "type": "light", "x": 3105, "y": 1690, "width": 420, "height": 520, "color": "#ffd48a", "opacity": 0.3, "flicker": { "seed": 7, "strength": 0.08 } },
+        { "type": "light", "x": 3100, "y": 1445, "width": 90, "height": 150, "color": "#ffd28a", "opacity": 0.4, "flicker": { "seed": 8, "strength": 0.25 } },
+        { "type": "vapor", "at": [2912, 1935], "width": 200, "height": 520, "cycles": 20, "opacity": 0.7, "seed": 9 },
+        { "type": "beam", "from": [3812, 455], "to": [3812, 1000], "width": [150, 520], "color": "#ffd9a0", "opacity": 0.14, "motes": 18, "seed": 31 },
+        { "type": "beam", "from": [3515, 1110], "to": [3515, 1650], "width": [150, 520], "color": "#ffd9a0", "opacity": 0.14, "motes": 18, "seed": 32 },
+        { "type": "beam", "from": [4885, 835], "to": [4885, 1400], "width": [150, 520], "color": "#ffd9a0", "opacity": 0.14, "motes": 18, "seed": 33 },
+        { "type": "bulbs", "points": [[3812, 430], [3515, 1085], [4885, 810]], "radius": 120, "amount": 0.25, "cycles": 3, "opacity": 0.3, "seed": 11 }
+      ]
+    }
+  ]
+}

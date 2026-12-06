@@ -20,12 +20,15 @@ export function checkSeam(scene: LoadedScene, canvas: HTMLCanvasElement, fps = 3
   const first = grab(0), sample = grab(loop * 0.2871);
   const closed = compare(first, grab(loop));
   const repeat = compare(sample, grab(loop * 0.2871));
-  // how far things move per frame is judged without film grain, which changes everywhere on some frames and not on others
+  // how far things move per frame is judged without film grain, which changes everywhere on some frames and not on others,
+  // and without drawing sequences, which cut to the next drawing on some frames only (their loop is closed by whole cycles)
   scene.setFinishVisible(false);
+  scene.setFxVisible('sequence', false);
   const seam = compare(grab(loop - dt), grab(0));
   const steps = Array.from({ length: 24 }, (_, i) => { const t = ((i + 0.5) / 24) * loop; return compare(grab(t), grab(t + dt)).mean; }).sort((a, b) => a - b);
   const typical = steps[12], largest = steps[23];
   scene.setFinishVisible(true);
+  scene.setFxVisible('sequence', true);
   const again = compare(sample, grab(loop * 0.2871));
   const blank = sample.every((v, i) => v === sample[i % 4]);
   return [

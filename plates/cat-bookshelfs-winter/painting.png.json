@@ -1,0 +1,13 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T13:01:44.015Z",
+  "prompt": "Image 1 is a painting. Repaint it at higher resolution with crisp, fine painterly detail, keeping it exactly the same picture with the exact same framing: do not zoom, crop or shift anything; every edge of the picture shows what it shows in image 1. Two changes only: (1) remove every falling snowflake from the night sky and the air seen through the big arched window, so the dark blue sky and the snowy town behind the glass are clear and still; keep the snow lying on the roofs, ledges and window muntins exactly as it is. (2) Remove the wisp of steam rising from the white cup on the little round table; behind it is just the cushion, sofa and lamp, painted as around it. Everything else stays exactly where it is: the sleeping cat, the fire, the candles, the lamps, the books, the ladder, the rug, the curtains, perspective, colors and light. No text, no watermark.",
+  "refs": [
+    "painting.png"
+  ],
+  "aspect": "16:9",
+  "resolution": "4K",
+  "quality": "high",
+  "raw": "gen/painting-4k.png",
+  "cost": 0.14
+}

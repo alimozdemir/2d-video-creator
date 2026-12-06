@@ -20,11 +20,12 @@ export type Hex = string;
 
 /**
  * Cuts a hole into a painting that has none, e.g. its window, so what lies behind can move.
- * The hole is a convex polygon with rounded corners. Inside it, `keep` rules keep what hangs in front of the glass.
+ * The hole is a convex polygon with rounded corners, or several (each pane of a window with glazing bars between them).
+ * Inside it, `keep` rules keep what hangs in front of the glass.
  */
 export interface Cut {
-  /** Corners in order, clockwise or not. */
-  hole: Point[];
+  /** Corners in order, clockwise or not; or a list of such polygons. */
+  hole: Point[] | Point[][];
   /** Corner rounding in px. */
   radius?: number;
   /** Soft edge in px. */
@@ -33,15 +34,19 @@ export interface Cut {
    * Inside these rectangles, pixels that match stay painted:
    * `warm` keeps reds, oranges and yellows (fairy lights, curtains, lamp glare),
    * `dark` keeps what is darker or more colorful than snow and sky (a sprig, a cup),
-   * `colorful` only what is warmer or greener than a blue-white view, so dark strokes painted in the view go (a sprig against snow).
+   * `colorful` only what is warmer or greener than a blue-white view, so dark strokes painted in the view go (a sprig against snow),
+   * `red` only strong reds and oranges, even in shadow (a sofa or curtain against a brown, lamplit town).
    */
-  keep?: { rect: Rect; where: 'warm' | 'dark' | 'colorful' }[];
+  keep?: { rect: Rect; where: 'warm' | 'dark' | 'colorful' | 'red' }[];
 }
 
 /** Small motions of a region of the painting, by bending the picture. Keep amounts to one or two pixels. */
 export interface Warp {
-  /** `lift` moves the region up and down (breathing), `sway` swings its lower part sideways (curtains), pinned at the top. */
-  kind: 'lift' | 'sway';
+  /**
+   * `lift` moves the region up and down (breathing), `sway` swings its lower part sideways (curtains), pinned at the top,
+   * `rise` licks it upward in waves that climb and grow toward its top, pinned at the bottom (painted flames: amount can be larger here).
+   */
+  kind: 'lift' | 'sway' | 'rise';
   /** Center and radii of the soft ellipse that moves. */
   at: Point;
   radius: Point;
@@ -53,7 +58,7 @@ export interface Warp {
   offset?: number;
 }
 
-/** A soft-edged rectangle: outside it the layer is see-through, fading over `feather` px. */
+/** A soft-edged rectangle, in painting pixels: outside it the layer is see-through, fading over `feather` px. */
 export interface Clip { rect: Rect; feather?: number }
 
 /** Opacity that breathes: down by `amount` (0..1) and back, `cycles` whole times per loop. */
@@ -71,8 +76,10 @@ export type PlateLayer =
    * The painting, or a painted overlay (e.g. a generated variant of it). `at` is where its top-left corner lies; default 0,0.
    * `clip` keeps only a soft-edged rectangle of it, `opacity` and `pulse` fade it, `blend: 'screen'` only brightens what lies below:
    * a variant with the lamp brighter, clipped to the lamp and pulsing, makes the lamp glow from inside the painting.
+   * `sequence` turns it into the drawings of a hand-drawn animation (fire, a candle): `image`, then each of `images`, shown in turn,
+   * the whole sequence `cycles` times per loop, so each drawing holds loopSeconds / (cycles × drawings) seconds.
    */
-  | { id: string; kind: 'image'; image: string; at?: Point; cut?: Cut; warps?: Warp[]; clip?: Clip; opacity?: number; pulse?: Pulse; blend?: 'normal' | 'screen'; prompt?: string }
+  | { id: string; kind: 'image'; image: string; at?: Point; cut?: Cut; warps?: Warp[]; clip?: Clip; opacity?: number; pulse?: Pulse; blend?: 'normal' | 'screen'; sequence?: { images: string[]; cycles: number }; prompt?: string }
   /**
    * Fills `rect` with a strip that scrolls `cycles` times per loop: positive to the right, negative to the left, 0 stands still.
    * Things move faster the nearer they are. `bob` shakes it a little up and down, as a carriage does on its rails.
