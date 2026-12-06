@@ -134,7 +134,7 @@ async function showPlan() {
 /** Captures the loop, or takes the one kept from an earlier render of the same scene and settings. */
 async function loopOf(mix: Mix): Promise<Captured> {
   const variant = [mix.people, mix.theme, mix.filter].filter(Boolean).join('-');
-  const dir = repo(`videos/.loops/${mix.scene}${variant ? `-${variant}` : ''}-${mix.video.fps}fps-ambience${mix.ambience.loopSeconds}s`);
+  const dir = repo(`videos/.loops/${mix.scene}${variant ? `-${variant}` : ''}${mix.video.scale !== 1 ? `-x${mix.video.scale}` : ''}-${mix.video.fps}fps-ambience${mix.ambience.loopSeconds}s`);
   const infoFile = join(dir, 'info.json');
   if (!args.recapture && existsSync(infoFile) && existsSync(join(dir, 'loop.mp4'))) {
     console.log(`Loop of ${mix.scene} from ${dir} (--recapture after changing the scene)`);
@@ -142,7 +142,7 @@ async function loopOf(mix: Mix): Promise<Captured> {
   }
   mkdirSync(dir, { recursive: true });
   // the loop is encoded again with the names on it, so it is kept at a higher quality than the final video
-  const info = await capture({ scene: mix.scene, fps: mix.video.fps, crf: '14', audioSeconds: mix.ambience.loopSeconds, volume: 0, theme: mix.theme ?? undefined, filter: mix.filter ?? undefined, people: mix.people ?? undefined, dir });
+  const info = await capture({ scene: mix.scene, fps: mix.video.fps, scale: mix.video.scale, crf: '14', audioSeconds: mix.ambience.loopSeconds, volume: 0, theme: mix.theme ?? undefined, filter: mix.filter ?? undefined, people: mix.people ?? undefined, dir });
   writeFileSync(infoFile, JSON.stringify(info, null, 2));
   return info;
 }

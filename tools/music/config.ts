@@ -88,6 +88,8 @@ export const Mix = z.object({
   }).prefault({}),
   video: z.object({
     fps: z.number().positive().default(30),
+    /** Pixels per scene pixel. 2 draws a 1920×1080 scene at 3840×2160 (4K); a painted scene is drawn from its full painting, no upscaling. */
+    scale: z.number().positive().default(1),
     /** Quality of the final video; lower is better and bigger. */
     crf: z.number().min(0).max(51).default(18),
     /** x264 speed: ultrafast … veryslow. Slower is smaller at the same quality. */

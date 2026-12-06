@@ -23,7 +23,7 @@ Songs added to the folder without `sync` still play, under their file names, and
 
 | File | |
 |---|---|
-| `<mix>.mp4` | H.264 and AAC 256k, 1080p |
+| `<mix>.mp4` | H.264 and AAC 256k, 1080p (4K with `video.scale` 2) |
 | `description.txt` | Title, the scene's idea, and a tracklist with times; YouTube makes chapters of it (the first song is stamped 0:00) |
 | `thumbnail.jpg` | The loop at `video.thumbnailSecond`, without a song name |
 | `titles.ass` | The song names; open it in Aegisub to look at the timing |
@@ -65,7 +65,8 @@ Songs added to the folder without `sync` still play, under their file names, and
     "marginLeft": 72, "marginBottom": 64   // pixels of a 1080-high picture
   },
   "ambience": { "enabled": true, "volumeDb": 0, "loopSeconds": 300 },
-  "video": { "fps": 30, "crf": 18, "preset": "veryfast", "fadeInSeconds": 2, "fadeOutSeconds": 4, "thumbnailSecond": 22 }
+  "video": { "fps": 30, "scale": 1,   // 2: a 1920×1080 scene drawn at 3840×2160 (4K)
+              "crf": 18, "preset": "veryfast", "fadeInSeconds": 2, "fadeOutSeconds": 4, "thumbnailSecond": 22 }
 }
 ```
 

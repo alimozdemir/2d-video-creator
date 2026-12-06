@@ -57,6 +57,8 @@ export interface CaptureOptions {
   scene: string;
   fps: number;
   crf: string;
+  /** Pixels per scene pixel: 2 draws a 1920×1080 scene at 3840×2160 (4K). */
+  scale?: number;
   /** Seconds of ambience to synthesize; 0 for none. */
   audioSeconds: number;
   volume: number;
@@ -157,6 +159,7 @@ export async function capture(o: CaptureOptions): Promise<Captured> {
   await server.listen();
   const port = (server.httpServer!.address() as { port: number }).port;
   const query = new URLSearchParams({ render: '1', scene, capture: '1', fps: String(fps), audio: String(o.audioSeconds), volume: String(o.volume) });
+  if (o.scale && o.scale !== 1) query.set('scale', String(o.scale));
   for (const key of ['people', 'theme', 'filter'] as const) if (o[key]) query.set(key, o[key]!);
 
   const profile = mkdtempSync(join(tmpdir(), 'export-chrome-'));

@@ -1,0 +1,98 @@
+{
+  "scene": "night-train-3",
+  "theme": null,
+  "filter": null,
+  "people": null,
+  "title": null,
+  "music": {
+    "folder": "music/christmas",
+    "order": "shuffle",
+    "seed": 478407,
+    "minutes": 180,
+    "ending": "finish",
+    "startDelaySeconds": 4,
+    "gapSeconds": 3,
+    "crossfadeSeconds": 0,
+    "fadeSeconds": 1,
+    "tailSeconds": 6,
+    "loudness": -14
+  },
+  "tracks": [
+    {
+      "file": "A Quiet Snowy Night.wav",
+      "title": "A Quiet Snowy Night",
+      "artist": "",
+      "enabled": true,
+      "gainDb": 0,
+      "seconds": 192.2
+    },
+    {
+      "file": "Cozy Christmas Swing.wav",
+      "title": "Cozy Christmas Swing",
+      "artist": "",
+      "enabled": true,
+      "gainDb": 0,
+      "seconds": 183.6
+    },
+    {
+      "file": "Cozy New Year's Eve.wav",
+      "title": "Cozy New Year's Eve",
+      "artist": "",
+      "enabled": true,
+      "gainDb": 0,
+      "seconds": 178
+    },
+    {
+      "file": "Morning by the Stove.wav",
+      "title": "Morning by the Stove",
+      "artist": "",
+      "enabled": true,
+      "gainDb": 0,
+      "seconds": 189.6
+    },
+    {
+      "file": "Snowy Shop Windows.wav",
+      "title": "Snowy Shop Windows",
+      "artist": "",
+      "enabled": true,
+      "gainDb": 0,
+      "seconds": 187.8
+    }
+  ],
+  "titles": {
+    "enabled": true,
+    "text": "♪  {title}",
+    "subtext": "{artist}",
+    "delaySeconds": 1.5,
+    "showSeconds": 8,
+    "fadeInMs": 900,
+    "fadeOutMs": 1200,
+    "font": "Georgia",
+    "size": 42,
+    "subSize": 30,
+    "italic": true,
+    "bold": false,
+    "color": "#FFF6E6",
+    "subColor": "#E8DCC8",
+    "shadowColor": "#000000",
+    "shadowOpacity": 0.45,
+    "halo": 2,
+    "blur": 4,
+    "marginLeft": 72,
+    "marginBottom": 64
+  },
+  "ambience": {
+    "enabled": true,
+    "volumeDb": 0,
+    "loopSeconds": 300
+  },
+  "video": {
+    "fps": 30,
+    "scale": 2,
+    "crf": 18,
+    "preset": "veryfast",
+    "fadeInSeconds": 2,
+    "fadeOutSeconds": 4,
+    "thumbnailSecond": 22
+  }
+}
