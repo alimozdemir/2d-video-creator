@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T09:39:14.530Z",
+  "prompt": "Edit image 1. The same girl now sits on the lower bunk wrapped in the red tartan blanket, reading an open book held in both hands in her lap, head tilted down, eyes on the pages, absorbed. The plush rabbit sits beside her. The green book is no longer on the table. Keep everything else exactly as in image 1: the same compartment, composition, framing, window, landscape, lights, colors, table objects and painterly oil-and-gouache brushwork. The girl stays realistic with natural proportions and a real child's face, not a cartoon, not doll-like. No text, no watermark, no user interface.",
+  "refs": [
+    "painting.png"
+  ],
+  "aspect": "16:9",
+  "resolution": "2K",
+  "quality": "high",
+  "fit": "plates/night-train-2/painting.png",
+  "raw": "gen/painting-reading.png",
+  "cost": 0.03
+}

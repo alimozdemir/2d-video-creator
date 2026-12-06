@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T09:51:16.387Z",
+  "prompt": "night-train-2 painting edited by Flux into the sleeping girl (see painting-2k.png.json), repainted at 4K for finer detail (gen/painting-4k-sharp.png), then the cheeks softened. This file is the last step: Edit image 1. Change only the girl's cheeks: replace the strong red blush patches with a soft, natural, even warm flush, barely rosy, blending smoothly into her skin, like a real sleeping child's skin in warm lamplight. Keep her freckles light and sparse. Keep her face, sleeping expression, closed eyes, relaxed lips, head position and hair exactly the same. Nothing else changes: keep every other pixel of image 1 exactly as it is. No text, no watermark. Then the painted frost on the glass was removed (gen/painting-nofrost.png.json), so only the animated frost shows.",
+  "refs": [
+    "gen/painting-4k-sharp.png"
+  ],
+  "aspect": "16:9",
+  "resolution": "4K",
+  "quality": "high",
+  "fit": "plates/night-train-3/painting-4k.png",
+  "raw": "gen/painting-nofrost.png",
+  "cost": 0.42
+}

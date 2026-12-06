@@ -9,6 +9,7 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 | Small ice rink in Gamla Stan, with a lane that bends away behind the square | `scenes/2d/exterior/gamla-stan-rink.ts` |
 | Night train through the snow (painted) | `plates/night-train/plate.json` |
 | Night train, second painting (painted) | `plates/night-train-2/plate.json` |
+| Night train, asleep over a book (painted) | `plates/night-train-3/plate.json` |
 | Foggy park with a bench (scenario) | `scenarios/foggy-park-bench.json` |
 
 Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a finished painting animated in layers, see [docs/PLATES.md](docs/PLATES.md).

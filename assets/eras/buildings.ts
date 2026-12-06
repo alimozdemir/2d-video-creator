@@ -5,9 +5,9 @@ import { between, circle, d, ellipse, lettering, line, path, pick, rect, rig, sn
 const SHOPS = { '1900s': ['BAGERI', 'TOBAK', 'HATTAR', 'KAFFE', 'TYGER', 'URMAKERI'], '1950s': ['RADIO', 'BAR', 'SKOR', 'CAFE', 'FOTO', 'GLASS'], '1990s': ['VIDEO', 'CD', 'DATA', 'PIZZA', 'SPORT', 'FOTO'] } as const;
 export const shopName = (t: StyleTokens, seed: number) => (t.theme === 'pastel' ? '' : SHOPS[t.theme][seed % 6]);
 
-/** What hangs over a shop window that is `sw` wide, around x `sx`, with its top at `st`. */
-export function shopSign(t: StyleTokens, sx: number, sw: number, st: number, seed: number, c: Tone, r: Rnd): string {
-  const m = t.material, o = t.shading.opacity, name = shopName(t, seed), w = sw + 30, x = sx - w / 2;
+/** What hangs over a shop window that is `sw` wide, around x `sx`, with its top at `st`. `name` replaces the theme's shop name. */
+export function shopSign(t: StyleTokens, sx: number, sw: number, st: number, seed: number, c: Tone, r: Rnd, name: string = shopName(t, seed)): string {
+  const m = t.material, o = t.shading.opacity, w = sw + 30, x = sx - w / 2;
   if (t.theme === '1900s') { // carved fascia with gilt letters, gas brackets on both sides
     return rect(x, st - 42, w, 36, c.shade) + rect(x + 3, st - 39, w - 6, 30, c.base) + rect(x + 6, st - 36, w - 12, 24, 'none', 0, { stroke: m.metal.base, 'stroke-width': 1.2 }) + lettering(name, sx, st - 32, 16, m.metal.light) + rect(x - 5, st - 46, w + 10, 6, c.light) + snowCap(x - 5, st - 45, w + 10, 7, m.snow, r) + [x + 4, x + w - 12].map((q) => rect(q, st - 6, 8, 168, c.base) + rect(q + 5, st - 6, 3, 168, c.shade)).join('')
       + [x + 14, x + w - 14].map((q) => line(d`M${q} ${st - 46}v-9`, m.iron.base, 2) + circle(q, st - 64, 22, t.color.glow, { opacity: o.glass }) + path(d`M${q - 6} ${st - 70}h12l-2.500 14h-7Z`, t.color.windowLit) + line(d`M${q - 7} ${st - 71}L${q} ${st - 77}L${q + 7} ${st - 71}Z`, m.iron.base, 2)).join('');

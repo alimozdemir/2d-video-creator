@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T09:40:51.775Z",
+  "prompt": "Edit image 1. Change only the girl's head and face so she is truly, deeply asleep, not posing: her head has rolled to one side and sunk into the pillow, cheek pressed softly against it, face fully slack and heavy. No smile at all; lips relaxed and slightly parted, jaw loose. Eyelids gently and naturally closed with no squeeze or curve, lashes resting, brows relaxed and flat. A few loose strands of hair fall across her cheek and forehead, slightly messy. Her hand lies limp on the open book, fingers loosely curled. Painted realistically like a real sleeping child observed from life, natural proportions, not a cartoon, not doll-like, not a posed portrait. Keep everything else exactly as in image 1: the compartment, window, landscape, lights, colors, table, book, blanket, rabbit and painterly oil-and-gouache brushwork. No text, no watermark.",
+  "refs": [
+    "painting-asleep.png"
+  ],
+  "aspect": "16:9",
+  "resolution": "2K",
+  "quality": "high",
+  "fit": "plates/night-train-2/painting-asleep.png",
+  "raw": "gen/painting-asleep-2.png",
+  "cost": 0.03
+}

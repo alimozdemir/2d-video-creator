@@ -1,0 +1,13 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06",
+  "prompt": "night-train-2 painting edited in three Flux passes: the girl fell asleep while reading, book open on the blanket over her chest; then a natural sleeping face (head rolled into the pillow, lips relaxed); then a softer, even blush on her cheeks. Window, table and room are unchanged from night-train-2.",
+  "refs": [
+    "../night-train-2/painting.png"
+  ],
+  "aspect": "16:9",
+  "resolution": "2K",
+  "quality": "high",
+  "raw": "painting-2k.png",
+  "cost": 0.12
+}

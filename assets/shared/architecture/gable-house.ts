@@ -31,8 +31,10 @@ export interface GableHouseParams {
   sideBays: number;
   /** A lit shop window and a door on the ground floor of the side wall. */
   sideShop: boolean;
+  /** The name over the shop window in the 1900s, 1950s and 1990s; empty for the theme's own name. */
+  shop: string;
 }
-export const defaults: GableHouseParams = { width: 340, floors: 3, floorHeight: 205, bays: 3, facade: 0, gable: 'stepped', quoins: true, lit: 0.7, seed: 1, side: 'none', vanish: [0, 1500], recede: 0.1, sideBays: 1, sideShop: false };
+export const defaults: GableHouseParams = { width: 340, floors: 3, floorHeight: 205, bays: 3, facade: 0, gable: 'stepped', quoins: true, lit: 0.7, seed: 1, side: 'none', vanish: [0, 1500], recede: 0.1, sideBays: 1, sideShop: false, shop: '' };
 type Outline = { data: string; open: string; ledges: [number, number, number][]; slopes: string[]; balls: [number, number][] };
 
 export function gableHouseArt(t: StyleTokens) {
@@ -330,7 +332,7 @@ export function gableHouseArt(t: StyleTokens) {
     s += rect(sx - 2.5, st, 5, 146, door.base) + path(d`M${sx - sw / 2} ${st + 118}L${sx + sw * 0.2} ${st}h22L${sx - sw / 2} ${st + 140}Z`, t.color.glass, { opacity: o.glass });
     // striped awning
     const aw = sw + 32, ax = sx - aw / 2, n = Math.round(aw / 22), q = aw / n;
-    if (t.theme !== 'pastel') s += shopSign(t, sx, sw, st, p.seed, door, r);
+    if (t.theme !== 'pastel') s += shopSign(t, sx, sw, st, p.seed, door, r, p.shop || undefined);
     else s += times(n, (i) => path(d`M${ax + 10 + (i * (aw - 20)) / n} ${st - 34}h${(aw - 20) / n}L${ax + (i + 1) * q} ${st + 14}q${-q / 2} 15 ${-q} 0Z`, i % 2 ? m.ceramic.base : t.coats[p.facade % 4].base));
     if (t.theme === 'pastel') s += snowCap(ax + 10, st - 33, aw - 20, 10, m.snow, r);
 

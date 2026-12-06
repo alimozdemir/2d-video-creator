@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T09:52:13.431Z",
+  "prompt": "Image 1 is a painting. Remove the wisp of steam above the white mug of cocoa on the table; behind it is just the wooden window sill and the window frame, painted exactly as around it. Nothing else changes.\nKeep the painting's exact framing, perspective, style and light: everything that is not asked to change stays where it is.",
+  "refs": [
+    "gen/painting-ref.jpg"
+  ],
+  "aspect": "16:9",
+  "resolution": "4K",
+  "quality": "high",
+  "fit": "plates/night-train-3/painting.png",
+  "raw": "gen/no-steam.png",
+  "cost": 0.14
+}
