@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T14:49:52.991Z",
+  "prompt": "Image 1 is a crop of an anime-style painting: a snowy old town at night seen through an arched window, framed by red curtains, with an armchair in front. Repaint it as ONLY the view outside, as if the window were not there: remove the wooden window frame, every glazing bar and the snow lying on the bars, remove the red curtains, the plant and the armchair, and paint the sky, the snowy rooftops, the spire, the lit buildings, the snowy ground and the street lamp continuing naturally where they were hidden. The street lamp on the right stays exactly where it is, same size, glowing warm. Same buildings in the same places, same colors, same flat cel-shaded painterly anime style, no falling snow. Keep the exact framing, no zoom. No text.",
+  "refs": [
+    "gen/window-ref.jpg"
+  ],
+  "aspect": "4:5",
+  "resolution": "2K",
+  "quality": "high",
+  "fit": "plates/cat-bookshelfs-winter/gen/window-ref.jpg",
+  "raw": "gen/outside.png",
+  "cost": 0.03
+}

@@ -40,7 +40,25 @@ const rules = {
   dark: (r: number, g: number, b: number) => Math.max(smooth(95, 65, 0.3 * r + 0.59 * g + 0.11 * b), smooth(30, 60, Math.max(r, g) - b)),
   colorful: (r: number, g: number, b: number) => smooth(25, 55, Math.max(r, g) - b),
   red: (r: number, g: number, b: number) => smooth(40, 75, r - Math.max(g, b)),
+  all: () => 1,
 };
+
+/** Where an outline crosses the row through pixel centers at `y`, sorted: inside lies between pairs. */
+function crossings(poly: Point[], y: number): number[] {
+  const xs: number[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length];
+    if ((ay <= y) !== (by <= y)) xs.push(ax + (y - ay) / (by - ay) * (bx - ax));
+  }
+  return xs.sort((a, b) => a - b);
+}
+
+/** How much of pixel column [x, x+1] lies inside, from a row's crossings. */
+function covered(xs: number[], x: number): number {
+  let c = 0;
+  for (let i = 0; i + 1 < xs.length; i += 2) c += Math.max(0, Math.min(x + 1, xs[i + 1]) - Math.max(x, xs[i]));
+  return c;
+}
 
 /** Writes the cut into the alpha of `pixels` (RGBA, `width` wide), in place. */
 export function applyCut(pixels: Uint8ClampedArray, width: number, height: number, cut: Cut): void {
@@ -54,15 +72,21 @@ function cutOne(pixels: Uint8ClampedArray, width: number, height: number, hole: 
   const xs = hole.map((p) => p[0]), ys = hole.map((p) => p[1]);
   const x0 = Math.max(0, Math.floor(Math.min(...xs) - feather)), x1 = Math.min(width, Math.ceil(Math.max(...xs) + feather));
   const y0 = Math.max(0, Math.floor(Math.min(...ys) - feather)), y1 = Math.min(height, Math.ceil(Math.max(...ys) + feather));
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-    const inside = smooth(feather, -feather, sdf(x + 0.5, y + 0.5));
-    if (inside <= 0) continue;
-    const i = (y * width + x) * 4, r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-    let keep = 0;
-    for (const k of cut.keep ?? []) {
-      const { x: kx, y: ky, width: kw, height: kh } = k.rect;
-      if (x >= kx && x < kx + kw && y >= ky && y < ky + kh) keep = Math.max(keep, rules[k.where](r, g, b));
+  const keeps = cut.keep ?? [];
+  for (let y = y0; y < y1; y++) {
+    const rows = keeps.map((k) => (k.poly ? crossings(k.poly, y + 0.5) : undefined));
+    for (let x = x0; x < x1; x++) {
+      const inside = smooth(feather, -feather, sdf(x + 0.5, y + 0.5));
+      if (inside <= 0) continue;
+      const i = (y * width + x) * 4, r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+      let keep = 0;
+      keeps.forEach((k, j) => {
+        let within = 1;
+        if (k.rect) { const { x: kx, y: ky, width: kw, height: kh } = k.rect; within = x >= kx && x < kx + kw && y >= ky && y < ky + kh ? 1 : 0; }
+        if (rows[j]) within = Math.min(within, covered(rows[j]!, x));
+        if (within > 0) keep = Math.max(keep, within * rules[k.where](r, g, b));
+      });
+      pixels[i + 3] = Math.round(pixels[i + 3] * (1 - inside * (1 - keep)));
     }
-    pixels[i + 3] = Math.round(pixels[i + 3] * (1 - inside * (1 - keep)));
   }
 }

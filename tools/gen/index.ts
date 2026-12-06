@@ -75,9 +75,10 @@ function loadPlate(name: string): { file: string; folder: string; plate: PlateSc
   return { file, folder, plate: JSON.parse(readFileSync(file, 'utf8')) as PlateScene };
 }
 
-/** The painting a plate is built on: its first image layer. */
+/** The painting a plate is built on: the image layer with the window cut into it, else its first image layer (a separate view may lie under it). */
 function paintingOf(plate: PlateScene) {
-  return plate.layers.find((l): l is Extract<PlateLayer, { kind: 'image' }> => l.kind === 'image') ?? fail(`${plate.name} has no image layer`);
+  const images = plate.layers.filter((l): l is Extract<PlateLayer, { kind: 'image' }> => l.kind === 'image');
+  return images.find((l) => l.cut) ?? images[0] ?? fail(`${plate.name} has no image layer`);
 }
 
 /** Changes one layer's source and cycles in plate.json, leaving the rest of the file as it was written. */

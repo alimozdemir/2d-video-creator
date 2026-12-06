@@ -35,9 +35,11 @@ export interface Cut {
    * `warm` keeps reds, oranges and yellows (fairy lights, curtains, lamp glare),
    * `dark` keeps what is darker or more colorful than snow and sky (a sprig, a cup),
    * `colorful` only what is warmer or greener than a blue-white view, so dark strokes painted in the view go (a sprig against snow),
-   * `red` only strong reds and oranges, even in shadow (a sofa or curtain against a brown, lamplit town).
+   * `red` only strong reds and oranges, even in shadow (a sofa or curtain against a brown, lamplit town),
+   * `all` everything (a curtain traced as a `poly`, when its colors are also in the window frame that must go).
+   * A rule applies inside `rect`, or inside `poly` (any outline, in painting pixels).
    */
-  keep?: { rect: Rect; where: 'warm' | 'dark' | 'colorful' | 'red' }[];
+  keep?: { rect?: Rect; poly?: Point[]; where: 'warm' | 'dark' | 'colorful' | 'red' | 'all' }[];
 }
 
 /** Small motions of a region of the painting, by bending the picture. Keep amounts to one or two pixels. */

@@ -18,9 +18,11 @@ A strip comes from an image (`{ "image": "far.webp", "blend": 120 }`) or is pain
 
 ### Cutting the window out
 
-Generated paintings come flat, with the view painted into the window. `cut.hole` is the glass as a polygon with rounded corners. A window with glazing bars takes a list of polygons, one per pane, so the bars stay painted. Inside it, `keep` rules keep what hangs in front of the glass: `warm` for fairy lights, curtains and lamp glare, `dark` for a sprig or a cup, `colorful` for a sprig when the view behind it has dark strokes that must go, `red` for a red sofa or curtain in front of a brown, lamplit town. Hide the strip layers in the preview to see the hole.
+Generated paintings come flat, with the view painted into the window. `cut.hole` is the glass as a polygon with rounded corners. A window with glazing bars takes a list of polygons, one per pane, so the bars stay painted. Inside it, `keep` rules keep what hangs in front of the glass: `warm` for fairy lights, curtains and lamp glare, `dark` for a sprig or a cup, `colorful` for a sprig when the view behind it has dark strokes that must go, `red` for a red sofa or curtain in front of a brown, lamplit town. A rule applies inside a `rect`, or inside a `poly` (any outline); `all` keeps everything inside it, for a curtain or armchair traced along its black outline when its colors are also in the frame that must go. Hide the strip layers in the preview to see the hole.
 
-When only snow should move outside and the view itself stands still, the painting can be its own backdrop: the same image, clipped to the window, then the snow, then the painting with the panes cut out (see `plates/cat-bookshelfs-winter`).
+When only snow should move outside and the view itself stands still, the painting can be its own backdrop: the same image, clipped to the window, then the snow, then the painting with the panes cut out.
+
+When the painted glazing bars are crooked, or something outside (a street lamp) is painted over them, cut the whole opening instead (one convex polygon), keep what hangs in front of it with traced `poly` outlines, and rebuild what is behind: the view repainted by Flux without the window (`gen image` on a crop, "remove the frame, bars, curtains..."), then the snow, then the bars drawn as an even grid in the painting's colors, then the painting. `plates/cat-bookshelfs-winter` does this; its bars come from `gen/window.ts`.
 
 ### Effects for plates
 
