@@ -10,5 +10,5 @@
   "quality": "high",
   "raw": "gen/painting.png",
   "cost": 0.42,
-  "note": "Built by gen/bars.ts: gen/nobars.png (Flux, bars removed, $0.14) with balanced bars lifted from gen/pass2.png (Flux 4K repaint fixing the bow, 2 passes $0.28): vertical bar centred in the opening, transom on its perspective line, left jamb from pass2."
+  "note": "Built by gen/bars.ts: gen/nobars.png (Flux, bars removed, $0.14) with balanced bars lifted from gen/pass2.png (Flux 4K repaint fixing the bow, 2 passes $0.28): vertical bar centred in the opening, transom on its perspective line, left jamb from pass2. Then the mug was swapped for a ball of yarn by gen/yarn.ts (gen/yarn-b.png, Flux 1K, $0.015; gen/painting-mug.png is the painting before)."
 }

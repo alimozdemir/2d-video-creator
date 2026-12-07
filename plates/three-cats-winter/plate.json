@@ -2,15 +2,31 @@
   "kind": "plate",
   "name": "three-cats-winter",
   "title": "Three cats at the winter window",
-  "idea": "Three cats side by side on a window seat on a snowy Christmas night, watching the lamplit old town: they breathe, blink, flick an ear or the tip of a tail, while the oil lamp and the candle flicker and the street lanterns glow.",
+  "idea": "Three cats side by side on a window seat on a snowy Christmas night, a ball of green yarn beside them, watching snow fall over the lamplit old town: they breathe, blink, flick an ear or the tip of a tail, while the oil lamp and the candle flicker and the street lanterns glow.",
   "type": "interior",
   "loopSeconds": 60,
   "size": { "width": 1920, "height": 1080 },
   "frame": { "x": 0, "y": 0, "width": 5333, "height": 2999.8125 },
   "layers": [
     {
-      "id": "painting", "kind": "image", "image": "painting.png",
-      "prompt": "Flux 4K repaint of references/three-cat-view-winter.png with the bow fixed; glazing bars rebuilt balanced by gen/bars.ts.",
+      "id": "view", "kind": "image", "image": "view.webp", "at": [960, 0],
+      "prompt": "The town through the window with no falling snow: a Flux repaint of the painting (gen/view.png), cropped by gen/split.ts."
+    },
+    {
+      "id": "snow-far", "kind": "fx",
+      "fx": [
+        { "type": "drift", "rect": { "x": 990, "y": 0, "width": 4080, "height": 2580 }, "count": 650, "radius": [5, 9], "fall": 3, "drift": 1, "color": "#e6eaff", "opacity": 0.7, "seed": 3 }
+      ]
+    },
+    {
+      "id": "snow-near", "kind": "fx",
+      "fx": [
+        { "type": "drift", "rect": { "x": 990, "y": 0, "width": 4080, "height": 2580 }, "count": 300, "radius": [9, 17], "fall": 4, "drift": 1, "color": "#fff0dc", "opacity": 0.9, "seed": 6 }
+      ]
+    },
+    {
+      "id": "painting", "kind": "image", "image": "foreground.webp",
+      "prompt": "Flux 4K repaint of references/three-cat-view-winter.png with the bow fixed, glazing bars rebuilt balanced (gen/bars.ts), the mug swapped for yarn (gen/yarn.ts); the glass made see-through by gen/split.ts.",
       "warps": [
         { "kind": "lift", "at": [1390, 2180], "radius": [300, 250], "amount": 5, "cycles": 24 },
         { "kind": "lift", "at": [2030, 2290], "radius": [280, 240], "amount": 5, "cycles": 27, "offset": 0.35 },

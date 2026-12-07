@@ -24,6 +24,8 @@ When only snow should move outside and the view itself stands still, the paintin
 
 When the painted glazing bars are crooked, or something outside (a street lamp) is painted over them, cut the whole opening instead (one convex polygon), keep what hangs in front of it with traced `poly` outlines, and rebuild what is behind: the view repainted by Flux without the window (`gen image` on a crop, "remove the frame, bars, curtains..."), then the snow, then the bars drawn as an even grid in the painting's colors, then the painting. `plates/cat-bookshelfs-winter` does this; its bars come from `gen/window.ts`.
 
+When figures sit in front of the glass with fine outlines (cats with ears and whiskers), let the model draw the mask instead of tracing it: one repaint with the view behind the glass painted flat green (the cut is where it is green, grown by 2 px so outlines stay whole), one with the falling snow removed (the view behind). `plates/three-cats-winter/gen/split.ts` turns them into `view.webp` and `foreground.webp`; snow falls between the two.
+
 ### Effects for plates
 
 | Effect | |
