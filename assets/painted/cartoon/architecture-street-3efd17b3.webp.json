@@ -1,0 +1,62 @@
+{
+  "art": "cartoon",
+  "asset": "architecture/street",
+  "params": {
+    "seed": 4,
+    "rows": [
+      [
+        327,
+        0,
+        243
+      ],
+      [
+        322,
+        76,
+        213
+      ],
+      [
+        321,
+        130,
+        187
+      ],
+      [
+        356,
+        184,
+        162
+      ],
+      [
+        391,
+        238,
+        136
+      ],
+      [
+        475,
+        292,
+        111
+      ],
+      [
+        531,
+        346,
+        86
+      ],
+      [
+        664,
+        400,
+        60
+      ]
+    ]
+  },
+  "theme": "pastel",
+  "omit": [],
+  "quality": "low",
+  "resolution": "1K",
+  "aspect": "2:1",
+  "tiles": 2,
+  "model": "black-forest-labs/flux-3-1-image",
+  "prompt": "Image 1 is a flat vector drawing of a snowy cobbled street running away into the distance, on a plain flat blue background. Redraw it as a background from a 1940s hand-drawn animated cartoon series: confident black ink outlines of even weight around every shape, flat solid fills of color like painted animation cels, shadows as one flat darker shape with a hard edge, simple stylized shapes, slightly wobbly hand-inked lines, a limited, slightly faded vintage palette. It must look like a frame from an old 2D animated film. Not realistic, and not a painting: no oil paint, no watercolor, no gouache texture, no brush strokes, no gradients, no grain, no photographic light. Keep the drawing exactly as it is: the same outline, size and position, every part and detail (windows, doors, signs, ornaments, stones, snow) in its place and at its size, the same colors and the same night light. Add nothing and remove nothing. Draw no letters or words. Leave the plain flat blue background around it as it is, with nothing painted on it.",
+  "cost": 0.015,
+  "made": "2026-12-07T13:17:28.479Z",
+  "scenes": [
+    "gamla-stan-rink"
+  ]
+}

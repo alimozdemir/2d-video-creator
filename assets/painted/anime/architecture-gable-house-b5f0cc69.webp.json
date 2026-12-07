@@ -1,0 +1,33 @@
+{
+  "art": "anime",
+  "asset": "architecture/gable-house",
+  "params": {
+    "lit": 0.7,
+    "width": 320,
+    "facade": 1,
+    "gable": "mansard",
+    "quoins": false,
+    "seed": 18,
+    "floorHeight": 196,
+    "side": "left",
+    "vanish": [
+      -1042,
+      794
+    ],
+    "recede": 0.111,
+    "sideBays": 1,
+    "sideShop": false
+  },
+  "theme": "pastel",
+  "omit": [],
+  "quality": "low",
+  "resolution": "1K",
+  "aspect": "1:2",
+  "model": "black-forest-labs/flux-3-1-image",
+  "prompt": "Image 1 is a flat vector drawing of a narrow old plastered town house with a decorated gable, seen from the front, on a plain flat blue background. Repaint it as a hand-painted background from a classic Japanese animated feature film: clean poster-color (gouache) painting with soft, smooth color washes and gentle gradients, a few loose brush marks on plaster, stone and snow, slightly rounded hand-drawn edges, soft cel-style shadows, luminous warm lamplight glowing in the lit windows against a calm blue winter night. Clean and airy, not gritty: no grain, no grime, no noise, no cracks. Keep the drawing exactly as it is: the same outline, size and position, every window, door, sign, chimney, ornament and snow ledge in its place, any lettering unchanged, the same colors and the same night light. Add nothing and remove nothing. Leave the plain flat blue background around it as it is, with nothing painted on it.",
+  "cost": 0.0075,
+  "made": "2026-12-07T08:43:45.655Z",
+  "scenes": [
+    "gamla-stan-rink"
+  ]
+}

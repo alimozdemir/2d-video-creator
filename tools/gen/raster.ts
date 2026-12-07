@@ -39,9 +39,9 @@ export function read(source: string | Buffer, to?: { width?: number; height?: nu
   }
 }
 
-/** Writes .png or .webp (with alpha). */
-export function write(r: Raster, file: string): void {
-  const codec = file.endsWith('.webp') ? ['-c:v', 'libwebp', '-lossless', '1', '-quality', '80', '-pix_fmt', 'bgra'] : ['-pix_fmt', 'rgba'];
+/** Writes .png or .webp (with alpha). `lossy` (0..100) makes a smaller .webp, for paintings that need no exact pixels. */
+export function write(r: Raster, file: string, { lossy }: { lossy?: number } = {}): void {
+  const codec = file.endsWith('.webp') ? ['-c:v', 'libwebp', ...(lossy ? ['-lossless', '0', '-quality', String(lossy), '-alpha_quality', '100'] : ['-lossless', '1', '-quality', '80']), '-pix_fmt', lossy ? 'yuva420p' : 'bgra'] : ['-pix_fmt', 'rgba'];
   run(ffmpeg, ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${r.width}x${r.height}`, '-i', '-', ...codec, '-frames:v', '1', file], Buffer.from(r.data.buffer, r.data.byteOffset, r.data.length));
 }
 
@@ -112,4 +112,40 @@ export function loopEnds(r: Raster, blend: number): Raster {
     for (let c = 0; c < 4; c++) data[o + c] = r.data[b + c] * (1 - f) + r.data[a + c] * f;
   }
   return { width, height: r.height, data };
+}
+
+/** Places `r` in the middle of a larger canvas filled with `color`. */
+export function pad(r: Raster, width: number, height: number, color: [number, number, number]): { raster: Raster; x: number; y: number } {
+  const x = Math.floor((width - r.width) / 2), y = Math.floor((height - r.height) / 2), data = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < data.length; i += 4) data.set([...color, 255], i);
+  for (let j = 0; j < r.height; j++) data.set(r.data.subarray(j * r.width * 4, (j + 1) * r.width * 4), ((y + j) * width + x) * 4);
+  return { raster: { width, height, data }, x, y };
+}
+
+/**
+ * Grows the colors of the opaque pixels `px` pixels out into the see-through ones, and makes those opaque.
+ * For a picture that is used through someone else's alpha: where the two outlines differ a little, it shows color, not backdrop.
+ */
+export function bleed(r: Raster, px: number): Raster {
+  const { width: w, height: h } = r, out = new Uint8ClampedArray(r.data);
+  let filled = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) filled[i] = out[i * 4 + 3] >= 128 ? 1 : 0;
+  for (let i = 0; i < w * h; i++) if (filled[i]) out[i * 4 + 3] = 255;
+  for (let pass = 0; pass < px; pass++) {
+    const next = filled.slice();
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (filled[i]) continue;
+      let n = 0, rr = 0, gg = 0, bb = 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const X = x + dx, Y = y + dy;
+        if (X < 0 || Y < 0 || X >= w || Y >= h || !filled[Y * w + X]) continue;
+        const j = (Y * w + X) * 4;
+        rr += out[j]; gg += out[j + 1]; bb += out[j + 2]; n++;
+      }
+      if (n) { out.set([rr / n, gg / n, bb / n, 255], i * 4); next[i] = 1; }
+    }
+    filled = next;
+  }
+  return { width: w, height: h, data: out };
 }

@@ -135,5 +135,6 @@ export function lettering(text: string, cx: number, y: number, height: number, c
   const x0 = cx - (text.length * 5.6 - 1.6) * u * 0.5;
   const data = [...text].map((c, i) => (GLYPHS[c] ?? '').split('|').filter(Boolean).map((seg) =>
     'M' + seg.split(' ').map((p) => p.split(',').map(Number)).map(([px, py]) => d`${x0 + (i * 5.6 + px) * u} ${y + py * u}`).join('L')).join('')).join('');
-  return line(data, color, u * 1.15);
+  // marked, so a painted art can leave names out of the picture the model repaints (engine/paint.ts)
+  return line(data, color, u * 1.15, { 'data-lettering': 'true' });
 }

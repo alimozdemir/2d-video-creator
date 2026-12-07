@@ -1,0 +1,18 @@
+{
+  "art": "cartoon",
+  "asset": "props/snowman",
+  "params": {},
+  "theme": "pastel",
+  "omit": [],
+  "quality": "low",
+  "resolution": "1K",
+  "aspect": "4:5",
+  "tiles": 1,
+  "model": "black-forest-labs/flux-3-1-image",
+  "prompt": "Image 1 is a flat vector drawing of a snowman with a hat and scarf, on a plain flat blue background. Redraw it as a background from a 1940s hand-drawn animated cartoon series: confident black ink outlines of even weight around every shape, flat solid fills of color like painted animation cels, shadows as one flat darker shape with a hard edge, simple stylized shapes, slightly wobbly hand-inked lines, a limited, slightly faded vintage palette. It must look like a frame from an old 2D animated film. Not realistic, and not a painting: no oil paint, no watercolor, no gouache texture, no brush strokes, no gradients, no grain, no photographic light. Keep the drawing exactly as it is: the same outline, size and position, every part and detail (windows, doors, signs, ornaments, stones, snow) in its place and at its size, any lettering unchanged, the same colors and the same night light. Add nothing and remove nothing. Leave the plain flat blue background around it as it is, with nothing painted on it.",
+  "cost": 0.0075,
+  "made": "2026-12-07T11:06:02.700Z",
+  "scenes": [
+    "gamla-stan-christmas"
+  ]
+}

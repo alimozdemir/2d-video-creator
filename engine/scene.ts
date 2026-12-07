@@ -3,6 +3,7 @@ import { createFx, type FxInstance } from '../fx/index.ts';
 import { tileNoise } from '../fx/shared.ts';
 import type { StyleTokens } from '../styles/schema.ts';
 import { loadTokens, renderAsset, sliceAsset } from './assets.ts';
+import { keepDrawn, paintSlices, type OnPaint } from './paint.ts';
 import { reachPose } from './arm.ts';
 import { createFinish, grainFrame } from './finish.ts';
 import { filters } from '../styles/filters/index.ts';
@@ -50,10 +51,13 @@ export interface LoadedScene {
   dispose(): void;
 }
 
-export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, { pixelRatio = 1, detail = 1 } = {}): Promise<LoadedScene> {
+export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, { pixelRatio = 1, detail = 1, onPaint }: { pixelRatio?: number; detail?: number; onPaint?: OnPaint } = {}): Promise<LoadedScene> {
   // a round trip through JSON keeps scene configs honest: plain data only
   const config: SceneConfig = JSON.parse(JSON.stringify(source));
   const tokens = await loadTokens(config.style, config.theme, config.filter, config.people);
+  // painted art is made from the drawing in plain colors, so one painting serves every filter
+  let plain: Promise<StyleTokens> | undefined;
+  const plainTokens = () => (plain ??= loadTokens(config.style, config.theme, undefined, config.people));
   const { width, height } = config.size;
   const viewW = config.camera.width, viewH = (viewW * height) / width;
   checkConfig(config);
@@ -90,7 +94,7 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
     .map((entry, i) => ({ ...entry, layer: config.layers.findIndex((l) => l.id === entry.item.layer), z: entry.item.z ?? (entry.fx ? 1000 : 0), i }))
     .sort((a, b) => a.layer - b.layer || a.z - b.z || a.i - b.i);
   let order = 0;
-  const build = await Promise.all(items.map((entry) => entry.fx ? null : place(entry.item as Placement, config, tokens, pixelsPerUnit)));
+  const build = await Promise.all(items.map((entry) => entry.fx ? null : place(entry.item as Placement, config, tokens, pixelsPerUnit, plainTokens, onPaint)));
   items.forEach((entry, i) => {
     const { group } = layerOf(entry.item.layer);
     if (entry.fx) {
@@ -185,12 +189,15 @@ export async function loadScene(canvas: HTMLCanvasElement, source: SceneConfig, 
   };
 }
 
-async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pixelsPerUnit: number) {
+async function place(p: Placement, config: SceneConfig, tokens: StyleTokens, pixelsPerUnit: number, plainTokens: () => Promise<StyleTokens>, onPaint?: OnPaint) {
   const motions = p.motions ?? [], scale = p.scale ?? 1;
   const art = await renderAsset(config.style, p.asset, p.params, tokens);
   const paws = p.travel?.paws, lively = paws || motions.some((m) => m.kind === 'stand');
-  const { parts, slices } = await sliceAsset(art, new Set([...(lively ? animalParts(art) : []), ...(paws ? vehicleParts(art) : []), ...motions.flatMap((m) => m.kind === 'reach' ? limbParts(m.part) : [m.part]), ...(p.travel?.gait ? GAIT_PARTS.concat(art.includes('data-rig="skirt"') ? 'skirt' : []) : [])]), pixelsPerUnit * scale, p)
+  const { parts, slices } = await sliceAsset(art, new Set([...(lively ? animalParts(art) : []), ...(paws ? vehicleParts(art) : []), ...motions.flatMap((m) => m.kind === 'reach' ? limbParts(m.part) : [m.part]), ...(p.travel?.gait ? GAIT_PARTS.concat(art.includes('data-rig="skirt"') ? 'skirt' : []) : []), ...keepDrawn(config, p.asset, art)]), pixelsPerUnit * scale, p)
     .catch((e: Error) => fail(`${p.asset}: ${e.message}`));
+  if (config.art && config.art !== 'drawn') {
+    await paintSlices({ art: config.art, asset: p.asset, params: p.params ?? {}, theme: config.theme ?? 'pastel', hide: p.hide }, art, async () => renderAsset(config.style, p.asset, p.params, await plainTokens()), slices, onPaint);
+  }
   const object = new Group();
   object.position.set(p.x, p.y, 0);
   object.scale.set(p.flip ? -scale : scale, scale, 1);

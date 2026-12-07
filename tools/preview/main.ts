@@ -8,6 +8,7 @@ import { activeStyles } from '../../styles/active.ts';
 import { peopleNames, peopleStyles, type PeopleName } from '../../styles/people.ts';
 import { themeNames, themes, type ThemeName } from '../../styles/themes.ts';
 import { filterNames, filters, type FilterName } from '../../styles/filters/index.ts';
+import { artNames, artStyles, type ArtName } from '../../styles/art.ts';
 import { findPops } from './pops.ts';
 import { checkSeam, type Finding } from './seam.ts';
 import { capture } from './capture.ts';
@@ -33,7 +34,7 @@ const plates = new Map(Object.entries(plateFiles).map(([path, f]) => [f.default.
 const plateShell = (p: PlateScene): SceneConfig => ({ name: p.name, style: '2d', type: p.type, filter: p.filter, loopSeconds: p.loopSeconds, size: p.size, camera: { width: p.frame.width, drift: { x: 0, y: 0, cyclesX: 1, cyclesY: 1 } }, layers: [], placements: [], fx: [] });
 const scenes = [...written, ...Object.values(scenarios).map((f) => compose(f.default).scene), ...[...plates.values()].map(({ plate }) => plateShell(plate))];
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const picker = $<HTMLSelectElement>('scene'), peoplePicker = $<HTMLSelectElement>('people'), themePicker = $<HTMLSelectElement>('theme'), filterPicker = $<HTMLSelectElement>('filter'), slider = $<HTMLInputElement>('time'), play = $<HTMLButtonElement>('play'), message = $('message');
+const picker = $<HTMLSelectElement>('scene'), peoplePicker = $<HTMLSelectElement>('people'), themePicker = $<HTMLSelectElement>('theme'), filterPicker = $<HTMLSelectElement>('filter'), artPicker = $<HTMLSelectElement>('art'), slider = $<HTMLInputElement>('time'), play = $<HTMLButtonElement>('play'), message = $('message');
 const query = new URLSearchParams(location.search);
 document.body.classList.toggle('render', query.has('render'));
 
@@ -80,7 +81,7 @@ function inspect(canvas: HTMLCanvasElement) {
 }
 
 async function open(source: SceneConfig) {
-  const config: SceneConfig = { ...source, people: (peoplePicker.value || source.people) as PeopleName | undefined, theme: (themePicker.value || source.theme) as ThemeName | undefined, filter: (filterPicker.value || source.filter) as FilterName | undefined };
+  const config: SceneConfig = { ...source, people: (peoplePicker.value || source.people) as PeopleName | undefined, theme: (themePicker.value || source.theme) as ThemeName | undefined, filter: (filterPicker.value || source.filter) as FilterName | undefined, art: (artPicker.value || source.art) as ArtName | undefined };
   window.ready = false;
   message.textContent = 'Loading…';
   setPlaying(false);
@@ -92,9 +93,11 @@ async function open(source: SceneConfig) {
   $('canvas').replaceWith(canvas);
   try {
     const painted = plates.get(config.name), options = { pixelRatio: Number(query.get('scale') ?? 1), detail };
+    // for npm run paint: every placement that wants a painting is sent to the tool
+    const onPaint = query.has('collect') ? async (request: object) => { await fetch('/__paint', { method: 'POST', body: JSON.stringify(request) }); } : undefined;
     const loaded = painted
       ? await loadPlate(canvas, { ...painted.plate, filter: config.filter }, { ...options, url: (file) => plateImages[painted.folder + file] ?? fail(`${config.name}: there is no file ${file} next to plate.json`) })
-      : await loadScene(canvas, config, options);
+      : await loadScene(canvas, config, { ...options, onPaint });
     if (!query.has('render')) canvas.style.cssText = `aspect-ratio:${config.size.width}/${config.size.height}`;
     current = loaded;
     const [x, y, zoom] = query.has('view') ? query.get('view')!.split(',').map(Number) : [view.x, view.y || 1, view.zoom];
@@ -202,7 +205,7 @@ $('next').onclick = () => step(1);
 document.onkeydown = (e) => { if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); };
 // reload with finer textures, so a close-up shows the drawing and not the blur
 $('sharp').onclick = () => { if (current) { detail = Math.min(4, Math.max(1, Math.ceil(view.zoom))); void open(scenes.find((s) => s.name === picker.value)!); } };
-for (const [key, menu, names, label] of [['people', peoplePicker, peopleNames, (n: string) => peopleStyles[n as PeopleName].label], ['theme', themePicker, themeNames, (n: string) => themes[n as ThemeName].label], ['filter', filterPicker, filterNames, (n: string) => filters[n as FilterName].label]] as const) {
+for (const [key, menu, names, label] of [['people', peoplePicker, peopleNames, (n: string) => peopleStyles[n as PeopleName].label], ['theme', themePicker, themeNames, (n: string) => themes[n as ThemeName].label], ['filter', filterPicker, filterNames, (n: string) => filters[n as FilterName].label], ['art', artPicker, artNames, (n: string) => artStyles[n as ArtName].label]] as const) {
   menu.replaceChildren(new Option('as the scene says', ''), ...names.map((n) => new Option(label(n), n)));
   menu.value = query.get(key) ?? '';
   if (query.get(key) && !menu.value) console.error(`Error: there is no ${key} "${query.get(key)}". Choices: ${names.join(', ')}`);

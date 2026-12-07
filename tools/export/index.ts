@@ -1,6 +1,6 @@
 /**
  * Turns a scene into a video with quiet ambience: wind and bells, made from the scene itself.
- *   npm run export -- <scene> [--minutes 60] [--no-audio] [--volume -3] [--fps 30] [--crf 18] [--theme 1900s] [--filter 1970s] [--people storybook]
+ *   npm run export -- <scene> [--minutes 60] [--no-audio] [--volume -3] [--fps 30] [--crf 18] [--theme 1900s] [--filter 1970s] [--people storybook] [--art anime]
  * writes videos/<scene>/<scene>.mp4, thumbnail.jpg and description.txt.
  *
  * Headless Chrome draws one loop frame by frame and sends the pixels here, ffmpeg encodes them once,
@@ -13,20 +13,20 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { capture, run } from './capture.ts';
 
-const usage = 'npm run export -- <scene> [--minutes 60] [--no-audio] [--volume -3] [--fps 30] [--crf 18] [--audio-loop 300] [--thumbnail 22] [--theme 1900s] [--filter 1970s] [--people storybook]';
+const usage = 'npm run export -- <scene> [--minutes 60] [--no-audio] [--volume -3] [--fps 30] [--crf 18] [--audio-loop 300] [--thumbnail 22] [--theme 1900s] [--filter 1970s] [--people storybook] [--art anime]';
 const { values: args, positionals: [scene] } = parseArgs({
   allowPositionals: true, allowNegative: true,
   options: {
     minutes: { type: 'string', default: '60' }, fps: { type: 'string', default: '30' }, crf: { type: 'string', default: '18' },
     audio: { type: 'boolean', default: true }, volume: { type: 'string', default: '0' }, 'audio-loop': { type: 'string', default: '300' },
-    thumbnail: { type: 'string', default: '22' }, theme: { type: 'string' }, filter: { type: 'string' }, people: { type: 'string' },
+    thumbnail: { type: 'string', default: '22' }, theme: { type: 'string' }, filter: { type: 'string' }, people: { type: 'string' }, art: { type: 'string' },
   },
 });
 if (!scene) { console.error(usage); process.exit(1); }
 const minutes = Number(args.minutes), fps = Number(args.fps), volume = Number(args.volume);
 if (!(minutes > 0) || !(fps > 0) || !Number.isFinite(volume)) { console.error(usage); process.exit(1); }
 
-const variant = [args.people, args.theme, args.filter].filter(Boolean).join('-');
+const variant = [args.people, args.theme, args.filter, args.art].filter(Boolean).join('-');
 const name = variant ? `${scene}-${variant}` : scene;
 const out = fileURLToPath(new URL(`../../videos/${name}/`, import.meta.url));
 const work = mkdtempSync(join(tmpdir(), 'export-'));
@@ -35,7 +35,7 @@ mkdirSync(out, { recursive: true });
 const audioSeconds = args.audio ? Math.min(Number(args['audio-loop']), minutes * 60) : 0;
 
 try {
-  const info = await capture({ scene, fps, crf: args.crf, audioSeconds, volume, theme: args.theme, filter: args.filter, people: args.people, dir: work });
+  const info = await capture({ scene, fps, crf: args.crf, audioSeconds, volume, theme: args.theme, filter: args.filter, people: args.people, art: args.art, dir: work });
   const { loopFile, audioFile, layers, seamProblems } = info;
   const video = join(out, `${name}.mp4`), seconds = Math.round(minutes * 60);
   const sound = !!audioFile;

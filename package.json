@@ -10,6 +10,7 @@
     "scenario": "node tools/scenario/index.ts",
     "plate": "node tools/plate/index.ts",
     "gen": "node tools/gen/index.ts",
+    "paint": "node tools/paint/index.ts",
     "look": "node tools/look/index.ts",
     "export": "node tools/export/index.ts",
     "music": "node tools/music/index.ts",

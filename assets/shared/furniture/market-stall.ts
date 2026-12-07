@@ -21,7 +21,7 @@ export function marketStallArt(t: StyleTokens) {
     const W = p.width, L = -W / 2;
 
     let back = rect(L + 8, EAVES, W - 16, -EAVES, m.wood.shade) + times((W - 16) / 20, (i) => line(d`M${L + 8 + i * 20} ${EAVES}V0`, m.woodDark.base, 1.6));
-    back += ellipse(0, EAVES + 30, W * 0.46, 84, t.color.glow, { opacity: o.glow }) + ellipse(0, EAVES + 24, W * 0.3, 52, t.color.windowLit, { opacity: o.glow });
+    back += rig('glow', [0, EAVES + 30], ellipse(0, EAVES + 30, W * 0.46, 84, t.color.glow, { opacity: o.glow }) + ellipse(0, EAVES + 24, W * 0.3, 52, t.color.windowLit, { opacity: o.glow }));
     for (const y of [EAVES + 62, EAVES + 98]) {
       back += rect(L + 16, y, W - 32, 5, m.wood.light) + rect(L + 16, y + 5, W - 32, 3, m.woodDark.shade);
       let x = L + 20;

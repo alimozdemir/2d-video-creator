@@ -62,7 +62,7 @@ export interface CaptureOptions {
   /** Seconds of ambience to synthesize; 0 for none. */
   audioSeconds: number;
   volume: number;
-  theme?: string; filter?: string; people?: string;
+  theme?: string; filter?: string; people?: string; art?: string;
   /** Where loop.mp4 and audio.wav go. */
   dir: string;
 }
@@ -160,7 +160,7 @@ export async function capture(o: CaptureOptions): Promise<Captured> {
   const port = (server.httpServer!.address() as { port: number }).port;
   const query = new URLSearchParams({ render: '1', scene, capture: '1', fps: String(fps), audio: String(o.audioSeconds), volume: String(o.volume) });
   if (o.scale && o.scale !== 1) query.set('scale', String(o.scale));
-  for (const key of ['people', 'theme', 'filter'] as const) if (o[key]) query.set(key, o[key]!);
+  for (const key of ['people', 'theme', 'filter', 'art'] as const) if (o[key]) query.set(key, o[key]!);
 
   const profile = mkdtempSync(join(tmpdir(), 'export-chrome-'));
   const browser = spawn(chrome, ['--headless', '--hide-scrollbars', '--enable-unsafe-swiftshader', ...(process.env.EXPORT_GPU ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : []), '--window-size=1920,1080',

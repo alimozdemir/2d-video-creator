@@ -1,0 +1,24 @@
+{
+  "art": "cartoon",
+  "asset": "furniture/market-stall",
+  "params": {
+    "goods": "cookies",
+    "sign": "PEPPARKAKOR",
+    "seed": 5,
+    "width": 320,
+    "part": "front"
+  },
+  "theme": "pastel",
+  "omit": [],
+  "quality": "low",
+  "resolution": "1K",
+  "aspect": "5:4",
+  "tiles": 1,
+  "model": "black-forest-labs/flux-3-1-image",
+  "prompt": "Image 1 is a flat vector drawing of a wooden Christmas market stall with a sign board and goods on its shelves, on a plain flat blue background. Redraw it as a background from a 1940s hand-drawn animated cartoon series: confident black ink outlines of even weight around every shape, flat solid fills of color like painted animation cels, shadows as one flat darker shape with a hard edge, simple stylized shapes, slightly wobbly hand-inked lines, a limited, slightly faded vintage palette. It must look like a frame from an old 2D animated film. Not realistic, and not a painting: no oil paint, no watercolor, no gouache texture, no brush strokes, no gradients, no grain, no photographic light. Keep its outline, size and position, and the big parts where they are: the roof, the sign board, the posts, the shelves and the counter. Redraw everything on them freely as simple cartoon shapes: the goods, jars, bottles and hanging things need not match the drawing one by one. Leave the sign board blank, with no letters or words. The same colors and the same night light. Add nothing outside its outline. Leave the plain flat blue background around it as it is, with nothing painted on it.",
+  "cost": 0.0075,
+  "made": "2026-12-07T12:46:50.975Z",
+  "scenes": [
+    "gamla-stan-christmas"
+  ]
+}

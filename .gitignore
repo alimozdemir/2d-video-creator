@@ -15,3 +15,6 @@ plates/*/gen/
 # songs for npm run music (licensed audio, kept out of git)
 music/*
 !music/README.md
+
+# raw image-model answers and replaced paintings of npm run paint
+assets/painted/*/gen/

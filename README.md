@@ -23,6 +23,7 @@ Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a fi
 | `/new-scene …` in Claude Code | Writes a new scene from your description, see [docs/SCENARIOS.md](docs/SCENARIOS.md) |
 | `/new-plate …` in Claude Code | Builds a painted scene with Claude: from a painting you give it, or from an idea (it generates the painting), see [docs/PLATES.md](docs/PLATES.md) |
 | `npm run gen -- image` / `strip` / `layer` | Generates pictures with an image model through OpenRouter (Flux 3.1): new paintings, edits and combinations, window strips, layers. Needs `OPENROUTER_API_KEY` in `.env` (see `.env.example`) |
+| `npm run paint -- <scene>` | Paints the buildings of a scene with Flux for `--art anime` or `--art cartoon` (1940s cartoon), as cheap drafts first, see [docs/ART.md](docs/ART.md) |
 | `npm run plate -- grid <image>` / `prompts <name>` | Pixel grid to read coordinates off a painting; the image prompts of a plate |
 | `npm run scenario` | The scenario tool behind it: brief, checks, unattended batches |
 | `npm run look -- <scene>` | Pictures, close-ups and motion checks of a scene |
@@ -42,6 +43,7 @@ Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a fi
 | `assets/animals/` | Horse, carriage and six kinds of dogs (two of them poodles), painted like the people |
 | `styles/themes.ts`, `assets/eras/` | Four themes that change shapes and clothes: pastel, 1900s, 1950s, 1990s |
 | `styles/filters/` | Ten filters that change colors and picture quality |
+| `styles/art.ts`, `engine/paint.ts`, `assets/painted/` | Painted art: which assets Flux repaints, how the paintings are laid over the drawings, the paintings and their quality list (`QUALITY.md`) |
 | `assets/shared/` | The drawings. `assets/<style>/` binds them to a style |
 | `engine/` | Loading, layers, rig, motion, walking (`gait.ts`), animals (`quadruped.ts`, `animals.ts`), wheels (`vehicle.ts`), leashes and reins (`rope.ts`, `ties.ts`), arms (`arm.ts`), skaters and other turning people (`figure-*.ts`) |
 | `fx/` | Snow, rain, steam, light, fog and more |
@@ -62,6 +64,7 @@ Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a fi
 - [People: how they are painted](docs/PEOPLE.md)
 - [Themes: what things look like](docs/THEMES.md)
 - [Filters: colors and film effects](docs/FILTERS.md)
+- [Art: drawn or painted by Flux](docs/ART.md)
 - [Writing scenes with an LLM](docs/SCENARIOS.md)
 - [Painted scenes](docs/PLATES.md)
 - [Music videos](docs/MUSIC.md)
@@ -70,7 +73,7 @@ Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a fi
 
 `window.renderFrame(t)` draws the scene as a pure function of `t` seconds, and `window.ready` turns true when everything is loaded.
 There are no clocks or unseeded random numbers in scene logic, and t = loop length looks exactly like t = 0.
-`?render=1` shows the bare frame, `?t=12.5` picks a moment, `?theme=1900s` a theme, `?filter=vintage` a filter, `?people=storybook` the other kind of people, `?view=x,y,zoom&detail=3` gives a sharp close-up.
+`?render=1` shows the bare frame, `?t=12.5` picks a moment, `?theme=1900s` a theme, `?filter=vintage` a filter, `?people=storybook` the other kind of people, `?art=anime` or `?art=cartoon` painted buildings, `?view=x,y,zoom&detail=3` gives a sharp close-up.
 
 ## Phases
 

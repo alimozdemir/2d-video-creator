@@ -4,6 +4,7 @@ import type { StyleName } from '../styles/active.ts';
 import type { PeopleName } from '../styles/people.ts';
 import type { ThemeName } from '../styles/themes.ts';
 import type { FilterName } from '../styles/filters/index.ts';
+import type { ArtName } from '../styles/art.ts';
 
 /** Path to a color in the style's tokens, e.g. `color.rain` or `material.snow.light`. */
 export type ColorRole = string;
@@ -105,6 +106,8 @@ export interface SceneConfig {
   people?: PeopleName;
   /** Colors and picture quality, see styles/filters/. Default none. Any scene works in any theme with any filter. */
   filter?: FilterName;
+  /** Drawn from the SVG (default), or painted over by an image model where a painting exists, see docs/ART.md. */
+  art?: ArtName;
   type: 'interior' | 'exterior';
   loopSeconds: number;
   size: { width: number; height: number };
