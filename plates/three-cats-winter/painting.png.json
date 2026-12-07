@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T19:02:11.764Z",
+  "prompt": "Image 1 is a painting. Keep it exactly the same picture with the exact same framing, detail and resolution: do not zoom, crop or shift anything. One correction only, to the wooden window: the horizontal wooden bar across the window must be ONE single straight bar at ONE height. In image 1 the bar in the narrow left pane (left of the vertical bar, above the gray cat's head) sits lower than the long bar on the right; move that left piece up so it lines up exactly with the right bar and they form one continuous, perfectly level bar running from the left window frame through the vertical bar to the right window frame, same thickness, with the same thin line of snow on its top. Paint the snowy houses behind where the old lower piece was. The vertical bar is one single straight wooden bar of the same thickness as the horizontal bar. Everything else stays exactly as in image 1: the three cats and the white cat's red collar with its bow at the front, the lamp, mug, books, blanket, candle, holly, curtain, tree, town, street lamps, falling snow, colors and light. No text, no watermark.",
+  "refs": [
+    "gen/pass1-ref.jpg"
+  ],
+  "aspect": "16:9",
+  "resolution": "4K",
+  "quality": "high",
+  "raw": "gen/painting.png",
+  "cost": 0.42,
+  "note": "Built by gen/bars.ts: gen/nobars.png (Flux, bars removed, $0.14) with balanced bars lifted from gen/pass2.png (Flux 4K repaint fixing the bow, 2 passes $0.28): vertical bar centred in the opening, transom on its perspective line, left jamb from pass2."
+}

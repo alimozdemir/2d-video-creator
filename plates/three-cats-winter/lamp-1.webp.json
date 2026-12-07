@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T19:18:18.463Z",
+  "prompt": "Image 1 is a crop of an anime-style painting: the flame of an oil lamp inside its glass chimney, glowing warm. Redraw it as another drawing of a hand-drawn anime flame cycle: the same flame, same size and the same golden colors and glow, but drawn at a different moment:  the flame leans a little to the left and its tip is a bit thinner. The glass, the brass, the wick, the wax and everything outside the flame stay exactly the same. Everything else stays exactly the same and in exactly the same place: same flat cel-shaded painterly anime style, same colors, same black outlines, same fur texture. Keep the exact framing, no zoom, no shift. No text.",
+  "refs": [
+    "../gen/lamp-ref.jpg"
+  ],
+  "aspect": "1:1",
+  "resolution": "1K",
+  "quality": "high",
+  "fit": "plates/three-cats-winter/gen/lamp-ref.jpg",
+  "raw": "gen/lamp-1.png",
+  "cost": 0.015
+}

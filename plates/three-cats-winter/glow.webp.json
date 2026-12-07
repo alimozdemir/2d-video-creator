@@ -1,0 +1,12 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T19:28:58.480Z",
+  "prompt": "Image 1 is a painting. Make every light in it glow brighter and warmer: the oil lamp's flame and its glass chimney, the candle flame, the three street lanterns outside the window and the lit windows of the houses shine brighter, with a soft warm bloom around each. Nothing moves, nothing else changes: the cats, the room, the snow and the sky stay as they are.\nKeep the painting's exact framing, perspective, style and light: everything that is not asked to change stays where it is.",
+  "refs": [
+    "painting.png"
+  ],
+  "aspect": "16:9",
+  "resolution": "2K",
+  "raw": "gen/glow.png",
+  "cost": 0.03
+}

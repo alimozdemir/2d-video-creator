@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T19:18:02.893Z",
+  "prompt": "Image 1 is a crop of an anime-style painting: an orange tabby cat seen from behind, its head and two pointed ears against a window with a snowy town, a wooden window bar on the right. Redraw it as another drawing of the cat flicking an ear at a sound: its right ear (the one on the right of the picture) is turned a little outward and back, tilted about 15 degrees clockwise and slightly lower, showing a bit less of its inner side. The left ear, the head and the body stay exactly as they are. Everything else stays exactly the same and in exactly the same place: same flat cel-shaded painterly anime style, same colors, same black outlines, same fur texture. Keep the exact framing, no zoom, no shift. No text.",
+  "refs": [
+    "../gen/orange-ear-ref.jpg"
+  ],
+  "aspect": "1:1",
+  "resolution": "1K",
+  "quality": "high",
+  "fit": "plates/three-cats-winter/gen/orange-ear-ref.jpg",
+  "raw": "gen/orange-ear-1.png",
+  "cost": 0.015
+}

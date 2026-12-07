@@ -1,0 +1,119 @@
+{
+  "kind": "plate",
+  "name": "three-cats-winter",
+  "title": "Three cats at the winter window",
+  "idea": "Three cats side by side on a window seat on a snowy Christmas night, watching the lamplit old town: they breathe, blink, flick an ear or the tip of a tail, while the oil lamp and the candle flicker and the street lanterns glow.",
+  "type": "interior",
+  "loopSeconds": 60,
+  "size": { "width": 1920, "height": 1080 },
+  "frame": { "x": 0, "y": 0, "width": 5333, "height": 2999.8125 },
+  "layers": [
+    {
+      "id": "painting", "kind": "image", "image": "painting.png",
+      "prompt": "Flux 4K repaint of references/three-cat-view-winter.png with the bow fixed; glazing bars rebuilt balanced by gen/bars.ts.",
+      "warps": [
+        { "kind": "lift", "at": [1390, 2180], "radius": [300, 250], "amount": 5, "cycles": 24 },
+        { "kind": "lift", "at": [2030, 2290], "radius": [280, 240], "amount": 5, "cycles": 27, "offset": 0.35 },
+        { "kind": "lift", "at": [2650, 2390], "radius": [290, 230], "amount": 5, "cycles": 21, "offset": 0.7 }
+      ]
+    },
+    { "id": "gray-under", "kind": "image", "image": "gray-under.webp", "at": [1296, 2421], "prompt": "What shows under the gray tail when it lifts: the blanket from 40 px below, darkened (gen/tails.ts)." },
+    { "id": "white-under", "kind": "image", "image": "white-under.webp", "at": [1943, 2482] },
+    { "id": "orange-under", "kind": "image", "image": "orange-under.webp", "at": [2553, 2580] },
+    {
+      "id": "gray-tail", "kind": "image", "image": "gray-tail.webp", "at": [1296, 2421],
+      "prompt": "The gray cat's tail cut out of the painting (gen/tails.ts); its tip lifts now and then.",
+      "warps": [
+        { "kind": "wag", "pin": [1330, 2545], "at": [1490, 2535], "radius": [240, 170], "amount": 22, "cycles": 1, "moments": { "gap": [5, 12], "seconds": [1.2, 2], "seed": 1, "start": 1 } },
+        { "kind": "wag", "pin": [1330, 2545], "at": [1490, 2535], "radius": [240, 170], "amount": 14, "cycles": 2, "moments": { "gap": [9, 18], "seconds": [0.8, 1.1], "seed": 2, "start": 4 } }
+      ]
+    },
+    {
+      "id": "white-tail", "kind": "image", "image": "white-tail.webp", "at": [1943, 2482],
+      "warps": [
+        { "kind": "wag", "pin": [1990, 2620], "at": [2170, 2630], "radius": [235, 170], "amount": 22, "cycles": 1, "moments": { "gap": [6, 13], "seconds": [1.3, 2.1], "seed": 3, "start": 2.5 } },
+        { "kind": "wag", "pin": [1990, 2620], "at": [2170, 2630], "radius": [235, 170], "amount": 14, "cycles": 2, "moments": { "gap": [10, 20], "seconds": [0.8, 1.1], "seed": 4, "start": 8 } }
+      ]
+    },
+    {
+      "id": "orange-tail", "kind": "image", "image": "orange-tail.webp", "at": [2553, 2580],
+      "warps": [
+        { "kind": "wag", "pin": [2600, 2720], "at": [2790, 2710], "radius": [245, 160], "amount": 22, "cycles": 1, "moments": { "gap": [4, 10], "seconds": [1.1, 1.9], "seed": 5, "start": 0.5 } },
+        { "kind": "wag", "pin": [2600, 2720], "at": [2790, 2710], "radius": [245, 160], "amount": 14, "cycles": 2, "moments": { "gap": [8, 16], "seconds": [0.7, 1], "seed": 6, "start": 6 } }
+      ]
+    },
+    {
+      "id": "gray-blink", "kind": "image", "image": "gray-eye-0.webp", "at": [1200, 1240],
+      "clip": { "rect": { "x": 1625, "y": 1690, "width": 125, "height": 115 }, "feather": 12 },
+      "sequence": { "images": ["gray-eye-1.webp", "gray-eye-2.webp"], "moments": { "gap": [3.5, 8], "seed": 11, "play": [
+        [[1, 0.067], [2, 0.1], [1, 0.067]],
+        [[1, 0.067], [2, 0.1], [1, 0.067]],
+        [[1, 0.067], [2, 0.08], [1, 0.067], [0, 0.13], [1, 0.067], [2, 0.08], [1, 0.067]]
+      ] } },
+      "prompt": "The gray cat's eye open (the painting), half shut and shut: Flux redraws of the head crop (gray-eye-N.webp.json)."
+    },
+    {
+      "id": "white-blink", "kind": "image", "image": "white-eye-0.webp", "at": [1800, 1410],
+      "clip": { "rect": { "x": 2250, "y": 1860, "width": 95, "height": 105 }, "feather": 12 },
+      "sequence": { "images": ["white-eye-1.webp", "white-eye-2.webp"], "moments": { "gap": [4, 9], "seed": 12, "start": 1.5, "play": [
+        [[1, 0.067], [2, 0.1], [1, 0.067]],
+        [[1, 0.067], [2, 0.1], [1, 0.067]],
+        [[1, 0.067], [2, 0.08], [1, 0.067], [0, 0.13], [1, 0.067], [2, 0.08], [1, 0.067]]
+      ] } }
+    },
+    {
+      "id": "orange-ear", "kind": "image", "image": "orange-ear-0.webp", "at": [2230, 1450],
+      "clip": { "rect": { "x": 2740, "y": 1890, "width": 232, "height": 230 }, "feather": 12 },
+      "sequence": { "images": ["orange-ear-1.webp"], "moments": { "gap": [5, 12], "seed": 13, "start": 3, "play": [
+        [[1, 0.2]],
+        [[1, 0.13], [0, 0.1], [1, 0.17]]
+      ] } },
+      "prompt": "The orange cat faces away, so no eye shows: it flicks its right ear instead (a Flux redraw of the head crop)."
+    },
+    {
+      "id": "lamp-flame", "kind": "image", "image": "lamp-0.webp", "at": [0, 1050],
+      "clip": { "rect": { "x": 340, "y": 1380, "width": 280, "height": 380 }, "feather": 30 },
+      "sequence": { "images": ["lamp-1.webp", "lamp-2.webp"], "cycles": 140 },
+      "prompt": "The oil lamp's flame as three drawings (the painting's and two Flux redraws), 7 a second."
+    },
+    {
+      "id": "candle-flame", "kind": "image", "image": "candle-0.webp", "at": [4333, 1500],
+      "clip": { "rect": { "x": 4755, "y": 1880, "width": 180, "height": 345 }, "feather": 25 },
+      "sequence": { "images": ["candle-1.webp", "candle-2.webp"], "cycles": 160 },
+      "prompt": "The candle flame as three drawings (the painting's and two Flux redraws), 8 a second."
+    },
+    {
+      "id": "lamp-glow", "kind": "image", "image": "glow-lamp.webp", "at": [100, 1000], "blend": "screen", "opacity": 0.4,
+      "clip": { "rect": { "x": 100, "y": 1000, "width": 700, "height": 900 }, "feather": 120 },
+      "pulse": { "amount": 0.6, "cycles": 9 },
+      "prompt": "The painting with its lights brighter (glow.webp, Flux), cut per light by gen/glows.ts, flame left out."
+    },
+    {
+      "id": "candle-glow", "kind": "image", "image": "glow-candle.webp", "at": [4450, 1750], "blend": "screen", "opacity": 0.4,
+      "clip": { "rect": { "x": 4450, "y": 1750, "width": 700, "height": 700 }, "feather": 120 },
+      "pulse": { "amount": 0.6, "cycles": 11, "offset": 0.4 }
+    },
+    {
+      "id": "lantern-left-glow", "kind": "image", "image": "glow-lantern-left.webp", "at": [2150, 1280], "blend": "screen", "opacity": 0.35,
+      "clip": { "rect": { "x": 2150, "y": 1280, "width": 420, "height": 360 }, "feather": 80 },
+      "pulse": { "amount": 0.7, "cycles": 5, "offset": 0.2 }
+    },
+    {
+      "id": "lantern-right-glow", "kind": "image", "image": "glow-lantern-right.webp", "at": [4580, 1120], "blend": "screen", "opacity": 0.35,
+      "clip": { "rect": { "x": 4580, "y": 1120, "width": 540, "height": 640 }, "feather": 100 },
+      "pulse": { "amount": 0.7, "cycles": 6, "offset": 0.65 }
+    },
+    {
+      "id": "room", "kind": "fx",
+      "fx": [
+        { "type": "light", "x": 470, "y": 1590, "width": 520, "height": 700, "color": "#ffc070", "opacity": 0.35, "flicker": { "seed": 5, "strength": 0.35 } },
+        { "type": "light", "x": 600, "y": 1900, "width": 2400, "height": 1800, "color": "#ff9a3c", "opacity": 0.12, "flicker": { "seed": 5, "strength": 0.35 } },
+        { "type": "light", "x": 4840, "y": 2070, "width": 420, "height": 560, "color": "#ffcf7a", "opacity": 0.4, "flicker": { "seed": 7, "strength": 0.45 } },
+        { "type": "light", "x": 4700, "y": 2400, "width": 1800, "height": 1300, "color": "#ffa448", "opacity": 0.12, "flicker": { "seed": 7, "strength": 0.45 } },
+        { "type": "light", "x": 4861, "y": 1400, "width": 520, "height": 620, "color": "#ffd48a", "opacity": 0.3, "flicker": { "seed": 21, "strength": 0.12 } },
+        { "type": "light", "x": 2347, "y": 1510, "width": 380, "height": 460, "color": "#ffd48a", "opacity": 0.3, "flicker": { "seed": 22, "strength": 0.12 } },
+        { "type": "light", "x": 3389, "y": 1770, "width": 200, "height": 260, "color": "#ffd48a", "opacity": 0.3, "flicker": { "seed": 23, "strength": 0.15 } }
+      ]
+    }
+  ]
+}

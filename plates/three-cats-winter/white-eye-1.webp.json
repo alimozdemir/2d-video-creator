@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T19:18:02.527Z",
+  "prompt": "Image 1 is a crop of an anime-style painting: a cream-white cat with a red collar, seen from behind in three-quarter view, looking up and to the right out of a window at a snowy town; a street lamp glows above it. Redraw it as the in-between drawing of a hand-drawn blink: the cat's one visible eye is half closed. The upper eyelid has come halfway down, so the black eye shows only its lower half under a black lid line, the fur above it painted in the face's color. Everything else stays exactly the same and in exactly the same place: same flat cel-shaded painterly anime style, same colors, same black outlines, same fur texture. Keep the exact framing, no zoom, no shift. No text.",
+  "refs": [
+    "../gen/white-eye-ref.jpg"
+  ],
+  "aspect": "1:1",
+  "resolution": "1K",
+  "quality": "high",
+  "fit": "plates/three-cats-winter/gen/white-eye-ref.jpg",
+  "raw": "gen/white-eye-1.png",
+  "cost": 0.015
+}

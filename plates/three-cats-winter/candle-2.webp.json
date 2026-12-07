@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-06T19:18:19.214Z",
+  "prompt": "Image 1 is a crop of an anime-style painting: a lit candle on a window sill, a snowy street behind the glass. Redraw it as another drawing of a hand-drawn anime candle flame cycle: the same flame, same size and the same golden colors, but drawn at a different moment:  the flame stretches a little taller and its tip bends slightly to the right. The glass, the brass, the wick, the wax and everything outside the flame stay exactly the same. Everything else stays exactly the same and in exactly the same place: same flat cel-shaded painterly anime style, same colors, same black outlines, same fur texture. Keep the exact framing, no zoom, no shift. No text.",
+  "refs": [
+    "../gen/candle-ref.jpg"
+  ],
+  "aspect": "1:1",
+  "resolution": "1K",
+  "quality": "high",
+  "fit": "plates/three-cats-winter/gen/candle-ref.jpg",
+  "raw": "gen/candle-2.png",
+  "cost": 0.015
+}

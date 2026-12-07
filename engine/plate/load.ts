@@ -14,7 +14,8 @@ import type { Fx, SceneConfig } from '../types.ts';
 import { applyCut } from './cut.ts';
 import { beam, bulbs, drift, frost, vapor } from './fx.ts';
 import { paintStrip } from './paint.ts';
-import type { Clip, PlateFx, PlateLayer, PlateScene, Point, Warp } from './types.ts';
+import { between, pick, rng } from '../../assets/kit.ts';
+import type { Clip, PlateFx, PlateLayer, PlateScene, Point, Sequence, Warp } from './types.ts';
 
 export interface PlateOptions {
   pixelRatio?: number;
@@ -26,21 +27,32 @@ export interface PlateOptions {
 const MAX_WARPS = 8;
 
 const imageFragment = `
-  uniform sampler2D map; uniform vec2 size; uniform float phase; uniform float opacity; uniform vec3 pulse; uniform vec4 warpA[${MAX_WARPS}]; uniform vec4 warpB[${MAX_WARPS}]; uniform int warps; varying vec2 vUv;
+  uniform sampler2D map; uniform vec2 size; uniform float phase; uniform float opacity; uniform vec3 pulse; uniform vec4 warpA[${MAX_WARPS}]; uniform vec4 warpB[${MAX_WARPS}]; uniform vec4 warpC[${MAX_WARPS}]; uniform int warps; uniform vec2 origin; varying vec2 vUv;
   void main() {
-    // painting pixels, y down, as the scene file counts them
-    vec2 p = vec2(vUv.x, 1.0 - vUv.y) * size;
+    // painting pixels, y down, as the scene file counts them (origin: where this layer's top-left corner lies)
+    vec2 p = vec2(vUv.x, 1.0 - vUv.y) * size + origin;
     vec2 q = p;
     for (int i = 0; i < ${MAX_WARPS}; i++) {
       if (i >= warps) break;
-      vec4 a = warpA[i], b = warpB[i];
+      vec4 a = warpA[i], b = warpB[i], c = warpC[i];
       vec2 d = (p - a.xy) / a.zw;
       float f = 1.0 - smoothstep(0.0, 1.0, length(d));
       f *= f;
       float wave = 6.2832 * (b.z * phase + b.w);
+      // a warp that moves now and then gets its strength from the moments (c.z set), one-sided, 0 at rest
+      bool now = c.z > 0.5;
       // lift: the region rises and settles; sway: its lower part swings, pinned at the top
-      if (b.x < 0.5) q.y += b.y * f * (0.5 - 0.5 * cos(wave));
-      else if (b.x < 1.5) q.x -= b.y * f * clamp((p.y - a.y + a.w) / (2.0 * a.w), 0.0, 1.0) * sin(wave);
+      if (b.x < 0.5) q.y += b.y * f * (now ? c.w : 0.5 - 0.5 * cos(wave));
+      else if (b.x < 1.5) q.x -= b.y * f * clamp((p.y - a.y + a.w) / (2.0 * a.w), 0.0, 1.0) * (now ? c.w : sin(wave));
+      else if (b.x > 2.5) {
+        // wag: still at the pin, bending more and more toward the far side, across the pin→center line; inside the ellipse only
+        vec2 axis = a.xy - c.xy;
+        float reach = 2.0 * length(axis);
+        vec2 dir = axis / length(axis), across = vec2(dir.y, -dir.x);
+        float along = clamp(dot(p - c.xy, dir) / reach, 0.0, 1.0);
+        float inside = 1.0 - smoothstep(0.85, 1.0, length(d));
+        q -= across * b.y * pow(along, 1.6) * inside * (now ? c.w : sin(wave));
+      }
       else {
         // rise: waves that climb the region (their crests move up as the phase turns), stronger toward its top, pinned at the bottom;
         // whole multiples of the wave, so the loop closes
@@ -56,6 +68,7 @@ const imageFragment = `
       }
     }
     // the texture is premultiplied, so filtering next to a cut edge does not pull in the black of see-through pixels
+    q -= origin;
     vec4 c = texture2D(map, vec2(q.x / size.x, 1.0 - q.y / size.y));
     float k = opacity * (1.0 - pulse.x * (0.5 - 0.5 * cos(6.2832 * (pulse.y * phase + pulse.z))));
     gl_FragColor = c * k;
@@ -211,15 +224,20 @@ export async function loadPlate(canvas: HTMLCanvasElement, source: PlateScene, {
         map: { value: maps[0] }, size: { value: [pic.width, pic.height] }, phase: { value: 0 }, warps: { value: warps.length },
         opacity: { value: layer.opacity ?? 1 }, pulse: { value: [layer.pulse?.amount ?? 0, layer.pulse?.cycles ?? 0, layer.pulse?.offset ?? 0] },
         warpA: { value: flat(warps.map((w: Warp) => [w.at[0], w.at[1], w.radius[0], w.radius[1]])) },
-        warpB: { value: flat(warps.map((w: Warp) => [w.kind === 'lift' ? 0 : w.kind === 'sway' ? 1 : 2, w.amount, w.cycles, w.offset ?? 0])) },
+        warpB: { value: flat(warps.map((w: Warp) => [w.kind === 'lift' ? 0 : w.kind === 'sway' ? 1 : w.kind === 'rise' ? 2 : 3, w.amount, w.cycles, w.offset ?? 0])) },
+        warpC: { value: flat(warps.map((w: Warp) => [w.pin?.[0] ?? 0, w.pin?.[1] ?? 0, w.moments ? 1 : 0, 0])) },
+        origin: { value: [layer.at?.[0] ?? 0, layer.at?.[1] ?? 0] },
       };
+      for (const w of warps) if (w.kind === 'wag' && !w.pin) fail(`${layer.id}: a wag warp needs a pin`);
+      const strengths = warps.map((w) => (w.moments ? momentsOf(w.moments, w.cycles, loopSeconds) : null));
       const mesh = new Mesh(new PlaneGeometry(pic.width, pic.height), material(planeVertex, imageFragment, uniforms, layer.blend ?? 'normal'));
       const [x, y] = to([(layer.at?.[0] ?? 0) + pic.width / 2, (layer.at?.[1] ?? 0) + pic.height / 2]);
       mesh.position.set(x, y, 0);
-      const steps = (layer.sequence?.cycles ?? 0) * maps.length;
+      const drawingAt = layer.sequence ? timeline(layer.sequence, maps.length, loopSeconds, layer.id) : () => 0;
       const update = (phase: number) => {
         uniforms.phase.value = phase;
-        if (maps.length > 1) uniforms.map.value = maps[Math.floor(phase * steps) % maps.length];
+        strengths.forEach((at, i) => { if (at) uniforms.warpC.value[i * 4 + 3] = at(phase); });
+        if (maps.length > 1) uniforms.map.value = maps[drawingAt(phase)];
       };
       // a sequence swaps drawings on purpose; its type lets the jump check leave it out
       return [{ object: mesh, update: warps.length || layer.pulse || maps.length > 1 ? update : undefined, type: maps.length > 1 ? 'sequence' : undefined }];
@@ -289,6 +307,45 @@ export async function loadPlate(canvas: HTMLCanvasElement, source: PlateScene, {
 }
 
 /** Whole cycles only, so the loop closes; a frame the shape of the video. */
+/** A warp's strength at a phase of the loop, for a warp that moves now and then: 0 at rest, up to 1 in a moment. */
+function momentsOf(moments: NonNullable<Warp['moments']>, cycles: number, loopSeconds: number): (phase: number) => number {
+  const { gap, seconds, seed, start = 0, strength = 0.6 } = moments;
+  const r = rng(seed), list: [from: number, to: number, strength: number][] = [];
+  for (let t = start + between(r, gap[0], gap[1]); ; ) {
+    const length = between(r, seconds[0], seconds[1]);
+    if (t + length > loopSeconds - 0.05) break;
+    list.push([t, t + length, between(r, strength, 1)]);
+    t += length + between(r, gap[0], gap[1]);
+  }
+  return (phase) => {
+    const s = phase * loopSeconds;
+    for (const [a, b, k] of list) if (s >= a && s < b) return k * (0.5 - 0.5 * Math.cos(2 * Math.PI * cycles * (s - a) / (b - a)));
+    return 0;
+  };
+}
+
+/** Which drawing of a sequence shows at a phase of the loop. */
+function timeline(sequence: Sequence, drawings: number, loopSeconds: number, id: string): (phase: number) => number {
+  if ('cycles' in sequence) {
+    const steps = sequence.cycles * drawings;
+    return (phase) => Math.floor(phase * steps) % drawings;
+  }
+  const { gap, play, seed, start = 0 } = sequence.moments;
+  for (const run of play) for (const [d] of run) if (!Number.isInteger(d) || d < 0 || d >= drawings) fail(`${id}: drawing ${d} does not exist, there are ${drawings}`);
+  // the moments, laid out once: [from, to, drawing] in seconds
+  const r = rng(seed), shown: [number, number, number][] = [];
+  for (let t = start + between(r, gap[0], gap[1]); ; t += between(r, gap[0], gap[1])) {
+    const run = pick(r, play), length = run.reduce((s, [, sec]) => s + sec, 0);
+    if (t + length > loopSeconds - 0.05) break;
+    for (const [d, sec] of run) { shown.push([t, t + sec, d]); t += sec; }
+  }
+  return (phase) => {
+    const s = phase * loopSeconds;
+    for (const [a, b, d] of shown) if (s >= a && s < b) return d;
+    return 0;
+  };
+}
+
 function check(plate: PlateScene): void {
   const walk = (value: unknown, path: string): void => {
     if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) {

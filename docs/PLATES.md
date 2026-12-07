@@ -11,7 +11,7 @@ Back to front. Every position is in pixels of the painting, x to the right and y
 | Kind | What it does |
 |---|---|
 | `strip` | Fills a rectangle (the window) with a strip that scrolls `cycles` whole times per loop. Positive moves right, 0 stands still. Nearer strips get more cycles, so the view has depth. `bob` shakes it a pixel, like a carriage on rails |
-| `image` | A painting, or a layer over it. `cut` makes a hole in it, `warps` bend small regions (`lift` for breathing, `sway` for curtains, `rise` for painted flames that lick upward). `clip` keeps a soft-edged rectangle of it, `opacity` and `pulse` fade it, `blend: "screen"` only brightens, `sequence` cuts between drawings like hand-drawn animation |
+| `image` | A painting, or a layer over it. `cut` makes a hole in it, `warps` bend small regions (`lift` for breathing, `sway` for curtains, `rise` for painted flames that lick upward, `wag` for a tail: still at its `pin`, bending more toward its tip), with positions in painting pixels on every layer; a warp with `moments` moves only now and then. `clip` keeps a soft-edged rectangle of it, `opacity` and `pulse` fade it, `blend: "screen"` only brightens, `sequence` cuts between drawings like hand-drawn animation |
 | `fx` | Effects, from the engine (`steam`, `light`, `dust`, `snow`, `gradient`, `vignette`…) and for plates (`bulbs`, `beam`, `frost`, `drift`) |
 
 A strip comes from an image (`{ "image": "far.webp", "blend": 120 }`) or is painted at load as a stand-in (`{ "paint": "far", "seed": 2, "width": 1700 }`: `sky`, `far`, `mid`, `near`). An image strip must be wider than its rectangle, have alpha where it is see-through, and tile; `blend` cross-fades its ends so any image tiles.
@@ -47,6 +47,11 @@ An image model can edit the painting itself, so a layer lines up with it pixel f
 - **Fire or a candle as hand-drawn cels.** In an anime-style painting, warped flames look like jelly; drawn ones read right. Crop the fireplace, have the model redraw only the flames at another moment three times (`gen image --ref crop.jpg --aspect 1:1 --res 1K --fit crop.jpg`, about $0.015 each, and say the back wall stays as it is), and show the crop and the redraws in turn, clipped to the flames:
   `{ "id": "fire", "kind": "image", "image": "fire-0.webp", "at": [150, 1300], "clip": { "rect": { "x": 400, "y": 1530, "width": 540, "height": 720 }, "feather": 50 }, "sequence": { "images": ["fire-1.webp", "fire-2.webp", "fire-3.webp"], "cycles": 120 } }`
   `cycles` is whole runs of the sequence per loop: 120 runs of 4 drawings in 60 s is 8 drawings a second. The motion check leaves sequences out, since they cut on purpose.
+- **Blinks, an ear flick: drawings that play now and then.** `moments` instead of `cycles`: the layer's own image rests, and every `gap` seconds one of the `play` runs, a list of [drawing, seconds]. Ask the model for "the in-between drawing of a blink: the eye half closed" and "the eye fully closed" on a head crop, clip tight to the eye:
+  `"sequence": { "images": ["eye-1.webp", "eye-2.webp"], "moments": { "gap": [3.5, 8], "seed": 11, "play": [[[1, 0.067], [2, 0.1], [1, 0.067]]] } }`
+- **A tail that flicks.** The model moves a tail far too much, or redraws the wrong thing. Cut the tail out of the painting onto its own layer instead, with what shows under it when it lifts below it, and bend it with a `wag` warp with `moments`: `plates/three-cats-winter/gen/tails.ts` traces a tail's outline and makes both pictures.
+  `{ "kind": "wag", "pin": [1330, 2545], "at": [1490, 2535], "radius": [240, 170], "amount": 22, "cycles": 1, "moments": { "gap": [5, 12], "seconds": [1.2, 2], "seed": 1 } }`
+  The tip moves `amount` px at most; one moment plays `cycles` lifts and settles.
 
 ## Generating pictures
 

@@ -46,7 +46,7 @@ const dataUrl = (ref: string | Buffer) => {
   if (typeof ref !== 'string') return ref.length > 12e6 ? `data:image/jpeg;base64,${jpeg(ref).toString('base64')}` : `data:image/png;base64,${ref.toString('base64')}`;
   const ext = extname(ref).toLowerCase();
   if (ext === '.jpg' || ext === '.jpeg') return `data:image/jpeg;base64,${readFileSync(ref).toString('base64')}`;
-  return `data:image/png;base64,${(ext === '.png' ? readFileSync(ref) : png(read(ref))).toString('base64')}`;
+  return dataUrl(ext === '.png' ? readFileSync(ref) : png(read(ref)));
 };
 
 export function body(request: Request): Record<string, unknown> {

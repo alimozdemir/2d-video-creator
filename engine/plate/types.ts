@@ -42,13 +42,18 @@ export interface Cut {
   keep?: { rect?: Rect; poly?: Point[]; where: 'warm' | 'dark' | 'colorful' | 'red' | 'all' }[];
 }
 
-/** Small motions of a region of the painting, by bending the picture. Keep amounts to one or two pixels. */
+/**
+ * Small motions of a region of the painting, by bending the picture. Keep amounts to one or two pixels, except on a layer
+ * cut out on its own (a tail), where nothing behind gets dragged along. Positions are in painting pixels on every layer.
+ */
 export interface Warp {
   /**
    * `lift` moves the region up and down (breathing), `sway` swings its lower part sideways (curtains), pinned at the top,
-   * `rise` licks it upward in waves that climb and grow toward its top, pinned at the bottom (painted flames: amount can be larger here).
+   * `rise` licks it upward in waves that climb and grow toward its top, pinned at the bottom (painted flames: amount can be larger here),
+   * `wag` bends it like a tail: still at `pin`, moving more and more toward the far side of the ellipse, across the line from `pin` to `at`
+   * (to the left of that line as seen walking from pin to at; for a tail pointing right, up).
    */
-  kind: 'lift' | 'sway' | 'rise';
+  kind: 'lift' | 'sway' | 'rise' | 'wag';
   /** Center and radii of the soft ellipse that moves. */
   at: Point;
   radius: Point;
@@ -58,6 +63,14 @@ export interface Warp {
   cycles: number;
   /** 0..1, shifts the cycle. */
   offset?: number;
+  /** `wag` only: the still end, e.g. the root of a tail. */
+  pin?: Point;
+  /**
+   * Move only now and then: every `gap` seconds (a random wait between the two) a moment of `seconds` plays `cycles` motions out and
+   * back (one-sided: up for lift, toward the left of pin→at for wag), at a random strength between `strength` and 1. Moments start after
+   * `start` seconds and end before the loop does.
+   */
+  moments?: { gap: [min: number, max: number]; seconds: [min: number, max: number]; seed: number; start?: number; strength?: number };
 }
 
 /** A soft-edged rectangle, in painting pixels: outside it the layer is see-through, fading over `feather` px. */
@@ -65,6 +78,16 @@ export interface Clip { rect: Rect; feather?: number }
 
 /** Opacity that breathes: down by `amount` (0..1) and back, `cycles` whole times per loop. */
 export interface Pulse { amount: number; cycles: number; offset?: number }
+
+/**
+ * Drawings shown in turn. Drawing 0 is the layer's own `image`, then `images` in order.
+ * `cycles`: the whole sequence, over and over, `cycles` times per loop (a fire).
+ * `moments`: drawing 0 rests, and every `gap` seconds (a random wait between the two) one of `play` runs, picked at random:
+ * a list of [drawing, seconds]. Moments start after `start` seconds and all end before the loop does, so it closes.
+ */
+export type Sequence =
+  | { images: string[]; cycles: number }
+  | { images: string[]; moments: { gap: [min: number, max: number]; play: [drawing: number, seconds: number][][]; seed: number; start?: number } };
 
 /** A layer that moves past the window. It must tile: its right edge continues into its left edge. */
 export type StripSource =
@@ -80,8 +103,9 @@ export type PlateLayer =
    * a variant with the lamp brighter, clipped to the lamp and pulsing, makes the lamp glow from inside the painting.
    * `sequence` turns it into the drawings of a hand-drawn animation (fire, a candle): `image`, then each of `images`, shown in turn,
    * the whole sequence `cycles` times per loop, so each drawing holds loopSeconds / (cycles × drawings) seconds.
+   * With `moments` instead of `cycles`, `image` is the drawing at rest and the others play only now and then (a blink, a tail flick).
    */
-  | { id: string; kind: 'image'; image: string; at?: Point; cut?: Cut; warps?: Warp[]; clip?: Clip; opacity?: number; pulse?: Pulse; blend?: 'normal' | 'screen'; sequence?: { images: string[]; cycles: number }; prompt?: string }
+  | { id: string; kind: 'image'; image: string; at?: Point; cut?: Cut; warps?: Warp[]; clip?: Clip; opacity?: number; pulse?: Pulse; blend?: 'normal' | 'screen'; sequence?: Sequence; prompt?: string }
   /**
    * Fills `rect` with a strip that scrolls `cycles` times per loop: positive to the right, negative to the left, 0 stands still.
    * Things move faster the nearer they are. `bob` shakes it a little up and down, as a carriage does on its rails.
