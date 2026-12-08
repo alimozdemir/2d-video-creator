@@ -4,15 +4,19 @@ import { seller } from '../../people/seller.ts';
 import { kiosk, sellerHead } from '../../eras/stalls.ts';
 
 /** Timber kiosk by the rink: skate rental or hot chocolate. */
-export interface RinkHutParams { width: number; goods: 'skates' | 'cocoa'; sign: string; seed: number }
-export const defaults: RinkHutParams = { width: 330, goods: 'skates', sign: 'SKRIDSKOR', seed: 1 };
+export interface RinkHutParams {
+  width: number; goods: 'skates' | 'cocoa'; sign: string; seed: number;
+  /** Index into tokens.facades for the walls (0 is red); -1 keeps the goods' own color. */
+  wall: number;
+}
+export const defaults: RinkHutParams = { width: 330, goods: 'skates', sign: 'SKRIDSKOR', seed: 1, wall: -1 };
 
 export function rinkHutArt(t: StyleTokens) {
   const m = t.material, o = t.shading.opacity;
 
   function rinkHut(params: Partial<RinkHutParams> = {}): string {
     const p = { ...defaults, ...params };
-    const r = rng(p.seed), W = p.width, L = -W / 2, wallH = 224, peak = -wallH - 108, c = p.goods === 'skates' ? t.facades[6] : m.woodDark;
+    const r = rng(p.seed), W = p.width, L = -W / 2, wallH = 224, peak = -wallH - 108, c = p.wall >= 0 ? t.facades[p.wall] : p.goods === 'skates' ? t.facades[6] : m.woodDark;
     const era = t.theme === 'pastel' ? null : kiosk(t, W, wallH, peak, c, p.sign, r);
     let s = era ? era.wall : '';
     if (!era) {

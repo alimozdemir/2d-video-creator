@@ -1,6 +1,7 @@
 import type { Figure, FigureLook, FigureMove, Rink } from '../../../engine/figure-types.ts';
 import type { Fx, Motion, Placement, SceneConfig } from '../../../engine/types.ts';
 import { walkDog } from '../../../scenario/animals.ts';
+import { pipeSmoke } from '../../../assets/shared/characters/old-man.ts';
 
 /**
  * A small ice rink on an old-town square in Gamla Stan, on a snowy evening. The gabled houses step back toward a lane
@@ -128,11 +129,11 @@ placements.push({ asset: 'architecture/ice-rink', params: { radius: R, deck: rin
 for (let from = -15; from < 195; from += 15) placements.push({ asset: 'architecture/rink-rail', params: { radius: rink.edge - 20, from, to: from + 15 }, layer: 'square', x: rink.x, y: FOOT, z: -yAt((rink.edge - 20) * Math.sin(((from + 8) * Math.PI) / 180)) });
 for (let from = -141; from < -39; from += 17) placements.push({ asset: 'architecture/rink-rail', params: { radius: rink.edge - 20, from, to: from + 17 }, layer: 'square', x: rink.x, y: FOOT, z: -yAt((rink.edge - 20) * Math.sin(((from + 8) * Math.PI) / 180)) });
 placements.push({ asset: 'architecture/round-podium', params: { radius: 130 }, layer: 'square', x: rink.x, y: rink.y - TILT * 130, z: -rink.y, motions: [{ part: 'lights', kind: 'twinkle', amount: 0.25, cycles: 18, size: 30 }] });
-placements.push({ asset: 'nature/christmas-tree', params: { height: 520, width: 280, foot: false, seed: 9 }, layer: 'square', x: rink.x, y: rink.y + 44, z: -rink.y + 0.1, motions: [{ part: 'lights', kind: 'twinkle', amount: 0.4, cycles: 24, size: 34 }] });
+placements.push({ asset: 'nature/christmas-tree', params: { height: 720, width: 384, foot: false, seed: 9 }, layer: 'square', x: rink.x, y: rink.y + 44, z: -rink.y + 0.1, motions: [{ part: 'lights', kind: 'twinkle', amount: 0.4, cycles: 24, size: 34 }] });
 
 // ---- around it ----------------------------------------------------------------------
-put('architecture/rink-hut', rink.x - 900, -190, { y: yAt(-190) - rink.riser, scale: sizeAt(-190), params: { goods: 'skates', sign: 'SKRIDSKOR', width: 300 }, motions: [{ part: 'head', kind: 'gesture', degrees: 6, at: [6, 33], duration: 5, hold: 0.6 }] });
-put('architecture/rink-hut', rink.x + 1130, -190, { y: yAt(-190) - rink.riser, scale: sizeAt(-190), params: { goods: 'cocoa', sign: 'CHOKLAD', seed: 2, width: 300 }, motions: [{ part: 'head', kind: 'gesture', degrees: -6, at: [17, 46], duration: 5, hold: 0.6 }] });
+put('architecture/rink-hut', rink.x - 900, -190, { y: yAt(-190) - rink.riser, scale: sizeAt(-190), params: { goods: 'skates', sign: 'SKRIDSKOR', width: 300, wall: 0 }, motions: [{ part: 'head', kind: 'gesture', degrees: 6, at: [6, 33], duration: 5, hold: 0.6 }] });
+put('architecture/rink-hut', rink.x + 1130, -190, { y: yAt(-190) - rink.riser, scale: sizeAt(-190), params: { goods: 'cocoa', sign: 'CHOKLAD', seed: 2, width: 300, wall: 0 }, motions: [{ part: 'head', kind: 'gesture', degrees: -6, at: [17, 46], duration: 5, hold: 0.6 }] });
 put('props/gate-sign', rink.x - 630, -200, { params: { text: 'IN', arrow: 'right' } });
 put('props/gate-sign', rink.x + 630, -200, { params: { text: 'UT', arrow: 'right', tone: 0 } });
 put('furniture/park-bench', rink.x - 1060, -640, { scale: sizeAt(-640) });
@@ -162,6 +163,11 @@ person(rink.x - 440, -705, 8, { height: 112, coat: 4, accent: 5, hat: 'bobble', 
 // by the well, two friends with mulled wine
 person(670, 640, 21, { coat: 3, accent: 0, hat: 'fur', hair: 'short', hold: 'cup', look: 0.8 }, sip([5, 36]));
 person(850, 635, 22, { coat: 1, accent: 1, hat: 'hood', hairTone: 'wood', hold: 'cup', look: -0.8 }, sip([14, 45]));
+// an old gentleman with his pipe and stick, right of the chocolate hut, turned toward the rink
+const elder = { height: 168, coat: 1, accent: 0, hat: 'flatcap', hair: 'grey', beard: false, pipe: true, cane: true, look: -0.35, seed: 6 } as const, elderX = 1190, elderD = -560;
+put('characters/old-man', elderX, elderD, { y: yAt(elderD) - rink.riser, params: elder, scale: sizeAt(elderD), shadow: 27 * elder.height / 170, motions: idle(31) });
+const [smokeX, smokeY] = pipeSmoke(elder);
+fx.push({ type: 'steam', layer: 'square', z: -yAt(elderD) + 0.1, x: elderX + smokeX * sizeAt(elderD), y: yAt(elderD) - rink.riser + smokeY * sizeAt(elderD), width: 22, height: 56, cycles: 7, opacity: 0.5 });
 // someone takes a husky that loves the snow for its evening walk, past the front of the rink
 placements.push(walkDog({ breed: 'husky', coat: 3, accent: 1, hat: 'beanie', hair: 'long', hairTone: 'wood', dogAccent: 0, seed: 4 }, { y: Math.round(yAt(-800) - rink.riser), scale: sizeAt(-800), right: true, offset: 0.35, pace: 3800 }));
 
