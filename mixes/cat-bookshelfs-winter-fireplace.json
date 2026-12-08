@@ -1,0 +1,66 @@
+{
+  "scene": "cat-bookshelfs-winter",
+  "theme": null,
+  "filter": null,
+  "people": null,
+  "title": null,
+  "music": {
+    "folder": "music/fireplace",
+    "order": "sequence",
+    "seed": 670522,
+    "minutes": 180,
+    "ending": "cut",
+    "startDelaySeconds": 0,
+    "gapSeconds": 0,
+    "crossfadeSeconds": 1.5,
+    "fadeSeconds": 1,
+    "tailSeconds": 0,
+    "loudness": -14
+  },
+  "tracks": [
+    {
+      "file": "Fireplace Wood Fire Crackling.wav",
+      "title": "Fireplace Wood Fire Crackling",
+      "artist": "",
+      "enabled": true,
+      "gainDb": 0,
+      "seconds": 600
+    }
+  ],
+  "titles": {
+    "enabled": false,
+    "text": "♪  {title}",
+    "subtext": "{artist}",
+    "delaySeconds": 1.5,
+    "showSeconds": 8,
+    "fadeInMs": 900,
+    "fadeOutMs": 1200,
+    "font": "Georgia",
+    "size": 42,
+    "subSize": 30,
+    "italic": true,
+    "bold": false,
+    "color": "#FFF6E6",
+    "subColor": "#E8DCC8",
+    "shadowColor": "#000000",
+    "shadowOpacity": 0.45,
+    "halo": 2,
+    "blur": 4,
+    "marginLeft": 72,
+    "marginBottom": 64
+  },
+  "ambience": {
+    "enabled": true,
+    "volumeDb": 0,
+    "loopSeconds": 300
+  },
+  "video": {
+    "fps": 30,
+    "scale": 2,
+    "crf": 18,
+    "preset": "veryfast",
+    "fadeInSeconds": 2,
+    "fadeOutSeconds": 4,
+    "thumbnailSecond": 22
+  }
+}
