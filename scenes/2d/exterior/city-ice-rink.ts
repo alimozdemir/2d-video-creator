@@ -1,6 +1,7 @@
 import type { Figure, FigureLook, FigureMove, Rink } from '../../../engine/figure-types.ts';
 import type { Fx, Motion, Placement, SceneConfig } from '../../../engine/types.ts';
 import { driveCarriage, standWithDog, walkDog } from '../../../scenario/animals.ts';
+import { strides } from '../../../engine/gait.ts';
 
 /**
  * Round ice rink in the city center on a winter evening, with a Christmas tree on its own podium in the middle.
@@ -78,7 +79,7 @@ for (const [y, right, offset, look] of [
   [806, true, 0.1, { coat: 2, accent: 3, hat: 'bobble', hold: 'bag' }], [802, true, 0.112, { coat: 1, accent: 0, hat: 'beanie', hair: 'short', beard: true, height: 180 }], [794, false, 0.45, { coat: 0, accent: 5, hat: 'hood', hold: 'gift' }], [797, false, 0.8, { coat: 3, accent: 1, hat: 'fur', hair: 'short', length: 1, height: 180 }],
 ] as [number, boolean, number, Record<string, unknown>][]) {
   const k = ((look.height as number | undefined) ?? 170) / 170, pace = 3700;
-  placements.push({ asset: 'characters/walker', params: look, layer: 'back', x: right ? -pace / 2 : pace / 2, y, z: -y, scale: 0.84, flip: !right, shadow: 27 * k, travel: { distance: right ? pace : -pace, cycles: 1, offset, gait: { cycles: Math.round(pace / (0.84 * k * 60)), armDegrees: look.hold === 'gift' ? 0 : look.hold ? 9 : 19, level: ['handR'] } } });
+  placements.push({ asset: 'characters/walker', params: look, layer: 'back', x: right ? -pace / 2 : pace / 2, y, z: -y, scale: 0.84, flip: !right, shadow: 27 * k, travel: { distance: right ? pace : -pace, cycles: 1, offset, gait: { cycles: strides(pace, 0.84, k), armDegrees: look.hold === 'gift' ? 0 : look.hold ? 9 : 19, level: ['handR'] } } });
 }
 
 // ---- skaters ---------------------------------------------------------------------

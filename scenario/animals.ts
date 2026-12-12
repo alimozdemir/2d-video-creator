@@ -4,6 +4,7 @@ import { accents, coats, type Dog, type Scenario } from './schema.ts';
 import { walking } from './people.ts';
 import { breeds, type BreedName } from '../assets/animals/breeds.ts';
 import { dogWalkerLayout } from '../assets/shared/characters/dog-walker.ts';
+import { strides } from '../engine/gait.ts';
 
 /** Half length of the shadow under a dog. */
 const dogShadow = (breed: BreedName, sits = false) => Math.round(breeds[breed].withers * (breed === 'dachshund' ? 1.1 : sits ? 0.4 : 0.56));
@@ -45,7 +46,7 @@ export function walkDog(params: { breed: BreedName; height?: number } & Record<s
     asset: 'characters/dog-walker', params, ...go(way), shadows: [[at.person, 27 * k], [at.dog, dogShadow(params.breed)]],
     // the tail wags to every second step
     motions: [{ part: 'dog-tail', kind: 'swing', degrees: b.withers > 45 ? 6 : 8, cycles: cycles * (b.pace === 'trot' ? 1 : 2) }],
-    travel: { distance: way.right ? way.pace : -way.pace, cycles: 1, offset: way.offset, gait: { cycles: Math.round(way.pace / (way.scale * k * 60)), armDegrees: 17, calm: 'armR' }, paws: { cycles, pace: b.pace } },
+    travel: { distance: way.right ? way.pace : -way.pace, cycles: 1, offset: way.offset, gait: { cycles: strides(way.pace, way.scale, k), armDegrees: 17, calm: 'armR' }, paws: { cycles, pace: b.pace } },
   };
 }
 

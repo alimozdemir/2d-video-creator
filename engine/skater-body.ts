@@ -133,7 +133,7 @@ export function createBody(look: BodyLook): Body {
       tube(PART.legs, 22, 14, (t) => soft(side, L(t)), (t) => { const l = L(t), g_ = girth(l) * (0.55 + 0.45 * ease(l / 12)); return W > 7 ? g_ : g_ + (Math.min(g_, 4) - g_) * ease((l - whole + 17) / 5); }, [1, 0, 0.001], 1, last - 1, side);
 
       // ---- skate: shaft, foot, sole, blade
-      const q = legs[side], c = Math.cos(q.out), s = Math.sin(q.out) * side, p = Math.sin(q.pitch), toe = (x: number, up: number, out = 0): V3 => add(q.end, [x * c - out * s, x * s + out * c, up + x * p]), up = unit(sub(q.mid, q.end)), b = child ? 1.06 : woman ? 0.93 : 1;
+      const q = legs[side], c = Math.cos(q.out), s = Math.sin(q.out) * side, cp = Math.cos(q.pitch), sp = Math.sin(q.pitch), toe = (x0: number, up: number, out = 0): V3 => { const x = x0 * cp - up * sp; return add(q.end, [x * c - out * s, x * s + out * c, x0 * sp + up * cp]); }, up = unit(sub(q.mid, q.end)), b = child ? 1.06 : woman ? 0.93 : 1;
       tube(PART.boot, 7, 12, (t) => add(add(q.end, up, 13 - t * 13), [-1.4 * c * t, -1.4 * s * t, -5 * t * t]), (t) => (5.9 - 0.9 * Math.sin(t * 2.6)) * b * (t === 0 && bare ? 0.9 : 1), [c, s, 0.001], 0, 18);
       const top = curve([[-7, -4], [-4, -0.5], [2, -0.6], [7, -4], [12, -6.2], [15.6, -8.6]]), girt = curve([[-7, 2.4], [-4, 3.7], [2, 3.8], [9, 4.3], [13, 3.6], [15.6, 1.2]]);
       grid(PART.boot, 11, 12, (i, t) => { const x = -7.4 + (i / 10) * 23, a = t * TAU, T = top(x), end = i === 0 || i === 10 ? 0 : 1; return [toe(x, (T - 11.2) / 2 + ((T + 11.2) / 2) * Math.cos(a) * end, girt(x) * b * Math.sin(a) * end), girt(x) * Math.sin(a), 20 + x, 1]; });

@@ -5,6 +5,7 @@ import { atmosphere, Row, street, type Composed } from './compose.ts';
 import { carriageLook, dogBeside, dogLook, driveCarriage, standWithDog, walkDogFrom } from './animals.ts';
 import { heightOf, idle, skating, standing, walking, wave } from './people.ts';
 import type { Look, Scenario } from './schema.ts';
+import { strides } from '../engine/gait.ts';
 
 const rink: Rink = {
   layer: 'square', x: 0, y: 430, radius: 850, edge: 900, riser: 22, tilt: 0.36, entry: -153, exit: -27,
@@ -61,7 +62,7 @@ export function composeRink(s: Scenario, problems: string[]): Composed {
   s.walkers.slice(0, 4).forEach((q, i) => q.members.slice(0, 3).forEach((m, j) => {
     const n = (seed += 4), k = heightOf(m, n) / 170, right = q.direction === 'right', pace = 3700, y = (right ? 806 : 796) - (j % 2) * 4, offset = (0.12 + i * 0.24 + j * 0.013) % 1;
     if (q.dog && j === Math.min(3, q.members.length) - 1) { placements.push(walkDogFrom(m, q.dog, n, { layer: 'back', y, scale: 0.84, right, offset, pace })); return; }
-    placements.push({ asset: 'characters/walker', params: walking(m, n), layer: 'back', x: right ? -pace / 2 : pace / 2, y, z: -y, scale: 0.84, flip: !right, shadow: 27 * k, travel: { distance: right ? pace : -pace, cycles: 1, offset, gait: { cycles: Math.round(pace / (0.84 * k * 60)), armDegrees: m.carries === 'present' ? 0 : m.carries === 'nothing' ? 19 : 9, level: ['handR'] } } });
+    placements.push({ asset: 'characters/walker', params: walking(m, n), layer: 'back', x: right ? -pace / 2 : pace / 2, y, z: -y, scale: 0.84, flip: !right, shadow: 27 * k, travel: { distance: right ? pace : -pace, cycles: 1, offset, gait: { cycles: strides(pace, 0.84, k), armDegrees: m.carries === 'present' ? 0 : m.carries === 'nothing' ? 19 : 9, level: ['handR'] } } });
   }));
 
   // ---- skaters

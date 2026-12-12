@@ -2,8 +2,12 @@ import type { StyleTokens } from '../../../styles/schema.ts';
 import { between, circle, d, ellipse, line, path, pick, rect, rig, rng, snowCap, star, svg, times } from '../../kit.ts';
 import { bulbColor } from '../../eras/street.ts';
 
-export interface ChristmasTreeParams { height: number; width: number; /** Fence, presents and snow around the foot. */ foot: boolean; seed: number }
-export const defaults: ChristmasTreeParams = { height: 980, width: 500, foot: true, seed: 4 };
+export interface ChristmasTreeParams {
+  height: number; width: number; /** Fence, presents and snow around the foot. */ foot: boolean; seed: number;
+  /** 0..1: fairy lights on the boughs and warm light from inside the tree, on top of the garlands. 0 is garlands only. */
+  glow: number;
+}
+export const defaults: ChristmasTreeParams = { height: 980, width: 500, foot: true, seed: 4, glow: 0 };
 
 export function christmasTreeArt(t: StyleTokens) {
   const m = t.material, o = t.shading.opacity;
@@ -14,7 +18,14 @@ export function christmasTreeArt(t: StyleTokens) {
     const half = (y: number) => 10 + ((y - top) / span) ** 0.92 * (p.width / 2 - 10);
     let s = rect(-20, -130, 40, 130, m.woodDark.base) + rect(4, -130, 16, 130, m.woodDark.shade);
     s += path(d`M0 ${top - 8}L${p.width * 0.42} ${base - 12}H${-p.width * 0.42}Z`, m.fir.shade);
-    let lights = '', baubles = '';
+    let lights = '', baubles = '', fairy = '', inside = '';
+    const era = t.theme, lit = Math.min(1, Math.max(0, p.glow)), fr = rng(p.seed + 101);
+    /** One small light on a bough: a candle in 1900s, colored bulbs in the 1950s and 1990s, otherwise warm white with a few golden ones. */
+    const bulb = (x: number, y: number, k: number) => {
+      if (era === '1900s') return circle(x, y - 6, 12, t.color.glow, { opacity: o.glow }) + rect(x - 1.4, y - 9, 2.8, 9, m.ceramic.light) + path(d`M${x} ${y - 15}q3.6 5 0 8.6q-3.6 -3.6 0 -8.6Z`, t.color.bulb);
+      const c = era === '1950s' || era === '1990s' ? bulbColor(t, k) : k % 5 === 0 ? m.straw.light : t.color.bulb;
+      return circle(x, y, 7.5, era === 'pastel' || k % 5 ? t.color.glow : c, { opacity: o.glow * 0.45 }) + circle(x, y, 2.6, c) + circle(x - 0.6, y - 0.6, 1, t.color.bulb);
+    };
     const tiers = Math.round(span / 27);
     for (let i = tiers; i >= 0; i--) {
       const u = i / tiers, y = top + u * span, w = half(y), n = Math.max(3, Math.round(w / 11));
@@ -33,6 +44,12 @@ export function christmasTreeArt(t: StyleTokens) {
           rest = d`L${x0 + dx * (f - 0.04) - nx * spread * 0.45} ${y0 + dy * (f - 0.04) - ny * spread * 0.45}L${x0 + dx * (f - 0.06) - nx * spread} ${y0 + dy * (f - 0.06) - ny * spread + 5}` + rest;
         }
         s += path(edge + d`L${x1 + dx * 0.05} ${y1 + 6}` + rest + 'Z', c) + line(d`M${x0 + dx * 0.4} ${y0 + dy * 0.4}L${x1} ${y1}`, c === m.fir.shade ? m.fir.base : m.fir.shade, 1.3);
+        // fairy lights sit at the tip and along the middle of a bough; between the boughs the tree is lit from inside
+        if (lit) {
+          if (fr() < lit * 0.65) fairy += bulb(x1 + between(fr, -5, 3), y1 - between(fr, 2, 7), Math.floor(fr() * 1000));
+          if (fr() < lit * 0.18) fairy += bulb(x0 + dx * 0.55 + between(fr, -4, 4), y0 + dy * 0.55 + between(fr, -3, 5), Math.floor(fr() * 1000));
+          if (Math.abs(q) < 0.7 && fr() < lit * 0.3) inside += ellipse(x0 + dx * 0.3, y0 + dy * 0.3 + 14, 18 + w * 0.04, 10, t.color.glow, { opacity: o.glow * 0.3 });
+        }
         if (r() < 0.36) s += path(d`M${x1 - 12} ${y1 - 6}q3 -10 12 -9t13 9q-5 6 -11 2t-14 -2Z`, m.snow.shade) + path(d`M${x1 - 11} ${y1 - 8}q3 -8 11 -7t11 7q-5 3 -10 1t-12 -1Z`, m.snow.light);
       }
     }
@@ -40,7 +57,7 @@ export function christmasTreeArt(t: StyleTokens) {
     const rows = Math.round(span / 84);
     for (let i = 1; i <= rows; i++) {
       const y = top + (i / rows) * span * 0.95 - 10, w = half(y) * 0.95, n = Math.round(w / 8.5);
-      const era = t.theme, every = era === '1900s' ? 4 : era === '1950s' ? 2.6 : 1;
+      const every = era === '1900s' ? 4 : era === '1950s' ? 2.6 : 1;
       s += line(era === 'pastel' ? d`M${-w} ${y - 14}Q0 ${y + 62} ${w} ${y - 30}` : d`M${-w * 0.86} ${y - 3}Q0 ${y + 56} ${w * 0.84} ${y - 11}`, era === '1950s' ? m.ceramic.light : era === '1990s' ? t.accents[1] : era === '1900s' ? m.ceramic.base : m.metal.shade, era === '1950s' ? 3.4 : era === '1990s' ? 2.8 : 1.6);
       lights += times(n / every, (k) => { const j = k * every; const u = (j + 0.5) / n, q = 1 - u; const x = -w * q * q + w * u * u, yy = q * q * (y - 14) + 2 * q * u * (y + 62) + u * u * (y - 30); 
         // candles in clips, then big painted bulbs, then a chain in many colors
@@ -57,8 +74,10 @@ export function christmasTreeArt(t: StyleTokens) {
         return path(d`M${x} ${yy - 2}l-10 -7v13ZM${x} ${yy - 2}l10 -7v13Z`, t.accents[0]) + path(d`M${x - 1} ${yy}l-6 15 5 -2 3 -13ZM${x + 1} ${yy}l6 15 -5 -2 -3 -13Z`, m.falu.base);
       });
     }
-    s += baubles + rig('lights', [0, base], lights);
-    s += rig('star', [0, top], circle(0, top - 20, 74, t.color.glow, { opacity: o.glass }) + circle(0, top - 20, 44, t.color.glow, { opacity: o.glow }) + path(star(0, top - 20, 42, 17, 5), m.metal.light) + path(star(0, top - 20, 25, 10, 5), t.color.bulb));
+    s += baubles + rig('lights', [0, base], inside + lights + fairy);
+    // a lit tree has a star that shines: a wide halo and long, thin rays
+    const sy = top - 20, rays = lit ? times(8, (i) => { const a = (i * Math.PI) / 4, L = (i % 2 ? 70 : 118) * (0.6 + 0.4 * lit), w = i % 2 ? 2.4 : 3.6; return path(d`M${-Math.sin(a) * w} ${sy + Math.cos(a) * w}L${Math.cos(a) * L} ${sy + Math.sin(a) * L}L${Math.sin(a) * w} ${sy - Math.cos(a) * w}Z`, t.color.bulb, { opacity: o.glow * 1.3 }); }) + circle(0, sy, 120 * lit, t.color.glow, { opacity: o.glass * 0.8 }) : '';
+    s += rig('star', [0, top], rays + circle(0, sy, 74, t.color.glow, { opacity: o.glass }) + circle(0, sy, 44, t.color.glow, { opacity: o.glow }) + path(star(0, sy, 42, 17, 5), m.metal.light) + path(star(0, sy, 25, 10, 5), t.color.bulb));
     if (!p.foot) return svg(p.width + 40, p.height + 60, s);
     // fence and presents
     const gifts: [number, number, number][] = [[-150, 54, 46], [-96, 40, 62], [-44, 62, 38], [26, 46, 54], [78, 58, 42], [134, 44, 34]];

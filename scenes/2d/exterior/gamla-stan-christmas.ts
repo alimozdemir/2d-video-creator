@@ -1,5 +1,6 @@
 import type { Fx, Motion, Placement, SceneConfig } from '../../../engine/types.ts';
 import { dogBeside, driveCarriage, walkDog } from '../../../scenario/animals.ts';
+import { strides } from '../../../engine/gait.ts';
 
 /**
  * Christmas market on Stortorget, Gamla Stan, wide view on a snowy night. 60 s loop.
@@ -81,7 +82,7 @@ function walker(y: number, look: Look, { right, offset, pace = 3900, layer = 'sq
     x: right ? -pace / 2 : pace / 2,
     travel: {
       distance: right ? pace : -pace, cycles: 1, offset,
-      gait: { cycles: Math.round(pace / (scale * k * 60)), armDegrees: hold === 'gift' ? 0 : hold === 'lantern' ? 5 : hold === 'bag' ? 9 : 19, level: ['handR'] },
+      gait: { cycles: strides(pace, scale, k), armDegrees: hold === 'gift' ? 0 : hold === 'lantern' ? 5 : hold === 'bag' ? 9 : 19, level: ['handR'] },
     },
   });
 }

@@ -48,6 +48,8 @@ function stroke(u: number): [number, number, number, number] {
 }
 
 const ANKLE = 17;
+/** People in boots: the ankle is this high when the sole is on the ground, and one full stride (two steps) is this long, for a 170 cm adult. */
+const SOLE = 12, STRIDE = 92;
 /** Bones and girths. Painted adults have a real person's proportions, storybook people and all children shorter limbs. */
 const storybook = { thigh: 32, shin: 33, upper: 23, fore: 21, hip: 79, top: 42, shoulder: 43, half: 17, scarf: 50.5, nape: 53, leg: [8, 7.2, 6.6], arm: [7, 6.2, 5.9], hand: 5.9, coat: 20.5, chest: 15, wrap: 6.2, boot: 1 };
 const painted = { thigh: 36, shin: 36.5, upper: 27.5, fore: 24, hip: 88, top: 45, shoulder: 45, half: 15.6, scarf: 53, nape: 55.5, leg: [7.6, 5.9, 5], arm: [5.9, 5, 4.5], hand: 4.6, coat: 16.6, chest: 14, wrap: 5.2, boot: 0.82 };
@@ -75,14 +77,16 @@ export interface Skeleton {
 export function skeleton(figure: Figure, track: Track, phase: number, strokeLength: number, people: PeopleName, /** Extra shoulder width under thick jackets. */ broad = 0): Skeleton {
   const { look, move, seed } = figure, child = look.height < 135, real = people === 'painted', B = !real ? storybook : child ? paintedChild : painted;
   const k = look.height / 170, sit = move.kind === 'sit', ice = track.ice, spin = track.spin;
-  const u = track.distance / strokeLength, walk = track.distance / (58 * k);
+  // skaters who walk on the mat take short, careful steps on their blades; people in boots stride out
+  const shod = !!look.shoes, step = shod ? STRIDE : 58, sole = shod ? SOLE : ANKLE;
+  const u = track.distance / strokeLength, walk = track.distance / (step * k);
   const breath = Math.sin(TAU * (phase * (14 + (seed % 4)) + seed * 0.13));
 
   // ---- feet: ankle position plus heading of each foot
   const foot = (side: 1 | -1) => {
     if (sit) { const lift = move.act === 'lace' && side > 0 ? 8 : 0; return { at: [32 + lift * 0.6, side * 10, ANKLE + lift * 0.4] as V3, out: 0.1, pitch: lift ? 0.25 : 0 }; }
-    const s = stroke(u + (side > 0 ? 0 : 0.5)), g = footAt(walk + (side > 0 ? 0 : 0.5), 58, ANKLE);
-    let at = mix3([g.ankle[0], side * 7, g.ankle[1]], [s[0], side * s[1], ANKLE + s[2]], ice), out = s[3] * ice, pitch = g.pitch * (1 - ice) * 0.6 - s[2] * 0.02 * ice;
+    const s = stroke(u + (side > 0 ? 0 : 0.5)), g = footAt(walk + (side > 0 ? 0 : 0.5), step, sole);
+    let at = mix3([g.ankle[0], side * 7, g.ankle[1]], [s[0], side * s[1], ANKLE + s[2]], ice), out = s[3] * ice, pitch = g.pitch * (1 - ice) * (shod ? 1 : 0.6) - s[2] * 0.02 * ice;
     if (spin) { at = mix3(at, side > 0 ? [0, 1, ANKLE] : [7, -5, ANKLE + 24], spin); out *= 1 - spin; pitch *= 1 - spin; }
     return { at, out, pitch };
   };
@@ -90,13 +94,17 @@ export function skeleton(figure: Figure, track: Track, phase: number, strokeLeng
 
   // ---- hips and spine
   const crouch = sit ? 0 : ice * (child ? 5 : real ? 9 : 6) * (1 - spin);
-  const hip: V3 = sit ? [0, 0, 53] : [-2 * ice, ice * 6 * Math.sin(TAU * (u + 0.02)) * (1 - spin), B.hip - crouch + (1 - ice) * (-3 + Math.cos(2 * TAU * (walk - 0.3))) + ice * 1.4 * Math.cos(2 * TAU * u)];
+  // A walker's hips ride on nearly straight legs: highest over the standing foot, lowest while both feet are down,
+  // and they shift a little toward the foot that carries the weight.
+  const sway = Math.cos(2 * TAU * (walk - 0.3)), hip: V3 = sit ? [0, 0, 53] : shod
+    ? [0, 1.5 * Math.sin(TAU * (walk - 0.05)), B.thigh + B.shin + SOLE - 0.8 + 2 * sway]
+    : [-2 * ice, ice * 6 * Math.sin(TAU * (u + 0.02)) * (1 - spin), B.hip - crouch + (1 - ice) * (-3 + sway) + ice * 1.4 * Math.cos(2 * TAU * u)];
   const bend = sit ? (move.act === 'lace' ? 0.78 : 0.06) : mix(0.04, child ? 0.2 : 0.3, ice) * (1 - spin);
   const roll = sit ? 0 : ice * 0.05 * Math.sin(TAU * (u + 0.04)) * (1 - spin);
   const spine: V3 = [Math.sin(bend), Math.sin(roll), Math.cos(bend)], at = (q: number, f = 0, side = 0): V3 => add(add(hip, mul(spine, q)), [f * Math.cos(bend), side, -f * Math.sin(bend)]);
-  const twist = sit ? 0 : 0.16 * mix(Math.sin(TAU * walk), Math.sin(TAU * u), ice) * (1 - spin);
+  const twist = sit ? 0 : 0.16 * mix(Math.cos(TAU * walk), Math.sin(TAU * u), ice) * (1 - spin);
 
-  const legs = Object.fromEntries(([1, -1] as const).map((side) => { const f = feet[side], top = add(hip, [0, side * 7.5, -2]), leg = joint(top, f.at, B.thigh, B.shin, [1, side * 0.12, sit ? 0.6 : 0]); return [side, { top, mid: leg.mid, end: leg.end, out: f.out, pitch: f.pitch }]; })) as Skeleton['legs'];
+  const legs = Object.fromEntries(([1, -1] as const).map((side) => { const f = feet[side], top = add(hip, [shod ? side * 2.5 * Math.cos(TAU * walk) : 0, side * 7.5, -2]), leg = joint(top, f.at, B.thigh, B.shin, [1, side * 0.12, sit ? 0.6 : 0]); return [side, { top, mid: leg.mid, end: leg.end, out: f.out, pitch: f.pitch }]; })) as Skeleton['legs'];
   const fly = sit ? 0 : 0.5 + 0.5 * ice + 0.12 * Math.sin(TAU * (phase * 41 + seed * 0.3));
   const glance = sit ? (move.act === 'lace' ? 0 : 0.6 * Math.sin(TAU * (phase * 2 + seed * 0.17)) ** 3) : 0.55 * Math.sin(TAU * (phase * (2 + (seed % 3)) + seed * 0.21)) ** 3 * (1 - spin);
 
@@ -136,7 +144,7 @@ export function pose(figure: Figure, track: Track, phase: number, strokeLength: 
     const first = shapes.length;
     put(SHAPE.limb, top, leg.mid, B.leg[0] + wide, B.leg[1] + wide, cloth, -26);
     put(SHAPE.limb, leg.mid, add(leg.end, [0, 0, late ? 5 : 9]), B.leg[1] + wide, B.leg[2] + wide, cloth, -25);
-    const c = Math.cos(f.out), s = Math.sin(f.out) * side, p = Math.sin(f.pitch), toe = (q: number, up: number): V3 => add(leg.end, [q * c, q * s, up + q * p]);
+    const c = Math.cos(f.out), s = Math.sin(f.out) * side, cp = Math.cos(f.pitch), sp = Math.sin(f.pitch), toe = (q0: number, up: number): V3 => { const q = q0 * cp - up * sp; return add(leg.end, [q * c, q * s, q0 * sp + up * cp]); };
     put(SHAPE.limb, mix3(leg.end, leg.mid, 0.34), toe(-1.5, -3), 7.3 * B.boot, 6.6 * B.boot, C.skate, -24, -4);
     put(SHAPE.limb, toe(-2.5, -5), toe(8.5, -5.6), 5.9, 5.5, C.skate, -23);
     if (!look.shoes) {

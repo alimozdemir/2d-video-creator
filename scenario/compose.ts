@@ -8,6 +8,7 @@ import { carriageLook, dogBeside, dogLook, driveCarriage, parkCarriage, standWit
 import { heightOf, idle, sip, standing, walking, wave } from './people.ts';
 import { pipeSmoke } from '../assets/shared/characters/old-man.ts';
 import { composeRink } from './rink.ts';
+import { strides } from '../engine/gait.ts';
 
 export interface Composed { scene: SceneConfig; problems: string[] }
 export type Side = 'left' | 'center' | 'right';
@@ -303,7 +304,7 @@ function composeSquare(s: Scenario, problems: string[]): Composed {
       if (q.dog && j === Math.min(3, q.members.length) - 1) { placements.push(walkDogFrom(m, q.dog, n, { layer, y, scale, right, offset, pace })); return; }
       placements.push({
         asset: 'characters/walker', params: walking(m, n), layer, x: right ? -pace / 2 : pace / 2, y, z: plane(y), scale, flip: !right, shadow: 27 * k,
-        travel: { distance: right ? pace : -pace, cycles: 1, offset, gait: { cycles: Math.round(pace / (scale * k * 60)), armDegrees: hold === 'present' ? 0 : hold === 'lantern' ? 5 : hold === 'bag' ? 9 : 19, level: ['handR'] } },
+        travel: { distance: right ? pace : -pace, cycles: 1, offset, gait: { cycles: strides(pace, scale, k), armDegrees: hold === 'present' ? 0 : hold === 'lantern' ? 5 : hold === 'bag' ? 9 : 19, level: ['handR'] } },
       });
     }));
   }

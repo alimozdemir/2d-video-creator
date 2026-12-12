@@ -13,10 +13,15 @@ const HEEL = -0.55, BALL = 0.85; // contact points, from the ankle, in ankle hei
 const smooth = (x: number) => { const u = Math.min(1, Math.max(0, x)); return u * u * u * (u * (u * 6 - 15) + 10); };
 const turn = ([x, y]: Vec, a: number): Vec => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 
-/** Height change of the whole body. It is lowest when both feet are down. */
+/** Height change of the whole body. It is lowest when both feet are down, and over the standing foot the knee is nearly straight. */
 export function bodyDrop(u: number, legLength: number): number {
-  return legLength * (-0.05 + 0.014 * Math.cos(4 * Math.PI * (u - DUTY / 2)));
+  return legLength * (-0.032 + 0.026 * Math.cos(4 * Math.PI * (u - DUTY / 2)));
 }
+
+/** One full stride (two steps), in cm of the 170 cm drawing: an unhurried walk. A child's legs are shorter for its size. */
+export const STRIDE = 86, CHILD_STRIDE = 76;
+/** Whole strides for a walk of `distance` frame units by someone drawn at `scale` and `k` (height / 170). Rounded up, so a stride is never too long. */
+export const strides = (distance: number, scale: number, k: number) => Math.max(1, Math.ceil(Math.abs(distance) / (scale * k * (k < 135 / 170 ? CHILD_STRIDE : STRIDE))));
 
 function onGround(s: number, stride: number, h: number): { ankle: Vec; pitch: number; planted: Vec } {
   const x = (DUTY * stride) / 2 - DUTY * stride * s;

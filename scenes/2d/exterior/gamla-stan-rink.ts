@@ -129,7 +129,9 @@ placements.push({ asset: 'architecture/ice-rink', params: { radius: R, deck: rin
 for (let from = -15; from < 195; from += 15) placements.push({ asset: 'architecture/rink-rail', params: { radius: rink.edge - 20, from, to: from + 15 }, layer: 'square', x: rink.x, y: FOOT, z: -yAt((rink.edge - 20) * Math.sin(((from + 8) * Math.PI) / 180)) });
 for (let from = -141; from < -39; from += 17) placements.push({ asset: 'architecture/rink-rail', params: { radius: rink.edge - 20, from, to: from + 17 }, layer: 'square', x: rink.x, y: FOOT, z: -yAt((rink.edge - 20) * Math.sin(((from + 8) * Math.PI) / 180)) });
 placements.push({ asset: 'architecture/round-podium', params: { radius: 130 }, layer: 'square', x: rink.x, y: rink.y - TILT * 130, z: -rink.y, motions: [{ part: 'lights', kind: 'twinkle', amount: 0.25, cycles: 18, size: 30 }] });
-placements.push({ asset: 'nature/christmas-tree', params: { height: 720, width: 384, foot: false, seed: 9 }, layer: 'square', x: rink.x, y: rink.y + 44, z: -rink.y + 0.1, motions: [{ part: 'lights', kind: 'twinkle', amount: 0.4, cycles: 24, size: 34 }] });
+// the tree is hung with fairy lights; its lights and star are drawn a second time as light, so they shine over the dusk
+const tree = { asset: 'nature/christmas-tree', params: { height: 720, width: 384, foot: false, seed: 9, glow: 1 }, layer: 'square', x: rink.x, y: rink.y + 44, z: -rink.y + 0.1 } as const, sparkle: Motion[] = [{ part: 'lights', kind: 'twinkle', amount: 0.35, cycles: 24, size: 26 }];
+placements.push({ ...tree, motions: sparkle }, { ...tree, z: tree.z + 0.002, show: ['lights', 'star'], blend: 'boost', strength: 0.6, motions: sparkle });
 
 // ---- around it ----------------------------------------------------------------------
 put('architecture/rink-hut', rink.x - 900, -190, { y: yAt(-190) - rink.riser, scale: sizeAt(-190), params: { goods: 'skates', sign: 'SKRIDSKOR', width: 300, wall: 0 }, motions: [{ part: 'head', kind: 'gesture', degrees: 6, at: [6, 33], duration: 5, hold: 0.6 }] });
@@ -239,10 +241,10 @@ fx.push(
   // the ground under everything, then the square in evening light, darker toward the viewer
   { type: 'gradient', layer: 'square', z: -9000, x: 0, y: 420, width: W, height: 900, color: 'color.skyBottom', blend: 'multiply', stops: [[0, 0], [0.22, 0.3], [1, 0.7]] },
   { type: 'light', layer: 'square', z: -8990, x: span.mid, y: yAt(1000), width: 1400, height: 300, opacity: 0.55 },
-  { type: 'light', layer: 'square', z: -5800, x: rink.x, y: rink.y + 40, width: 900, height: 340, opacity: 0.6 },
+  { type: 'light', layer: 'square', z: -5800, x: rink.x, y: rink.y + 40, width: 1250, height: 460, opacity: 0.8 },
   ...[rink.x - 900, rink.x + 1130].map((x): Fx => ({ type: 'light', layer: 'square', z: -5800, x, y: yAt(-190) - 10, width: 560, height: 190, opacity: 0.75 })),
   { type: 'steam', layer: 'square', z: -yAt(-190) + 0.3, x: rink.x + 1220, y: yAt(-190) + 250, width: 60, height: 120, cycles: 9, opacity: 0.6 },
-  { type: 'light', layer: 'square', z: -rink.y + 0.2, x: rink.x, y: rink.y + 330, width: 560, height: 680, opacity: 0.2 },
+  { type: 'light', layer: 'square', z: -rink.y + 0.2, x: rink.x, y: rink.y + 400, width: 820, height: 1000, opacity: 0.3 },
 
   // dusk over the upper floors; everything stands below it
   { type: 'gradient', layer: 'square', z: 5000, x: 0, y: 1500, width: W, height: 700, color: 'color.skyBottom', blend: 'multiply', stops: [[0, 0.4], [1, 0]] },
