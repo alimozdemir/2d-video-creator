@@ -39,7 +39,7 @@ It opens the scene in headless Chrome, collects every placement that wants a pai
 | Option | |
 |---|---|
 | `--dry` | Lists what would be painted, spends nothing |
-| `--only gable-house` | Only files whose name contains this |
+| `--only gable-house,street` | Only files whose name contains one of these |
 | `--redo` | Paints again what exists. The old painting moves to `gen/` |
 | `--quality`, `--res` | Default `low` and `1K`: drafts, $0.0075 each |
 

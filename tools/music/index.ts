@@ -109,7 +109,7 @@ async function init() {
   const mix = Mix.parse({ scene, music: { folder: folderName, seed: randomInt(1, 1_000_000) }, tracks });
   mkdirSync(repo('mixes'), { recursive: true });
   const { scene: _, ...rest } = mix;
-  writeFileSync(path, `${JSON.stringify({ scene, theme: null, filter: null, people: null, title: null, ...rest }, null, 2)}\n`);
+  writeFileSync(path, `${JSON.stringify({ scene, theme: null, filter: null, people: null, art: null, title: null, ...rest }, null, 2)}\n`);
   console.log(`${path}\n${tracks.length} songs from ${folderName}/${tracks.length ? '' : ' (empty: put songs there named like "1-Snow on the Rails.mp3", then npm run music -- sync ' + name + ')'}`);
 }
 
@@ -133,7 +133,7 @@ async function showPlan() {
 
 /** Captures the loop, or takes the one kept from an earlier render of the same scene and settings. */
 async function loopOf(mix: Mix): Promise<Captured> {
-  const variant = [mix.people, mix.theme, mix.filter].filter(Boolean).join('-');
+  const variant = [mix.people, mix.theme, mix.filter, mix.art].filter(Boolean).join('-');
   const dir = repo(`videos/.loops/${mix.scene}${variant ? `-${variant}` : ''}${mix.video.scale !== 1 ? `-x${mix.video.scale}` : ''}-${mix.video.fps}fps-ambience${mix.ambience.loopSeconds}s`);
   const infoFile = join(dir, 'info.json');
   if (!args.recapture && existsSync(infoFile) && existsSync(join(dir, 'loop.mp4'))) {
@@ -142,7 +142,7 @@ async function loopOf(mix: Mix): Promise<Captured> {
   }
   mkdirSync(dir, { recursive: true });
   // the loop is encoded again with the names on it, so it is kept at a higher quality than the final video
-  const info = await capture({ scene: mix.scene, fps: mix.video.fps, scale: mix.video.scale, crf: '14', audioSeconds: mix.ambience.loopSeconds, volume: 0, theme: mix.theme ?? undefined, filter: mix.filter ?? undefined, people: mix.people ?? undefined, dir });
+  const info = await capture({ scene: mix.scene, fps: mix.video.fps, scale: mix.video.scale, crf: '14', audioSeconds: mix.ambience.loopSeconds, volume: 0, theme: mix.theme ?? undefined, filter: mix.filter ?? undefined, people: mix.people ?? undefined, art: mix.art ?? undefined, dir });
   writeFileSync(infoFile, JSON.stringify(info, null, 2));
   return info;
 }

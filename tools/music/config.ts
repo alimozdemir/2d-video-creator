@@ -24,6 +24,8 @@ export type Track = z.infer<typeof Track>;
 export const Mix = z.object({
   scene: z.string(),
   theme: z.string().nullish(), filter: z.string().nullish(), people: z.string().nullish(),
+  /** drawn, anime or cartoon, as in npm run export --art; painted art needs its paintings (npm run paint). */
+  art: z.string().nullish(),
   /** Video title for description.txt; the scenario's or plate's title when left out. */
   title: z.string().nullish(),
   music: z.object({

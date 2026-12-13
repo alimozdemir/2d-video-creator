@@ -1,6 +1,6 @@
 /**
  * Painted art for a scene: an image model repaints every paintable asset in it, see docs/ART.md.
- *   npm run paint -- <scene> [--art anime] [--theme 1900s] [--quality low|high] [--res 1K] [--only gable-house] [--redo] [--dry]
+ *   npm run paint -- <scene> [--art anime] [--theme 1900s] [--quality low|high] [--res 1K] [--only gable-house,street] [--redo] [--dry]
  *
  * Opens the scene in headless Chrome, which sends each placement that wants a painting (its drawing in plain colors on a blue
  * backdrop), asks the model for what is missing, and writes assets/painted/<art>/<file>.webp with a .json beside it.
@@ -19,7 +19,7 @@ import type { PaintRequest } from '../../engine/paint.ts';
 import { aspects, generate, model, resolutions, type Aspect, type Resolution } from '../gen/openrouter.ts';
 import { bleed, crop, key, pad, png, read, write, type Raster } from '../gen/raster.ts';
 
-const usage = 'npm run paint -- <scene> [--art anime] [--theme 1900s] [--quality low|high] [--res 1K] [--only gable-house] [--redo] [--dry]';
+const usage = 'npm run paint -- <scene> [--art anime] [--theme 1900s] [--quality low|high] [--res 1K] [--only gable-house,street] [--redo] [--dry]';
 const { values: args, positionals: [scene] } = parseArgs({
   allowPositionals: true,
   options: {
@@ -67,7 +67,9 @@ const error = log.split('\n').find((l) => l.includes('CONSOLE') && /Uncaught|Err
 if (error) fail(error.replace(/^.*?CONSOLE[^\]]*\]\s*/, '').slice(0, 400));
 if (!wanted.size) fail(`${scene} has nothing to paint in ${args.art}: no ${Object.keys(paintable).join(', ')}.`);
 
-const todo = [...wanted.values()].filter((r) => (args.redo || !r.has) && (!args.only || r.file.includes(args.only)));
+/** --only gable-house,street: files whose name contains any of these. */
+const only = args.only?.split(',').map((o) => o.trim()).filter(Boolean);
+const todo = [...wanted.values()].filter((r) => (args.redo || !r.has) && (!only || only.some((o) => r.file.includes(o))));
 console.log(`${scene}: ${wanted.size} painting${wanted.size === 1 ? '' : 's'} wanted, ${[...wanted.values()].filter((r) => r.has).length} made, ${todo.length} to paint (${args.quality} quality, ${args.res}).`);
 if (args.dry) { for (const r of todo) console.log(`  ${r.file}  ${r.asset} ${JSON.stringify(r.params)}${r.omit.length ? ` without ${r.omit.join(', ')}` : ''}`); process.exit(); }
 

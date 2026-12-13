@@ -34,7 +34,7 @@ Songs added to the folder without `sync` still play, under their file names, and
 ```jsonc
 {
   "scene": "night-train-2",
-  "theme": null, "filter": null, "people": null,   // as in npm run export
+  "theme": null, "filter": null, "people": null, "art": null,   // as in npm run export
   "title": null,                                   // for description.txt; else the scene's title
   "music": {
     "folder": "music",

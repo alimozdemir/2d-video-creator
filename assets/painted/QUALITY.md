@@ -3,7 +3,7 @@
 Written by `npm run paint`; do not edit by hand. Drafts are made at low quality and 1K, so a look costs little.
 When everything looks right, make them final with `npm run paint -- <scene> --redo --quality high --res 2K`. The drafts move to `gen/`.
 
-## Drafts (low quality or 1K): 213
+## Drafts (low quality or 1K): 195
 
 | Asset | File | Theme | Quality | Size | Scenes |
 |---|---|---|---|---|---|
@@ -57,7 +57,6 @@ When everything looks right, make them final with `npm run paint -- <scene> --re
 | architecture/rink-hut | `anime/architecture-rink-hut-d5f278f7.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/rooftops | `anime/architecture-rooftops-3fc36fcd.webp` | pastel | low | 1K | gamla-stan-christmas, gamla-stan-rink |
 | architecture/rooftops | `anime/architecture-rooftops-91ac10fd.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
-| architecture/church-tower | `cartoon/architecture-church-tower-1a7d8c1f.webp` | pastel | low | 1K | gamla-stan-christmas, gamla-stan-rink |
 | architecture/church-tower | `cartoon/architecture-church-tower-46ad2b53.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
 | architecture/city-facade | `cartoon/architecture-city-facade-18b05c71.webp` | pastel | low | 1K | city-ice-rink |
 | architecture/city-facade | `cartoon/architecture-city-facade-3bf4ac7d.webp` | pastel | low | 1K | city-ice-rink |
@@ -65,52 +64,36 @@ When everything looks right, make them final with `npm run paint -- <scene> --re
 | architecture/city-facade | `cartoon/architecture-city-facade-e0c1b23f.webp` | pastel | low | 1K | city-ice-rink |
 | architecture/city-facade | `cartoon/architecture-city-facade-e878a41d.webp` | pastel | low | 1K | city-ice-rink |
 | architecture/city-facade | `cartoon/architecture-city-facade-f676eead.webp` | pastel | low | 1K | city-ice-rink |
-| architecture/cobble-square | `cartoon/architecture-cobble-square-8f3f1906.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/cobble-square | `cartoon/architecture-cobble-square-98ef3728.webp` | pastel | low | 1K | gamla-stan-christmas |
 | architecture/cobble-square | `cartoon/architecture-cobble-square-aab31a76.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
-| architecture/gable-house | `cartoon/architecture-gable-house-00995a80.webp` | pastel | low | 1K | gamla-stan-rink |
-| architecture/gable-house | `cartoon/architecture-gable-house-043545aa.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/gable-house | `cartoon/architecture-gable-house-053d101f.webp` | pastel | low | 1K | gamla-stan-christmas |
 | architecture/gable-house | `cartoon/architecture-gable-house-1251eeef.webp` | pastel | low | 1K | gamla-stan-christmas |
-| architecture/gable-house | `cartoon/architecture-gable-house-155197e9.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/gable-house | `cartoon/architecture-gable-house-19b7d626.webp` | pastel | low | 1K | gamla-stan-christmas |
 | architecture/gable-house | `cartoon/architecture-gable-house-1cf92870.webp` | pastel | low | 1K | gamla-stan-christmas |
-| architecture/gable-house | `cartoon/architecture-gable-house-217afb11.webp` | pastel | low | 1K | gamla-stan-rink |
-| architecture/gable-house | `cartoon/architecture-gable-house-2292a8d8.webp` | pastel | low | 1K | gamla-stan-rink |
-| architecture/gable-house | `cartoon/architecture-gable-house-268e7823.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/gable-house | `cartoon/architecture-gable-house-26f5c1bf.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
-| architecture/gable-house | `cartoon/architecture-gable-house-3147ac0a.webp` | pastel | low | 1K | gamla-stan-rink |
-| architecture/gable-house | `cartoon/architecture-gable-house-3f402982.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/gable-house | `cartoon/architecture-gable-house-48879342.webp` | pastel | low | 1K | gamla-stan-christmas |
-| architecture/gable-house | `cartoon/architecture-gable-house-50c5548e.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/gable-house | `cartoon/architecture-gable-house-565ede13.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
-| architecture/gable-house | `cartoon/architecture-gable-house-5932fe0e.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/gable-house | `cartoon/architecture-gable-house-5a82b206.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
 | architecture/gable-house | `cartoon/architecture-gable-house-69a255b5.webp` | pastel | low | 1K | gamla-stan-christmas |
 | architecture/gable-house | `cartoon/architecture-gable-house-6aaf9904.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
-| architecture/gable-house | `cartoon/architecture-gable-house-6f6b5005.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/gable-house | `cartoon/architecture-gable-house-852a0998.webp` | pastel | low | 1K | gamla-stan-christmas |
 | architecture/gable-house | `cartoon/architecture-gable-house-8a8d3982.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
 | architecture/gable-house | `cartoon/architecture-gable-house-9629e0ea.webp` | pastel | low | 1K | gamla-stan-christmas |
 | architecture/gable-house | `cartoon/architecture-gable-house-a3818640.webp` | pastel | low | 1K | gamla-stan-christmas |
 | architecture/gable-house | `cartoon/architecture-gable-house-a578fa23.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
-| architecture/gable-house | `cartoon/architecture-gable-house-b5f0cc69.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/gable-house | `cartoon/architecture-gable-house-bbb641e1.webp` | pastel | low | 1K | gamla-stan-christmas |
 | architecture/gable-house | `cartoon/architecture-gable-house-bbc9e1d5.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
-| architecture/gable-house | `cartoon/architecture-gable-house-bd4f5bde.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/gable-house | `cartoon/architecture-gable-house-c4ceef3c.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
 | architecture/gable-house | `cartoon/architecture-gable-house-c5f91de9.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
 | architecture/gable-house | `cartoon/architecture-gable-house-c7984fb7.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
-| architecture/gable-house | `cartoon/architecture-gable-house-c87ee237.webp` | pastel | low | 1K | gamla-stan-rink |
-| architecture/gable-house | `cartoon/architecture-gable-house-c89b693d.webp` | pastel | low | 1K | gamla-stan-rink |
-| architecture/gable-house | `cartoon/architecture-gable-house-ca0dfbcd.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/ice-rink | `cartoon/architecture-ice-rink-401b3c2e.webp` | pastel | low | 1K | city-ice-rink |
-| architecture/ice-rink | `cartoon/architecture-ice-rink-748ed8ff.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/plaza | `cartoon/architecture-plaza-a74e6293.webp` | pastel | low | 1K | city-ice-rink |
 | architecture/rink-hut | `cartoon/architecture-rink-hut-2b14bb8e.webp` | pastel | low | 1K | city-ice-rink |
 | architecture/rink-hut | `cartoon/architecture-rink-hut-52cce0db.webp` | pastel | low | 1K | city-ice-rink |
+| architecture/rink-hut | `cartoon/architecture-rink-hut-740e4f75.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/rink-hut | `cartoon/architecture-rink-hut-a37b24ae.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/rink-hut | `cartoon/architecture-rink-hut-d5f278f7.webp` | pastel | low | 1K | gamla-stan-rink |
+| architecture/rink-hut | `cartoon/architecture-rink-hut-f615187e.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/rink-rail | `cartoon/architecture-rink-rail-12f5196a.webp` | pastel | low | 1K | city-ice-rink |
 | architecture/rink-rail | `cartoon/architecture-rink-rail-18cea552.webp` | pastel | low | 1K | city-ice-rink |
 | architecture/rink-rail | `cartoon/architecture-rink-rail-199fe91e.webp` | pastel | low | 1K | gamla-stan-rink |
@@ -147,15 +130,13 @@ When everything looks right, make them final with `npm run paint -- <scene> --re
 | architecture/rink-rail | `cartoon/architecture-rink-rail-e155953e.webp` | pastel | low | 1K | city-ice-rink |
 | architecture/rink-rail | `cartoon/architecture-rink-rail-e8288ee6.webp` | pastel | low | 1K | city-ice-rink |
 | architecture/rink-rail | `cartoon/architecture-rink-rail-f15528db.webp` | pastel | low | 1K | city-ice-rink |
-| architecture/rink-rail | `cartoon/architecture-rink-rail-f933dc09.webp` | pastel | low | 1K | gamla-stan-rink |
+| architecture/rink-rail | `cartoon/architecture-rink-rail-f933dc09.webp` | pastel | high | 1K | gamla-stan-rink |
 | architecture/rink-rail | `cartoon/architecture-rink-rail-f97c927a.webp` | pastel | low | 1K | gamla-stan-rink |
 | architecture/rink-rail | `cartoon/architecture-rink-rail-fcb32016.webp` | pastel | low | 1K | city-ice-rink |
 | architecture/rink-rail | `cartoon/architecture-rink-rail-fdbcdec7.webp` | pastel | low | 1K | gamla-stan-rink |
-| architecture/rooftops | `cartoon/architecture-rooftops-3fc36fcd.webp` | pastel | low | 1K | gamla-stan-christmas, gamla-stan-rink |
 | architecture/rooftops | `cartoon/architecture-rooftops-91ac10fd.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
-| architecture/round-podium | `cartoon/architecture-round-podium-674cb422.webp` | pastel | low | 1K | gamla-stan-rink |
+| architecture/round-podium | `cartoon/architecture-round-podium-674cb422.webp` | pastel | high | 1K | gamla-stan-rink |
 | architecture/round-podium | `cartoon/architecture-round-podium-6fdacb7a.webp` | pastel | low | 1K | city-ice-rink |
-| architecture/street | `cartoon/architecture-street-3efd17b3.webp` | pastel | low | 1K | gamla-stan-rink |
 | furniture/market-stall | `cartoon/furniture-market-stall-0070c019.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
 | furniture/market-stall | `cartoon/furniture-market-stall-04d122b5.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
 | furniture/market-stall | `cartoon/furniture-market-stall-19e4ed7f.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
@@ -184,6 +165,7 @@ When everything looks right, make them final with `npm run paint -- <scene> --re
 | nature/christmas-tree | `cartoon/nature-christmas-tree-043817b2.webp` | pastel | low | 1K | gamla-stan-christmas |
 | nature/christmas-tree | `cartoon/nature-christmas-tree-4637ed1d.webp` | pastel | low | 1K | city-ice-rink |
 | nature/christmas-tree | `cartoon/nature-christmas-tree-b9d6ea95.webp` | pastel | low | 1K | gamla-stan-rink |
+| nature/christmas-tree | `cartoon/nature-christmas-tree-c43eb0fe.webp` | pastel | low | 1K | gamla-stan-rink |
 | nature/christmas-tree | `cartoon/nature-christmas-tree-f371b834.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
 | nature/light-tree | `cartoon/nature-light-tree-1e71aae4.webp` | pastel | low | 1K | city-ice-rink |
 | nature/light-tree | `cartoon/nature-light-tree-43cb6c21.webp` | pastel | low | 1K | city-ice-rink |
@@ -201,10 +183,10 @@ When everything looks right, make them final with `npm run paint -- <scene> --re
 | props/snowman | `cartoon/props-snowman-07d84d4c.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
 | props/snowman | `cartoon/props-snowman-6fdacb7a.webp` | pastel | low | 1K | gamla-stan-christmas |
 | props/stone-well | `cartoon/props-stone-well-07d84d4c.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
-| props/stone-well | `cartoon/props-stone-well-6fdacb7a.webp` | pastel | low | 1K | gamla-stan-christmas, gamla-stan-rink |
+| props/stone-well | `cartoon/props-stone-well-6fdacb7a.webp` | pastel | high | 1K | gamla-stan-christmas, gamla-stan-rink |
 | props/street-lamp | `cartoon/props-street-lamp-0d1d43bb.webp` | pastel | low | 1K | gamla-stan-christmas |
 | props/street-lamp | `cartoon/props-street-lamp-266c0a2f.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
-| props/street-lamp | `cartoon/props-street-lamp-6640c5bf.webp` | pastel | low | 1K | gamla-stan-rink |
+| props/street-lamp | `cartoon/props-street-lamp-6640c5bf.webp` | pastel | high | 1K | gamla-stan-rink |
 | props/string-lights | `cartoon/props-string-lights-090c49b0.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
 | props/string-lights | `cartoon/props-string-lights-3404cbc8.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
 | props/string-lights | `cartoon/props-string-lights-4c0ea33d.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
@@ -221,6 +203,28 @@ When everything looks right, make them final with `npm run paint -- <scene> --re
 | props/tree-rack | `cartoon/props-tree-rack-156df3ec.webp` | 1900s | low | 1K | gamla-stan-christmas-final |
 | props/tree-rack | `cartoon/props-tree-rack-24fc921a.webp` | pastel | low | 1K | gamla-stan-christmas |
 
-## Final: 0
+## Final: 21
 
-None.
+| Asset | File | Theme | Quality | Size | Scenes |
+|---|---|---|---|---|---|
+| architecture/church-tower | `cartoon/architecture-church-tower-1a7d8c1f.webp` | pastel | high | 4K | gamla-stan-christmas, gamla-stan-rink |
+| architecture/cobble-square | `cartoon/architecture-cobble-square-8f3f1906.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-00995a80.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-043545aa.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-155197e9.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-217afb11.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-2292a8d8.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-268e7823.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-3147ac0a.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-3f402982.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-50c5548e.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-5932fe0e.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-6f6b5005.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-b5f0cc69.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-bd4f5bde.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-c87ee237.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-c89b693d.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/gable-house | `cartoon/architecture-gable-house-ca0dfbcd.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/ice-rink | `cartoon/architecture-ice-rink-748ed8ff.webp` | pastel | high | 4K | gamla-stan-rink |
+| architecture/rooftops | `cartoon/architecture-rooftops-3fc36fcd.webp` | pastel | high | 4K | gamla-stan-christmas, gamla-stan-rink |
+| architecture/street | `cartoon/architecture-street-3efd17b3.webp` | pastel | high | 4K | gamla-stan-rink |
