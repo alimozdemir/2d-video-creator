@@ -34,7 +34,8 @@ When figures sit in front of the glass with fine outlines (cats with ears and wh
 | `beam` | A cone of lamplight with motes drifting in it |
 | `frost` | Rime and crystal ferns growing in from the frame of a pane. Painted once, it does not move |
 | `drift` | Snow seen from a moving carriage: falls, and is swept sideways `drift` times per loop |
-| `vapor` | Steam over a hot drink: wisps that curl wider as they rise, puffs drifting up. Softer and fuller than the engine's `steam`; if the painting already has painted steam, patch it out with a `layer` (see below) |
+| `vapor` | Steam over a hot drink: wisps that curl wider as they rise, puffs drifting up. Softer and fuller than the engine's `steam`; if the painting already has painted steam, patch it out with a `layer` (see below). `lean` (px, + right) blows its top sideways: chimney smoke in a wind, two overlapping for a fuller plume |
+| `drift` as rain | Small `radius` (1.5–4) and a high `fall` (70–100): each drop is drawn out along its way, so it reads as a streak |
 
 Engine effects keep their meaning: `x`, `y` is the center, for `steam` the point it rises from. Colors are hex.
 
@@ -54,6 +55,15 @@ An image model can edit the painting itself, so a layer lines up with it pixel f
 - **A tail that flicks.** The model moves a tail far too much, or redraws the wrong thing. Cut the tail out of the painting onto its own layer instead, with what shows under it when it lifts below it, and bend it with a `wag` warp with `moments`: `plates/three-cats-winter/gen/tails.ts` traces a tail's outline and makes both pictures.
   `{ "kind": "wag", "pin": [1330, 2545], "at": [1490, 2535], "radius": [240, 170], "amount": 22, "cycles": 1, "moments": { "gap": [5, 12], "seconds": [1.2, 2], "seed": 1 } }`
   The tip moves `amount` px at most; one moment plays `cycles` lifts and settles.
+- **Curtains in the wind: drawn states, in-betweens, hard cuts.** Never bend the painted curtain. The room is painted without curtains; each curtain is its own sequence layer built in states, the calm one first:
+  1. *Flat*: Flux paints the curtain hanging still into the curtain-free room, copying the painted one's look (`--ref room-crop --ref painted-crop`), so light and style match.
+  2. *Small wind*: Flux draws the next moment from the flat picture ("only the lower part stirs, the top does not move"), so it is the same cloth.
+  3. *Big wind*: the same, from the small-wind drawings (to do).
+  To change a length, stretch the cloth's body between the top and the stripes on every key (`gen/flat/stretch.py`): vertical folds stretch well, while Flux asked to lengthen a curtain hardly does. Whatever the hem swings behind (a bouquet on the table) goes on top as its own layer cut from the room (`gen/flat/front.py`), and the curtains sit under the light layers so lamp flicker lights them too.
+  Each drawing is cut out by a second pass that paints all but the curtain green (`--key border`), keeping the drawing's own colors (`gen/flat/cut.ts`, which also lines the tops up). `gen/flat/tween.py` then makes in-betweens by optical flow, each one key bent (never two blended: a blend doubles the stripes). Play them as `moments` runs with `fade: 0`, about 0.1–0.17 s a drawing, longer at the ends of a move: hand-drawn timing. A cross-fade between drawings shows doubled stripes and a see-through hem.
+- **Rain outside a door, never on the room.** Layer it: the painting as the view, the rain over it, then the room with its doorway see-through (Flux paints the outside flat green; `gen/room.ts` cuts there, keeping 2 px more so chair outlines stay whole). Chairs and frames in front of the doorway then cover the rain.
+- **A lamp that flickers when the gust hits.** `pulse` with `moments`: full opacity at rest, dipping `cycles` times in each moment; a negative `amount` flares instead (a stove drawing harder in the draught):
+  `"pulse": { "amount": 0.6, "cycles": 4, "moments": { "gap": [10, 20], "seconds": [4.5, 6.5], "seed": 7, "attack": 0.3 } }`
 
 ## Generating pictures
 

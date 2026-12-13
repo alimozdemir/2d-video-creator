@@ -1,0 +1,1162 @@
+{
+  "kind": "plate",
+  "name": "rainy-cottage-kitchen",
+  "title": "Rainy cottage kitchen, warm stove glow",
+  "idea": "A cottage kitchen on a rainy summer night: the wood stove burning, coffee and roasted chestnuts steaming, an oil lamp on the table, the double door open to a wet garden and a red house whose chimney smokes in the rain. A breeze plays with the curtains; now and then a gust blows in, lifts them high and makes the lamps flicker.",
+  "type": "interior",
+  "loopSeconds": 60,
+  "size": {
+    "width": 1920,
+    "height": 1080
+  },
+  "frame": {
+    "x": 0,
+    "y": 180,
+    "width": 4898,
+    "height": 2755.125
+  },
+  "layers": [
+    {
+      "id": "view",
+      "kind": "image",
+      "image": "painting.png",
+      "prompt": "The outside, seen through the doorway: the painting itself, under the rain and the room (room.webp). Its tree, lantern and flowers move in the wind.",
+      "warps": [
+        {
+          "kind": "sway",
+          "at": [
+            3800,
+            430
+          ],
+          "radius": [
+            760,
+            330
+          ],
+          "amount": 3,
+          "cycles": 8
+        },
+        {
+          "kind": "sway",
+          "at": [
+            3800,
+            430
+          ],
+          "radius": [
+            760,
+            330
+          ],
+          "amount": 9,
+          "cycles": 3,
+          "moments": {
+            "gap": [
+              10,
+              20
+            ],
+            "seconds": [
+              4,
+              4.4
+            ],
+            "seed": 7,
+            "at": [
+              15,
+              34,
+              51
+            ],
+            "attack": 0.3
+          }
+        },
+        {
+          "kind": "wag",
+          "pin": [
+            3310,
+            560
+          ],
+          "at": [
+            3316,
+            860
+          ],
+          "radius": [
+            260,
+            340
+          ],
+          "amount": 3,
+          "cycles": 10
+        },
+        {
+          "kind": "wag",
+          "pin": [
+            3310,
+            560
+          ],
+          "at": [
+            3316,
+            860
+          ],
+          "radius": [
+            260,
+            340
+          ],
+          "amount": 12,
+          "cycles": 3,
+          "moments": {
+            "gap": [
+              10,
+              20
+            ],
+            "seconds": [
+              4,
+              4.4
+            ],
+            "seed": 7,
+            "at": [
+              15,
+              34,
+              51
+            ],
+            "attack": 0.3
+          }
+        },
+        {
+          "kind": "sway",
+          "at": [
+            4330,
+            1720
+          ],
+          "radius": [
+            300,
+            340
+          ],
+          "amount": 3,
+          "cycles": 9
+        },
+        {
+          "kind": "sway",
+          "at": [
+            4330,
+            1720
+          ],
+          "radius": [
+            300,
+            340
+          ],
+          "amount": 7,
+          "cycles": 3,
+          "moments": {
+            "gap": [
+              10,
+              20
+            ],
+            "seconds": [
+              4,
+              4.4
+            ],
+            "seed": 7,
+            "at": [
+              15,
+              34,
+              51
+            ],
+            "attack": 0.3
+          }
+        },
+        {
+          "kind": "sway",
+          "at": [
+            3170,
+            1780
+          ],
+          "radius": [
+            230,
+            220
+          ],
+          "amount": 2,
+          "cycles": 7
+        }
+      ]
+    },
+    {
+      "id": "chimney",
+      "kind": "fx",
+      "fx": [
+        {
+          "type": "vapor",
+          "at": [
+            4112,
+            1036
+          ],
+          "width": 240,
+          "height": 440,
+          "cycles": 6,
+          "color": "#b4bccf",
+          "opacity": 0.75,
+          "seed": 4,
+          "lean": 180
+        },
+        {
+          "type": "vapor",
+          "at": [
+            4116,
+            1036
+          ],
+          "width": 280,
+          "height": 400,
+          "cycles": 5,
+          "color": "#9aa4bb",
+          "opacity": 0.6,
+          "seed": 8,
+          "lean": 200
+        }
+      ]
+    },
+    {
+      "id": "outside-light",
+      "kind": "fx",
+      "fx": [
+        {
+          "type": "light",
+          "x": 3318,
+          "y": 990,
+          "width": 300,
+          "height": 380,
+          "color": "#ffc46a",
+          "opacity": 0.35,
+          "flicker": {
+            "seed": 41,
+            "strength": 0.3
+          }
+        },
+        {
+          "type": "light",
+          "x": 3318,
+          "y": 1000,
+          "width": 760,
+          "height": 760,
+          "color": "#ffb85a",
+          "opacity": 0.12,
+          "flicker": {
+            "seed": 41,
+            "strength": 0.3
+          }
+        },
+        {
+          "type": "light",
+          "x": 3858,
+          "y": 1352,
+          "width": 130,
+          "height": 120,
+          "color": "#ffcf70",
+          "opacity": 0.3,
+          "flicker": {
+            "seed": 51,
+            "strength": 0.15
+          }
+        },
+        {
+          "type": "light",
+          "x": 4202,
+          "y": 1352,
+          "width": 130,
+          "height": 120,
+          "color": "#ffcf70",
+          "opacity": 0.3,
+          "flicker": {
+            "seed": 52,
+            "strength": 0.15
+          }
+        }
+      ]
+    },
+    {
+      "id": "lantern-glow",
+      "kind": "image",
+      "image": "glow.webp",
+      "blend": "screen",
+      "opacity": 0.5,
+      "clip": {
+        "rect": {
+          "x": 3225,
+          "y": 870,
+          "width": 190,
+          "height": 280
+        },
+        "feather": 50
+      },
+      "pulse": {
+        "amount": 0.4,
+        "cycles": 11
+      },
+      "warps": [
+        {
+          "kind": "wag",
+          "pin": [
+            3310,
+            560
+          ],
+          "at": [
+            3316,
+            860
+          ],
+          "radius": [
+            260,
+            340
+          ],
+          "amount": 3,
+          "cycles": 10
+        },
+        {
+          "kind": "wag",
+          "pin": [
+            3310,
+            560
+          ],
+          "at": [
+            3316,
+            860
+          ],
+          "radius": [
+            260,
+            340
+          ],
+          "amount": 12,
+          "cycles": 3,
+          "moments": {
+            "gap": [
+              10,
+              20
+            ],
+            "seconds": [
+              4,
+              4.4
+            ],
+            "seed": 7,
+            "at": [
+              15,
+              34,
+              51
+            ],
+            "attack": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "id": "windows-glow",
+      "kind": "image",
+      "image": "glow.webp",
+      "blend": "screen",
+      "opacity": 0.45,
+      "clip": {
+        "rect": {
+          "x": 3770,
+          "y": 1290,
+          "width": 600,
+          "height": 125
+        },
+        "feather": 30
+      },
+      "pulse": {
+        "amount": 0.4,
+        "cycles": 5
+      }
+    },
+    {
+      "id": "rain-far",
+      "kind": "fx",
+      "fx": [
+        {
+          "type": "drift",
+          "rect": {
+            "x": 3060,
+            "y": 210,
+            "width": 1410,
+            "height": 2315
+          },
+          "count": 650,
+          "radius": [
+            1.4,
+            2.2
+          ],
+          "fall": 70,
+          "drift": 2,
+          "color": "#a9b8d6",
+          "opacity": 0.35,
+          "seed": 3
+        }
+      ]
+    },
+    {
+      "id": "rain-near",
+      "kind": "fx",
+      "fx": [
+        {
+          "type": "drift",
+          "rect": {
+            "x": 3060,
+            "y": 210,
+            "width": 1410,
+            "height": 2315
+          },
+          "count": 200,
+          "radius": [
+            2.4,
+            3.6
+          ],
+          "fall": 100,
+          "drift": 3,
+          "color": "#c4d0e8",
+          "opacity": 0.5,
+          "seed": 6
+        }
+      ]
+    },
+    {
+      "id": "room",
+      "kind": "image",
+      "image": "room.webp",
+      "prompt": "The painting with both curtains taken out (Flux repaints of what they hid) and the doorway see-through (Flux painted the outside green), so the rain falls only outside: gen/room.ts."
+    },
+    {
+      "id": "fire",
+      "kind": "image",
+      "image": "fire-0.webp",
+      "at": [
+        180,
+        1850
+      ],
+      "clip": {
+        "rect": {
+          "x": 255,
+          "y": 1930,
+          "width": 440,
+          "height": 470
+        },
+        "feather": 30
+      },
+      "sequence": {
+        "images": [
+          "fire-1.webp",
+          "fire-2.webp",
+          "fire-3.webp"
+        ],
+        "cycles": 120
+      },
+      "prompt": "Four drawings of the stove fire: the painting's own, then three Flux redraws of the crop (fire-N.webp.json), 8 drawings a second."
+    },
+    {
+      "id": "curtain-right",
+      "kind": "image",
+      "image": "curtain-right-0.webp",
+      "at": [
+        3703,
+        0
+      ],
+      "sequence": {
+        "images": [
+          "curtain-right-1.webp",
+          "curtain-right-2.webp",
+          "curtain-right-3.webp",
+          "curtain-right-4.webp",
+          "curtain-right-5.webp",
+          "curtain-right-6.webp",
+          "curtain-right-7.webp",
+          "curtain-right-8.webp",
+          "curtain-right-9.webp"
+        ],
+        "moments": {
+          "gap": [
+            3,
+            8
+          ],
+          "seed": 11,
+          "play": [
+            [
+              [
+                1,
+                0.17
+              ],
+              [
+                2,
+                0.1
+              ],
+              [
+                3,
+                0.1
+              ],
+              [
+                4,
+                0.12
+              ],
+              [
+                5,
+                0.7
+              ],
+              [
+                4,
+                0.17
+              ],
+              [
+                3,
+                0.1
+              ],
+              [
+                2,
+                0.1
+              ],
+              [
+                1,
+                0.12
+              ]
+            ],
+            [
+              [
+                1,
+                0.17
+              ],
+              [
+                2,
+                0.1
+              ],
+              [
+                3,
+                0.1
+              ],
+              [
+                4,
+                0.12
+              ],
+              [
+                5,
+                0.35
+              ],
+              [
+                6,
+                0.17
+              ],
+              [
+                7,
+                0.1
+              ],
+              [
+                8,
+                0.12
+              ],
+              [
+                9,
+                0.55
+              ],
+              [
+                8,
+                0.17
+              ],
+              [
+                7,
+                0.1
+              ],
+              [
+                6,
+                0.12
+              ],
+              [
+                5,
+                0.3
+              ],
+              [
+                4,
+                0.17
+              ],
+              [
+                3,
+                0.1
+              ],
+              [
+                2,
+                0.1
+              ],
+              [
+                1,
+                0.12
+              ]
+            ],
+            [
+              [
+                1,
+                0.17
+              ],
+              [
+                2,
+                0.1
+              ],
+              [
+                3,
+                0.1
+              ],
+              [
+                4,
+                0.12
+              ],
+              [
+                5,
+                0.4
+              ],
+              [
+                6,
+                0.17
+              ],
+              [
+                7,
+                0.12
+              ],
+              [
+                7,
+                0.3
+              ],
+              [
+                6,
+                0.17
+              ],
+              [
+                5,
+                0.45
+              ],
+              [
+                4,
+                0.17
+              ],
+              [
+                3,
+                0.1
+              ],
+              [
+                2,
+                0.1
+              ],
+              [
+                1,
+                0.12
+              ]
+            ]
+          ],
+          "at": [
+            4.3,
+            10.3,
+            15.3,
+            22.3,
+            28.3,
+            34.3,
+            41.3,
+            46.3,
+            51.3,
+            56.3
+          ]
+        },
+        "fade": 0
+      },
+      "prompt": "The right curtain, drawn: 0 hangs still (flat), 5 and 9 are a light breeze stirring its lower part (Flux drew them into the room from the flat one: gen/flat/flat.sh, states.sh, cut.ts), and the drawings between are in-betweens (gen/flat/tween.py), shown on hard cuts a few times a second like hand-drawn animation."
+    },
+    {
+      "id": "curtain-left",
+      "kind": "image",
+      "image": "curtain-left-0.webp",
+      "at": [
+        2100,
+        0
+      ],
+      "sequence": {
+        "images": [
+          "curtain-left-1.webp",
+          "curtain-left-2.webp",
+          "curtain-left-3.webp",
+          "curtain-left-4.webp",
+          "curtain-left-5.webp",
+          "curtain-left-6.webp",
+          "curtain-left-7.webp",
+          "curtain-left-8.webp",
+          "curtain-left-9.webp"
+        ],
+        "moments": {
+          "gap": [
+            3,
+            8
+          ],
+          "seed": 12,
+          "play": [
+            [
+              [
+                1,
+                0.17
+              ],
+              [
+                2,
+                0.1
+              ],
+              [
+                3,
+                0.1
+              ],
+              [
+                4,
+                0.12
+              ],
+              [
+                5,
+                0.7
+              ],
+              [
+                4,
+                0.17
+              ],
+              [
+                3,
+                0.1
+              ],
+              [
+                2,
+                0.1
+              ],
+              [
+                1,
+                0.12
+              ]
+            ],
+            [
+              [
+                1,
+                0.17
+              ],
+              [
+                2,
+                0.1
+              ],
+              [
+                3,
+                0.1
+              ],
+              [
+                4,
+                0.12
+              ],
+              [
+                5,
+                0.35
+              ],
+              [
+                6,
+                0.17
+              ],
+              [
+                7,
+                0.1
+              ],
+              [
+                8,
+                0.12
+              ],
+              [
+                9,
+                0.55
+              ],
+              [
+                8,
+                0.17
+              ],
+              [
+                7,
+                0.1
+              ],
+              [
+                6,
+                0.12
+              ],
+              [
+                5,
+                0.3
+              ],
+              [
+                4,
+                0.17
+              ],
+              [
+                3,
+                0.1
+              ],
+              [
+                2,
+                0.1
+              ],
+              [
+                1,
+                0.12
+              ]
+            ],
+            [
+              [
+                1,
+                0.17
+              ],
+              [
+                2,
+                0.1
+              ],
+              [
+                3,
+                0.1
+              ],
+              [
+                4,
+                0.12
+              ],
+              [
+                5,
+                0.4
+              ],
+              [
+                6,
+                0.17
+              ],
+              [
+                7,
+                0.12
+              ],
+              [
+                7,
+                0.3
+              ],
+              [
+                6,
+                0.17
+              ],
+              [
+                5,
+                0.45
+              ],
+              [
+                4,
+                0.17
+              ],
+              [
+                3,
+                0.1
+              ],
+              [
+                2,
+                0.1
+              ],
+              [
+                1,
+                0.12
+              ]
+            ]
+          ],
+          "at": [
+            4,
+            10,
+            15,
+            22,
+            28,
+            34,
+            41,
+            46,
+            51,
+            56
+          ]
+        },
+        "fade": 0
+      },
+      "prompt": "The left curtain, drawn: 0 hangs still (flat), 5 and 9 are a light breeze stirring its lower part (Flux drew them into the room from the flat one: gen/flat/flat.sh, states.sh, cut.ts), and the drawings between are in-betweens (gen/flat/tween.py), shown on hard cuts a few times a second like hand-drawn animation."
+    },
+    {
+      "id": "bouquet-front",
+      "kind": "image",
+      "image": "bouquet-front.webp",
+      "at": [
+        1700,
+        1300
+      ],
+      "prompt": "The bouquet and pitcher on the table, over the left curtain whose hem swings behind them: gen/flat/front.py."
+    },
+    {
+      "id": "fire-glow",
+      "kind": "image",
+      "image": "glow.webp",
+      "blend": "screen",
+      "opacity": 0.25,
+      "clip": {
+        "rect": {
+          "x": 200,
+          "y": 1880,
+          "width": 560,
+          "height": 560
+        },
+        "feather": 80
+      },
+      "pulse": {
+        "amount": -0.9,
+        "cycles": 3,
+        "moments": {
+          "gap": [
+            10,
+            20
+          ],
+          "seconds": [
+            4,
+            4.4
+          ],
+          "seed": 7,
+          "at": [
+            15,
+            34,
+            51
+          ],
+          "attack": 0.3
+        }
+      },
+      "prompt": "Flux variant of the painting with every light brighter (glow.webp.json): the draught of a gust makes the fire flare."
+    },
+    {
+      "id": "oil-lamp-glow",
+      "kind": "image",
+      "image": "glow.webp",
+      "blend": "screen",
+      "opacity": 0.5,
+      "clip": {
+        "rect": {
+          "x": 1654,
+          "y": 1872,
+          "width": 200,
+          "height": 340
+        },
+        "feather": 50
+      },
+      "pulse": {
+        "amount": 0.5,
+        "cycles": 13
+      }
+    },
+    {
+      "id": "oil-lamp-gust",
+      "kind": "image",
+      "image": "glow.webp",
+      "blend": "screen",
+      "opacity": 0.4,
+      "clip": {
+        "rect": {
+          "x": 1654,
+          "y": 1872,
+          "width": 200,
+          "height": 340
+        },
+        "feather": 50
+      },
+      "pulse": {
+        "amount": 0.8,
+        "cycles": 6,
+        "moments": {
+          "gap": [
+            10,
+            20
+          ],
+          "seconds": [
+            4,
+            4.4
+          ],
+          "seed": 7,
+          "at": [
+            15,
+            34,
+            51
+          ],
+          "attack": 0.3
+        }
+      }
+    },
+    {
+      "id": "bulb-glow",
+      "kind": "image",
+      "image": "glow.webp",
+      "blend": "screen",
+      "opacity": 0.6,
+      "clip": {
+        "rect": {
+          "x": 2200,
+          "y": 330,
+          "width": 320,
+          "height": 300
+        },
+        "feather": 60
+      },
+      "pulse": {
+        "amount": 0.6,
+        "cycles": 4,
+        "moments": {
+          "gap": [
+            10,
+            20
+          ],
+          "seconds": [
+            4,
+            4.4
+          ],
+          "seed": 7,
+          "at": [
+            15,
+            34,
+            51
+          ],
+          "attack": 0.3
+        }
+      }
+    },
+    {
+      "id": "room",
+      "kind": "fx",
+      "fx": [
+        {
+          "type": "light",
+          "x": 470,
+          "y": 2160,
+          "width": 900,
+          "height": 900,
+          "color": "#ffb04a",
+          "opacity": 0.4,
+          "flicker": {
+            "seed": 5,
+            "strength": 0.5
+          }
+        },
+        {
+          "type": "light",
+          "x": 700,
+          "y": 2750,
+          "width": 2400,
+          "height": 1400,
+          "color": "#ff9a3c",
+          "opacity": 0.14,
+          "flicker": {
+            "seed": 5,
+            "strength": 0.5
+          }
+        },
+        {
+          "type": "light",
+          "x": 1758,
+          "y": 2130,
+          "width": 260,
+          "height": 340,
+          "color": "#ffd28a",
+          "opacity": 0.4,
+          "flicker": {
+            "seed": 21,
+            "strength": 0.3
+          }
+        },
+        {
+          "type": "light",
+          "x": 1758,
+          "y": 2120,
+          "width": 1100,
+          "height": 900,
+          "color": "#ffc070",
+          "opacity": 0.13,
+          "flicker": {
+            "seed": 21,
+            "strength": 0.2
+          }
+        },
+        {
+          "type": "light",
+          "x": 2350,
+          "y": 500,
+          "width": 320,
+          "height": 320,
+          "color": "#ffd9a0",
+          "opacity": 0.3,
+          "flicker": {
+            "seed": 31,
+            "strength": 0.06
+          }
+        },
+        {
+          "type": "beam",
+          "from": [
+            2350,
+            580
+          ],
+          "to": [
+            2350,
+            1950
+          ],
+          "width": [
+            480,
+            1700
+          ],
+          "color": "#ffd9a0",
+          "opacity": 0.09,
+          "motes": 22,
+          "seed": 32
+        },
+        {
+          "type": "vapor",
+          "at": [
+            1435,
+            2126
+          ],
+          "width": 200,
+          "height": 520,
+          "cycles": 20,
+          "opacity": 0.65,
+          "seed": 9,
+          "lean": -40
+        },
+        {
+          "type": "vapor",
+          "at": [
+            2542,
+            2188
+          ],
+          "width": 200,
+          "height": 520,
+          "cycles": 18,
+          "opacity": 0.65,
+          "seed": 12,
+          "lean": -40
+        },
+        {
+          "type": "vapor",
+          "at": [
+            480,
+            1630
+          ],
+          "width": 230,
+          "height": 560,
+          "cycles": 16,
+          "opacity": 0.55,
+          "seed": 14,
+          "lean": -30
+        },
+        {
+          "type": "vapor",
+          "at": [
+            640,
+            1630
+          ],
+          "width": 230,
+          "height": 600,
+          "cycles": 22,
+          "opacity": 0.55,
+          "seed": 17,
+          "lean": -30
+        }
+      ]
+    },
+    {
+      "id": "lamp-front",
+      "kind": "image",
+      "image": "lamp-front.webp",
+      "at": [
+        2000,
+        0
+      ],
+      "prompt": "The hanging lamp, which hangs in front of the left curtain, put back over it (gen/curtains.ts)."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-13T15:54:10.612Z",
+  "prompt": "Image 1 is a crop of a painterly illustrated picture: a fire burning behind the open arched door of a black cast-iron wood stove. Redraw it as another drawing of a hand-drawn fire animation cycle: the same fire, same size, the same flat golden-yellow flame shapes with flat orange around them exactly in the style of image 1 (flat cel colors, no soft gradients, no white), but the flame tongues are drawn at a different moment: the tongues lean a little to the right and reach about as high as in image 1, pointed tips like in image 1, the middle tongue is the tallest, the side tongues are shorter and rounder. The smudged orange back wall of the firebox, the logs, embers, the grate bars, the iron stove door, the brass knobs, the chair and everything outside the flames stay exactly the same and in the same place. Keep the exact framing, no zoom. No text.",
+  "refs": [
+    "fire-ref.jpg"
+  ],
+  "aspect": "1:1",
+  "resolution": "1K",
+  "quality": "high",
+  "fit": "plates/rainy-cottage-kitchen/gen/fire-ref.jpg",
+  "raw": "gen/fire-2.png",
+  "cost": 0.015
+}

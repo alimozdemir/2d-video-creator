@@ -1,0 +1,14 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-13T15:51:44.175Z",
+  "prompt": "Image 1 is a painting. Make every light in it glow brighter and warmer: the fire in the wood stove burns hotter and more golden, the oil lamp on the table, the hanging ceiling lamp with its bulb, the lantern hanging from the tree outside and the lit windows of the red house shine brighter with a soft warm bloom around them. Nothing moves, nothing else changes. Keep the painting's exact framing, perspective, style and light: everything that is not asked to change stays where it is.",
+  "refs": [
+    "gen/painting-ref.jpg"
+  ],
+  "aspect": "3:2",
+  "resolution": "4K",
+  "quality": "high",
+  "fit": "plates/rainy-cottage-kitchen/painting.png",
+  "raw": "gen/glow.png",
+  "cost": 0.14
+}

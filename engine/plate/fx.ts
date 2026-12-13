@@ -184,26 +184,30 @@ export function drift(fx: Of<'drift'>, to: To, loopSeconds: number): FxInstance 
  */
 export function vapor(fx: Of<'vapor'>, to: To): FxInstance {
   const [x, y] = to(fx.at);
-  const uniforms = { phase: { value: 0 }, cycles: { value: fx.cycles }, seed: { value: (fx.seed * 0.618) % 1 }, color: { value: hexColor(fx.color ?? '#fff4e8') }, opacity: { value: fx.opacity ?? 0.6 } };
-  const mesh = new Mesh(new PlaneGeometry(fx.width, fx.height), material(planeVertex, `
-    uniform float phase; uniform float cycles; uniform float seed; uniform vec3 color; uniform float opacity; varying vec2 vUv;
+  // a lean widens the plane toward where the top is blown; the column bends along y², so it leaves the surface straight
+  const lean = fx.lean ?? 0, wide = fx.width + Math.abs(lean);
+  const uniforms = { phase: { value: 0 }, cycles: { value: fx.cycles }, seed: { value: (fx.seed * 0.618) % 1 }, color: { value: hexColor(fx.color ?? '#fff4e8') }, opacity: { value: fx.opacity ?? 0.6 }, bend: { value: [lean / wide, fx.width / wide, lean < 0 ? Math.abs(lean) / wide : 0] } };
+  const mesh = new Mesh(new PlaneGeometry(wide, fx.height), material(planeVertex, `
+    uniform float phase; uniform float cycles; uniform float seed; uniform vec3 color; uniform float opacity; uniform vec3 bend; varying vec2 vUv;
     ${tileNoise}
     void main() {
-      float y = vUv.y, t = phase * cycles, k = 0.0;
+      // back to the column's own x (0..1 across its width), unbent
+      vec2 c0 = vec2((vUv.x - bend.z - bend.x * vUv.y * vUv.y) / bend.y, vUv.y);
+      float y = c0.y, t = phase * cycles, k = 0.0;
       for (int i = 0; i < 3; i++) {
         float off = float(i) * 0.37 + seed, amp = 0.05 + 0.3 * y;
         // each wisp sways along its height, the sway travelling up it
         float c = 0.5 + (float(i) - 1.0) * 0.03 + amp * sin(6.2832 * (y * 1.6 - t + off)) + 0.45 * amp * sin(6.2832 * (y * 3.1 - 2.0 * t + off * 2.0));
         float w = 0.05 + 0.12 * y;
-        k += exp(-pow((vUv.x - c) / w, 2.0)) * (0.55 + 0.45 * sin(6.2832 * (t + off)));
+        k += exp(-pow((c0.x - c) / w, 2.0)) * (0.55 + 0.45 * sin(6.2832 * (t + off)));
       }
       // puffs: noise that rises two whole periods per sway
-      float n = tileNoise(vec2(vUv.x * 3.0, y * 2.0 - t * 2.0 + seed), vec2(6.0, 2.0));
+      float n = tileNoise(vec2(c0.x * 3.0, y * 2.0 - t * 2.0 + seed), vec2(6.0, 2.0));
       k *= mix(0.2, 1.0, smoothstep(0.3, 0.75, n));
-      k *= smoothstep(0.0, 0.06, y) * pow(1.0 - y, 1.1) * smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
+      k *= smoothstep(0.0, 0.06, y) * pow(1.0 - y, 1.1) * smoothstep(0.0, 0.15, c0.x) * smoothstep(1.0, 0.85, c0.x);
       k = clamp(k * opacity, 0.0, 1.0);
       gl_FragColor = vec4(color * k, k);
     }`, uniforms, 'screen'));
-  mesh.position.set(x, y + fx.height / 2, 0);
+  mesh.position.set(x + lean / 2, y + fx.height / 2, 0);
   return { object: mesh, update: (phase) => { uniforms.phase.value = phase; } };
 }

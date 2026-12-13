@@ -68,26 +68,41 @@ export interface Warp {
   /**
    * Move only now and then: every `gap` seconds (a random wait between the two) a moment of `seconds` plays `cycles` motions out and
    * back (one-sided: up for lift, toward the left of pin→at for wag), at a random strength between `strength` and 1. Moments start after
-   * `start` seconds and end before the loop does.
+   * `start` seconds and end before the loop does. `attack` (0..1, default 0.5) is the part of each motion spent going out: a gust of
+   * wind lifts a curtain fast (0.2) and lets it settle slowly. Warps and pulses with the same moments move at the same moments.
    */
-  moments?: { gap: [min: number, max: number]; seconds: [min: number, max: number]; seed: number; start?: number; strength?: number };
+  moments?: Moments;
 }
+
+/** Now and then: every `gap` seconds (a random wait between the two) a moment of `seconds`, at a strength between `strength` and 1. */
+export interface Moments { gap: [min: number, max: number]; seconds: [min: number, max: number]; seed: number; start?: number; strength?: number; attack?: number; /** Fixed start times in seconds, instead of random gaps. */ at?: number[] }
 
 /** A soft-edged rectangle, in painting pixels: outside it the layer is see-through, fading over `feather` px. */
 export interface Clip { rect: Rect; feather?: number }
 
-/** Opacity that breathes: down by `amount` (0..1) and back, `cycles` whole times per loop. */
-export interface Pulse { amount: number; cycles: number; offset?: number }
+/**
+ * Opacity that breathes: down by `amount` (0..1) and back, `cycles` whole times per loop.
+ * With `moments` it rests at full opacity and dips `cycles` times in each moment (a lamp flickering as a gust hits); a negative amount flares.
+ */
+export interface Pulse { amount: number; cycles: number; offset?: number; moments?: Moments }
 
 /**
  * Drawings shown in turn. Drawing 0 is the layer's own `image`, then `images` in order.
  * `cycles`: the whole sequence, over and over, `cycles` times per loop (a fire).
  * `moments`: drawing 0 rests, and every `gap` seconds (a random wait between the two) one of `play` runs, picked at random:
  * a list of [drawing, seconds]. Moments start after `start` seconds and all end before the loop does, so it closes.
+ * `at` puts them at fixed seconds instead (a gust of wind that curtains and lamps all feel at once).
+ * `rest`: between moments, these drawings in turn, the whole list `cycles` times per loop (a curtain swaying in a breeze).
+ * `fade`: seconds each drawing dissolves into the next, for drawings that differ little (a sway); 0 cuts, as a fire wants.
  */
 export type Sequence =
-  | { images: string[]; cycles: number }
-  | { images: string[]; moments: { gap: [min: number, max: number]; play: [drawing: number, seconds: number][][]; seed: number; start?: number } };
+  | { images: string[]; cycles: number; fade?: number }
+  | {
+    images: string[];
+    moments: { gap: [min: number, max: number]; play: [drawing: number, seconds: number][][]; seed: number; start?: number; at?: number[] };
+    rest?: { drawings: number[]; cycles: number };
+    fade?: number;
+  };
 
 /** A layer that moves past the window. It must tile: its right edge continues into its left edge. */
 export type StripSource =
@@ -124,7 +139,7 @@ export type PlateFx =
   /** A beam of light from a lamp: a soft cone from `from` to `to`, with motes drifting in it. */
   | { type: 'beam'; from: Point; to: Point; width: [start: number, end: number]; color?: Hex; opacity?: number; motes: number; seed: number }
   /** Steam over a hot drink: soft wisps that curl wider as they rise, puffs drifting up them. `at` is the middle of the drink's surface. */
-  | { type: 'vapor'; at: Point; width: number; height: number; cycles: number; color?: Hex; opacity?: number; seed: number }
+  | { type: 'vapor'; at: Point; width: number; height: number; cycles: number; color?: Hex; opacity?: number; seed: number; /** px the top is blown sideways (smoke in a wind), + right. */ lean?: number }
   /** Frost growing in from the edges of a pane. Same corners as a cut hole. */
   | { type: 'frost'; hole: Point[]; radius?: number; depth: number; color?: Hex; opacity?: number; seed: number }
   /** Snow seen from a moving carriage: it falls and is swept sideways `drift` times across `rect` per loop. */

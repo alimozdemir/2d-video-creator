@@ -1,0 +1,13 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-13T15:49:25.707Z",
+  "prompt": "Image 1 is a painting. Repaint it at higher resolution with crisp, fine painterly detail, keeping it exactly the same picture with the exact same framing: do not zoom, crop or shift anything; every edge of the picture shows what it shows in image 1. Changes only: (1) remove every falling rain streak from the night sky and the air seen through the open doorway, so the dark blue sky, the tree, the lantern, the forest and the red house behind are clear and still; keep the wet shining path, the puddles and reflections exactly as they are. (2) Remove the white smoke rising from the chimney of the red house: just the dark sky and trees behind it. (3) Remove the wisps of steam rising from the two coffee cups on the table and from the pan of chestnuts on the stove; behind them is the wall, the table and the chair, painted as around them. (4) The coffee cup on the left of the table has a handle on both sides: give it only one handle, on its right side, like the cup on the right. (5) Remove the small pale smudge on the wooden table to the right of the cookie plate. Everything else stays exactly where it is: the curtains, the stove fire, the lamps, the lantern, the flowers, the chairs, the plants, perspective, colors, outlines and light. No text, no watermark.",
+  "refs": [
+    "original.png"
+  ],
+  "aspect": "3:2",
+  "resolution": "4K",
+  "quality": "high",
+  "raw": "gen/painting.png",
+  "cost": 0.14
+}

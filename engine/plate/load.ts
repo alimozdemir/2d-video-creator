@@ -15,7 +15,7 @@ import { applyCut } from './cut.ts';
 import { beam, bulbs, drift, frost, vapor } from './fx.ts';
 import { paintStrip } from './paint.ts';
 import { between, pick, rng } from '../../assets/kit.ts';
-import type { Clip, PlateFx, PlateLayer, PlateScene, Point, Sequence, Warp } from './types.ts';
+import type { Clip, Moments, PlateFx, PlateLayer, PlateScene, Point, Sequence, Warp } from './types.ts';
 
 export interface PlateOptions {
   pixelRatio?: number;
@@ -27,7 +27,7 @@ export interface PlateOptions {
 const MAX_WARPS = 8;
 
 const imageFragment = `
-  uniform sampler2D map; uniform vec2 size; uniform float phase; uniform float opacity; uniform vec3 pulse; uniform vec4 warpA[${MAX_WARPS}]; uniform vec4 warpB[${MAX_WARPS}]; uniform vec4 warpC[${MAX_WARPS}]; uniform int warps; uniform vec2 origin; varying vec2 vUv;
+  uniform sampler2D map; uniform sampler2D map2; uniform float fade; uniform vec2 size; uniform float phase; uniform float opacity; uniform vec3 pulse; uniform vec4 warpA[${MAX_WARPS}]; uniform vec4 warpB[${MAX_WARPS}]; uniform vec4 warpC[${MAX_WARPS}]; uniform int warps; uniform vec2 origin; varying vec2 vUv;
   void main() {
     // painting pixels, y down, as the scene file counts them (origin: where this layer's top-left corner lies)
     vec2 p = vec2(vUv.x, 1.0 - vUv.y) * size + origin;
@@ -69,7 +69,10 @@ const imageFragment = `
     }
     // the texture is premultiplied, so filtering next to a cut edge does not pull in the black of see-through pixels
     q -= origin;
-    vec4 c = texture2D(map, vec2(q.x / size.x, 1.0 - q.y / size.y));
+    vec2 st = vec2(q.x / size.x, 1.0 - q.y / size.y);
+    vec4 c = texture2D(map, st);
+    // a sequence dissolving into its next drawing
+    if (fade > 0.0) c = mix(c, texture2D(map2, st), fade);
     float k = opacity * (1.0 - pulse.x * (0.5 - 0.5 * cos(6.2832 * (pulse.y * phase + pulse.z))));
     gl_FragColor = c * k;
   }`;
@@ -221,8 +224,8 @@ export async function loadPlate(canvas: HTMLCanvasElement, source: PlateScene, {
       // unused slots are padded, the shader stops at `warps`
       const flat = (list: number[][]) => new Float32Array([...list, ...Array(MAX_WARPS - list.length).fill([0, 0, 1, 1])].flat());
       const uniforms = {
-        map: { value: maps[0] }, size: { value: [pic.width, pic.height] }, phase: { value: 0 }, warps: { value: warps.length },
-        opacity: { value: layer.opacity ?? 1 }, pulse: { value: [layer.pulse?.amount ?? 0, layer.pulse?.cycles ?? 0, layer.pulse?.offset ?? 0] },
+        map: { value: maps[0] }, map2: { value: maps[0] }, fade: { value: 0 }, size: { value: [pic.width, pic.height] }, phase: { value: 0 }, warps: { value: warps.length },
+        opacity: { value: layer.opacity ?? 1 }, pulse: { value: layer.pulse?.moments ? [0, 0, 0] : [layer.pulse?.amount ?? 0, layer.pulse?.cycles ?? 0, layer.pulse?.offset ?? 0] },
         warpA: { value: flat(warps.map((w: Warp) => [w.at[0], w.at[1], w.radius[0], w.radius[1]])) },
         warpB: { value: flat(warps.map((w: Warp) => [w.kind === 'lift' ? 0 : w.kind === 'sway' ? 1 : w.kind === 'rise' ? 2 : 3, w.amount, w.cycles, w.offset ?? 0])) },
         warpC: { value: flat(warps.map((w: Warp) => [w.pin?.[0] ?? 0, w.pin?.[1] ?? 0, w.moments ? 1 : 0, 0])) },
@@ -230,14 +233,17 @@ export async function loadPlate(canvas: HTMLCanvasElement, source: PlateScene, {
       };
       for (const w of warps) if (w.kind === 'wag' && !w.pin) fail(`${layer.id}: a wag warp needs a pin`);
       const strengths = warps.map((w) => (w.moments ? momentsOf(w.moments, w.cycles, loopSeconds) : null));
+      // a pulse in moments: full opacity at rest, dipping (or flaring) only in a moment
+      const pulse = layer.pulse, events = pulse?.moments ? momentsOf(pulse.moments, pulse.cycles, loopSeconds) : null, full = layer.opacity ?? 1;
       const mesh = new Mesh(new PlaneGeometry(pic.width, pic.height), material(planeVertex, imageFragment, uniforms, layer.blend ?? 'normal'));
       const [x, y] = to([(layer.at?.[0] ?? 0) + pic.width / 2, (layer.at?.[1] ?? 0) + pic.height / 2]);
       mesh.position.set(x, y, 0);
-      const drawingAt = layer.sequence ? timeline(layer.sequence, maps.length, loopSeconds, layer.id) : () => 0;
+      const drawingAt = layer.sequence ? timeline(layer.sequence, maps.length, loopSeconds, layer.id) : () => [0, 0, 0] as const;
       const update = (phase: number) => {
         uniforms.phase.value = phase;
         strengths.forEach((at, i) => { if (at) uniforms.warpC.value[i * 4 + 3] = at(phase); });
-        if (maps.length > 1) uniforms.map.value = maps[drawingAt(phase)];
+        if (events) uniforms.opacity.value = full * (1 - pulse!.amount * events(phase));
+        if (maps.length > 1) { const [a, b, k] = drawingAt(phase); uniforms.map.value = maps[a]; uniforms.map2.value = maps[b]; uniforms.fade.value = k; }
       };
       // a sequence swaps drawings on purpose; its type lets the jump check leave it out
       return [{ object: mesh, update: warps.length || layer.pulse || maps.length > 1 ? update : undefined, type: maps.length > 1 ? 'sequence' : undefined }];
@@ -308,10 +314,18 @@ export async function loadPlate(canvas: HTMLCanvasElement, source: PlateScene, {
 
 /** Whole cycles only, so the loop closes; a frame the shape of the video. */
 /** A warp's strength at a phase of the loop, for a warp that moves now and then: 0 at rest, up to 1 in a moment. */
-function momentsOf(moments: NonNullable<Warp['moments']>, cycles: number, loopSeconds: number): (phase: number) => number {
-  const { gap, seconds, seed, start = 0, strength = 0.6 } = moments;
+function momentsOf(moments: Moments, cycles: number, loopSeconds: number): (phase: number) => number {
+  const { gap, seconds, seed, start = 0, strength = 0.6, attack = 0.5 } = moments;
+  if (!(attack > 0 && attack < 1)) fail(`moments.attack must be between 0 and 1, got ${attack}`);
+  // one motion out and back: out over `attack` of it, back over the rest, eased at both ends
+  const shape = (u: number) => (u < attack ? 0.5 - 0.5 * Math.cos((Math.PI * u) / attack) : 0.5 + 0.5 * Math.cos((Math.PI * (u - attack)) / (1 - attack)));
   const r = rng(seed), list: [from: number, to: number, strength: number][] = [];
-  for (let t = start + between(r, gap[0], gap[1]); ; ) {
+  if (moments.at) for (const t of moments.at) {
+    const length = between(r, seconds[0], seconds[1]);
+    if (t + length > loopSeconds - 0.05) fail(`a moment at ${t} s does not end before the loop does`);
+    list.push([t, t + length, between(r, strength, 1)]);
+  }
+  else for (let t = start + between(r, gap[0], gap[1]); ; ) {
     const length = between(r, seconds[0], seconds[1]);
     if (t + length > loopSeconds - 0.05) break;
     list.push([t, t + length, between(r, strength, 1)]);
@@ -319,30 +333,65 @@ function momentsOf(moments: NonNullable<Warp['moments']>, cycles: number, loopSe
   }
   return (phase) => {
     const s = phase * loopSeconds;
-    for (const [a, b, k] of list) if (s >= a && s < b) return k * (0.5 - 0.5 * Math.cos(2 * Math.PI * cycles * (s - a) / (b - a)));
+    for (const [a, b, k] of list) if (s >= a && s < b) { const u = (cycles * (s - a)) / (b - a); return k * shape(u - Math.floor(u)); }
     return 0;
   };
 }
 
-/** Which drawing of a sequence shows at a phase of the loop. */
-function timeline(sequence: Sequence, drawings: number, loopSeconds: number, id: string): (phase: number) => number {
+/**
+ * Which drawings of a sequence show at a phase of the loop: [drawing, next drawing, how far it has dissolved into the next].
+ * The whole loop is laid out once as segments [from, to, drawing] in seconds; with `fade`, the last `fade` seconds of each
+ * segment dissolve into the next one (the last into the first, so the loop closes).
+ */
+function timeline(sequence: Sequence, drawings: number, loopSeconds: number, id: string): (phase: number) => readonly [number, number, number] {
+  const valid = (d: number) => { if (!Number.isInteger(d) || d < 0 || d >= drawings) fail(`${id}: drawing ${d} does not exist, there are ${drawings}`); };
+  const segments: [from: number, to: number, drawing: number][] = [];
   if ('cycles' in sequence) {
-    const steps = sequence.cycles * drawings;
-    return (phase) => Math.floor(phase * steps) % drawings;
+    const steps = sequence.cycles * drawings, step = loopSeconds / steps;
+    for (let i = 0; i < steps; i++) segments.push([i * step, (i + 1) * step, i % drawings]);
+  } else {
+    const { gap, play, seed, start = 0, at } = sequence.moments;
+    for (const run of play) for (const [d] of run) valid(d);
+    // the moments: [from, to, drawing]
+    const r = rng(seed), shown: [number, number, number][] = [];
+    const place = (t: number, run: [number, number][]) => { for (const [d, sec] of run) { shown.push([t, t + sec, d]); t += sec; } };
+    const length = (run: [number, number][]) => run.reduce((s, [, sec]) => s + sec, 0);
+    if (at) for (const t of at) {
+      const run = pick(r, play);
+      if (t + length(run) > loopSeconds - 0.05) fail(`${id}: a moment at ${t} s does not end before the loop does`);
+      place(t, run);
+    }
+    else for (let t = start + between(r, gap[0], gap[1]); ; t += between(r, gap[0], gap[1])) {
+      const run = pick(r, play);
+      if (t + length(run) > loopSeconds - 0.05) break;
+      place(t, run);
+      t += length(run);
+    }
+    shown.sort((a, b) => a[0] - b[0]);
+    // between moments: the rest drawings on a grid of whole cycles, or drawing 0
+    const rest = sequence.rest, slot = rest ? loopSeconds / (rest.cycles * rest.drawings.length) : 0;
+    rest?.drawings.forEach(valid);
+    const fill = (from: number, to: number) => {
+      if (to - from < 1e-6) return;
+      if (!rest) { segments.push([from, to, 0]); return; }
+      for (let j = Math.floor(from / slot); j * slot < to - 1e-6; j++) segments.push([Math.max(from, j * slot), Math.min(to, (j + 1) * slot), rest.drawings[j % rest.drawings.length]]);
+    };
+    let t = 0;
+    for (const s of shown) { fill(t, s[0]); segments.push(s); t = s[1]; }
+    fill(t, loopSeconds);
   }
-  const { gap, play, seed, start = 0 } = sequence.moments;
-  for (const run of play) for (const [d] of run) if (!Number.isInteger(d) || d < 0 || d >= drawings) fail(`${id}: drawing ${d} does not exist, there are ${drawings}`);
-  // the moments, laid out once: [from, to, drawing] in seconds
-  const r = rng(seed), shown: [number, number, number][] = [];
-  for (let t = start + between(r, gap[0], gap[1]); ; t += between(r, gap[0], gap[1])) {
-    const run = pick(r, play), length = run.reduce((s, [, sec]) => s + sec, 0);
-    if (t + length > loopSeconds - 0.05) break;
-    for (const [d, sec] of run) { shown.push([t, t + sec, d]); t += sec; }
-  }
+  // one segment per drawing held: neighbours showing the same drawing join
+  const joined: typeof segments = [];
+  for (const s of segments) { const last = joined[joined.length - 1]; if (last && last[2] === s[2] && Math.abs(last[1] - s[0]) < 1e-6) last[1] = s[1]; else joined.push([...s]); }
+  const fade = sequence.fade ?? 0;
   return (phase) => {
     const s = phase * loopSeconds;
-    for (const [a, b, d] of shown) if (s >= a && s < b) return d;
-    return 0;
+    let i = 0;
+    while (i < joined.length - 1 && s >= joined[i][1]) i++;
+    const [from, to, d] = joined[i], next = joined[(i + 1) % joined.length][2], f = Math.min(fade, (to - from) * 0.5);
+    if (f <= 0 || s < to - f || next === d) return [d, d, 0] as const;
+    const u = (s - (to - f)) / f;
+    return [d, next, u * u * (3 - 2 * u)] as const;
   };
 }
 
