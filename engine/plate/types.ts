@@ -91,7 +91,8 @@ export interface Pulse { amount: number; cycles: number; offset?: number; moment
  * `cycles`: the whole sequence, over and over, `cycles` times per loop (a fire).
  * `moments`: drawing 0 rests, and every `gap` seconds (a random wait between the two) one of `play` runs, picked at random:
  * a list of [drawing, seconds]. Moments start after `start` seconds and all end before the loop does, so it closes.
- * `at` puts them at fixed seconds instead (a gust of wind that curtains and lamps all feel at once).
+ * `at` puts them at fixed seconds instead (a gust of wind that curtains and lamps all feel at once); an entry [seconds, run]
+ * plays that run of `play` there rather than one picked at random (the big gust at the times the lamps flicker, breezes between).
  * `rest`: between moments, these drawings in turn, the whole list `cycles` times per loop (a curtain swaying in a breeze).
  * `fade`: seconds each drawing dissolves into the next, for drawings that differ little (a sway); 0 cuts, as a fire wants.
  */
@@ -99,7 +100,7 @@ export type Sequence =
   | { images: string[]; cycles: number; fade?: number }
   | {
     images: string[];
-    moments: { gap: [min: number, max: number]; play: [drawing: number, seconds: number][][]; seed: number; start?: number; at?: number[] };
+    moments: { gap: [min: number, max: number]; play: [drawing: number, seconds: number][][]; seed: number; start?: number; at?: (number | [seconds: number, run: number])[] };
     rest?: { drawings: number[]; cycles: number };
     fade?: number;
   };
@@ -139,7 +140,7 @@ export type PlateFx =
   /** A beam of light from a lamp: a soft cone from `from` to `to`, with motes drifting in it. */
   | { type: 'beam'; from: Point; to: Point; width: [start: number, end: number]; color?: Hex; opacity?: number; motes: number; seed: number }
   /** Steam over a hot drink: soft wisps that curl wider as they rise, puffs drifting up them. `at` is the middle of the drink's surface. */
-  | { type: 'vapor'; at: Point; width: number; height: number; cycles: number; color?: Hex; opacity?: number; seed: number; /** px the top is blown sideways (smoke in a wind), + right. */ lean?: number }
+  | { type: 'vapor'; at: Point; width: number; height: number; cycles: number; color?: Hex; opacity?: number; seed: number; /** px the top is blown sideways (smoke in a wind), + right. */ lean?: number; /** In each moment the top is blown `lean` px further, eased in and out (a gust through the room). */ gust?: { lean: number; moments: Moments } }
   /** Frost growing in from the edges of a pane. Same corners as a cut hole. */
   | { type: 'frost'; hole: Point[]; radius?: number; depth: number; color?: Hex; opacity?: number; seed: number }
   /** Snow seen from a moving carriage: it falls and is swept sideways `drift` times across `rect` per loop. */

@@ -182,11 +182,14 @@ export function drift(fx: Of<'drift'>, to: To, loopSeconds: number): FxInstance 
  * with puffs of denser vapor drifting up them. `at` is the middle of the surface it rises from.
  * Wisps sway and puffs rise whole periods per loop, so the loop closes.
  */
-export function vapor(fx: Of<'vapor'>, to: To): FxInstance {
+export function vapor(fx: Of<'vapor'>, to: To, gust?: (phase: number) => number): FxInstance {
   const [x, y] = to(fx.at);
-  // a lean widens the plane toward where the top is blown; the column bends along y², so it leaves the surface straight
-  const lean = fx.lean ?? 0, wide = fx.width + Math.abs(lean);
-  const uniforms = { phase: { value: 0 }, cycles: { value: fx.cycles }, seed: { value: (fx.seed * 0.618) % 1 }, color: { value: hexColor(fx.color ?? '#fff4e8') }, opacity: { value: fx.opacity ?? 0.6 }, bend: { value: [lean / wide, fx.width / wide, lean < 0 ? Math.abs(lean) / wide : 0] } };
+  // a lean widens the plane toward where the top is blown, as far as a gust ever blows it; the column bends along y²,
+  // so it leaves the surface straight
+  const lean = fx.lean ?? 0, blown = lean + (fx.gust?.lean ?? 0);
+  const lo = Math.min(0, lean, blown), hi = Math.max(0, lean, blown), wide = fx.width + hi - lo;
+  const bendAt = (l: number) => [l / wide, fx.width / wide, -lo / wide];
+  const uniforms = { phase: { value: 0 }, cycles: { value: fx.cycles }, seed: { value: (fx.seed * 0.618) % 1 }, color: { value: hexColor(fx.color ?? '#fff4e8') }, opacity: { value: fx.opacity ?? 0.6 }, bend: { value: bendAt(lean) } };
   const mesh = new Mesh(new PlaneGeometry(wide, fx.height), material(planeVertex, `
     uniform float phase; uniform float cycles; uniform float seed; uniform vec3 color; uniform float opacity; uniform vec3 bend; varying vec2 vUv;
     ${tileNoise}
@@ -208,6 +211,12 @@ export function vapor(fx: Of<'vapor'>, to: To): FxInstance {
       k = clamp(k * opacity, 0.0, 1.0);
       gl_FragColor = vec4(color * k, k);
     }`, uniforms, 'screen'));
-  mesh.position.set(x + lean / 2, y + fx.height / 2, 0);
-  return { object: mesh, update: (phase) => { uniforms.phase.value = phase; } };
+  mesh.position.set(x + (lo + hi) / 2, y + fx.height / 2, 0);
+  return {
+    object: mesh,
+    update: (phase) => {
+      uniforms.phase.value = phase;
+      if (gust && fx.gust) uniforms.bend.value = bendAt(lean + fx.gust.lean * gust(phase));
+    },
+  };
 }

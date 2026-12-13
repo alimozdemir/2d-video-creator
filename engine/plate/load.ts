@@ -268,7 +268,7 @@ export async function loadPlate(canvas: HTMLCanvasElement, source: PlateScene, {
       made.push({ ...instance, type: item.type });
     }
     for (const item of own) {
-      const instance = item.type === 'bulbs' ? bulbs(item, to) : item.type === 'beam' ? beam(item, to) : item.type === 'frost' ? frost(item, to, scale) : item.type === 'drift' ? drift(item, to, loopSeconds) : item.type === 'vapor' ? vapor(item, to) : fail(`Unknown effect ${item.type}`);
+      const instance = item.type === 'bulbs' ? bulbs(item, to) : item.type === 'beam' ? beam(item, to) : item.type === 'frost' ? frost(item, to, scale) : item.type === 'drift' ? drift(item, to, loopSeconds) : item.type === 'vapor' ? vapor(item, to, item.gust ? momentsOf(item.gust.moments, 1, loopSeconds) : undefined) : fail(`Unknown effect ${item.type}`);
       made.push({ ...instance, type: item.type });
     }
     return made;
@@ -356,8 +356,10 @@ function timeline(sequence: Sequence, drawings: number, loopSeconds: number, id:
     const r = rng(seed), shown: [number, number, number][] = [];
     const place = (t: number, run: [number, number][]) => { for (const [d, sec] of run) { shown.push([t, t + sec, d]); t += sec; } };
     const length = (run: [number, number][]) => run.reduce((s, [, sec]) => s + sec, 0);
-    if (at) for (const t of at) {
-      const run = pick(r, play);
+    if (at) for (const entry of at) {
+      const [t, which] = typeof entry === 'number' ? [entry, -1] : entry;
+      if (which >= play.length || (which >= 0 && !Number.isInteger(which))) fail(`${id}: there is no run ${which}, there are ${play.length}`);
+      const run = which >= 0 ? play[which] : pick(r, play);
       if (t + length(run) > loopSeconds - 0.05) fail(`${id}: a moment at ${t} s does not end before the loop does`);
       place(t, run);
     }
