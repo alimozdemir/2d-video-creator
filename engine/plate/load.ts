@@ -2,7 +2,7 @@
  * Loads a painted scene (see types.ts) into the same interface as code-drawn scenes, so the preview, the loop checks and the export work for both.
  * The picture is a pure function of `t`, like every scene: strips scroll whole widths per loop, every cycle is a whole number.
  */
-import { CanvasTexture, Color, Group, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace, Mesh, OrthographicCamera, PlaneGeometry, RepeatWrapping, Scene, WebGLRenderer, WebGLRenderTarget, type Object3D, type ShaderMaterial } from 'three';
+import { CanvasTexture, Color, DataTexture, Group, HalfFloatType, RGFormat, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace, Mesh, OrthographicCamera, PlaneGeometry, RepeatWrapping, Scene, WebGLRenderer, WebGLRenderTarget, type Object3D, type ShaderMaterial } from 'three';
 import { createFx } from '../../fx/index.ts';
 import type { FxInstance } from '../../fx/shared.ts';
 import { filters } from '../../styles/filters/index.ts';
@@ -12,7 +12,7 @@ import { material, planeVertex } from '../materials.ts';
 import type { LoadedScene } from '../scene.ts';
 import type { Fx, SceneConfig } from '../types.ts';
 import { applyCut } from './cut.ts';
-import { beam, bulbs, drift, frost, vapor } from './fx.ts';
+import { beam, bulbs, drift, frost, splashes, vapor } from './fx.ts';
 import { paintStrip } from './paint.ts';
 import { between, pick, rng } from '../../assets/kit.ts';
 import type { Clip, Moments, PlateFx, PlateLayer, PlateScene, Point, Sequence, Warp } from './types.ts';
@@ -27,7 +27,7 @@ export interface PlateOptions {
 const MAX_WARPS = 8;
 
 const imageFragment = `
-  uniform sampler2D map; uniform sampler2D map2; uniform float fade; uniform vec2 size; uniform float phase; uniform float opacity; uniform vec3 pulse; uniform vec4 warpA[${MAX_WARPS}]; uniform vec4 warpB[${MAX_WARPS}]; uniform vec4 warpC[${MAX_WARPS}]; uniform int warps; uniform vec2 origin; varying vec2 vUv;
+  uniform sampler2D map; uniform sampler2D map2; uniform float fade; uniform sampler2D flowMap; uniform vec4 flowGrid; uniform vec4 glide; uniform vec2 size; uniform float phase; uniform float opacity; uniform vec3 pulse; uniform vec4 warpA[${MAX_WARPS}]; uniform vec4 warpB[${MAX_WARPS}]; uniform vec4 warpC[${MAX_WARPS}]; uniform int warps; uniform vec2 origin; varying vec2 vUv;
   void main() {
     // painting pixels, y down, as the scene file counts them (origin: where this layer's top-left corner lies)
     vec2 p = vec2(vUv.x, 1.0 - vUv.y) * size + origin;
@@ -70,9 +70,22 @@ const imageFragment = `
     // the texture is premultiplied, so filtering next to a cut edge does not pull in the black of see-through pixels
     q -= origin;
     vec2 st = vec2(q.x / size.x, 1.0 - q.y / size.y);
-    vec4 c = texture2D(map, st);
-    // a sequence dissolving into its next drawing
-    if (fade > 0.0) c = mix(c, texture2D(map2, st), fade);
+    vec4 c;
+    if (flowGrid.w > 0.0) {
+      // steps of one motion: both neighbours bent along the flow to how far the motion has got between them (glide.z); one hands
+      // over to the other halfway, blended over glide.w either side
+      vec2 cell = clamp(q / flowGrid.z, vec2(0.5), flowGrid.xy - 0.5);
+      float rows = flowGrid.y * flowGrid.w;
+      vec2 fa = texture2D(flowMap, vec2(cell.x / flowGrid.x, (glide.x * flowGrid.y + cell.y) / rows)).xy;
+      vec2 fb = texture2D(flowMap, vec2(cell.x / flowGrid.x, (glide.y * flowGrid.y + cell.y) / rows)).xy;
+      vec2 qa = q - glide.z * fa, qb = q - (1.0 - glide.z) * fb;
+      vec4 ca = texture2D(map, vec2(qa.x / size.x, 1.0 - qa.y / size.y)), cb = texture2D(map2, vec2(qb.x / size.x, 1.0 - qb.y / size.y));
+      c = mix(ca, cb, smoothstep(0.5 - glide.w, 0.5 + glide.w, glide.z));
+    } else {
+      c = texture2D(map, st);
+      // a sequence dissolving into its next drawing
+      if (fade > 0.0) c = mix(c, texture2D(map2, st), fade);
+    }
     float k = opacity * (1.0 - pulse.x * (0.5 - 0.5 * cos(6.2832 * (pulse.y * phase + pulse.z))));
     gl_FragColor = c * k;
   }`;
@@ -151,7 +164,7 @@ const texture = (canvas: HTMLCanvasElement, repeat = false, premultiply = false)
 function tokensFor(list: PlateFx[]): { tokens: StyleTokens; fx: Fx[]; plate: PlateFx[] } {
   const hex: Record<string, string> = {};
   const tokens = { color: { steam: '#FFF7E8', glow: '#FFC25A', dust: '#FFE3A3', skyTop: '#141B40', skyBottom: '#3A3F6B', rain: '#C9D3E6', ink: '#1E1A2B' }, material: { snow: { light: '#FFFFFF' } }, hex } as unknown as StyleTokens;
-  const own = new Set(['bulbs', 'beam', 'frost', 'drift', 'vapor']);
+  const own = new Set(['bulbs', 'beam', 'frost', 'drift', 'vapor', 'splashes']);
   const fx: Fx[] = [], plate: PlateFx[] = [];
   for (const item of list) {
     if (own.has(item.type)) { plate.push(item); continue; }
@@ -219,12 +232,24 @@ export async function loadPlate(canvas: HTMLCanvasElement, source: PlateScene, {
       const pic = pics[0];
       if (pics.some((p) => p.width !== pic.width || p.height !== pic.height)) fail(`${layer.id}: every drawing of a sequence must be the size of ${layer.image}`);
       const maps = pics.map((p) => texture(p, false, true));
+      const flowSpec = layer.sequence && 'moments' in layer.sequence ? layer.sequence.flow : undefined;
+      let flowMap: DataTexture | null = null;
+      if (flowSpec) {
+        const blocks = 2 * (maps.length - 1), cells = flowSpec.width * flowSpec.height;
+        const buffer = await fetch(url(flowSpec.file)).then((r) => (r.ok ? r.arrayBuffer() : fail(`Could not load ${flowSpec.file}`)));
+        if (buffer.byteLength !== cells * blocks * 4) fail(`${layer.id}: ${flowSpec.file} holds ${buffer.byteLength} bytes, ${blocks} flows of ${flowSpec.width}×${flowSpec.height} need ${cells * blocks * 4}`);
+        if (Math.ceil(pic.width / flowSpec.step) !== flowSpec.width || Math.ceil(pic.height / flowSpec.step) !== flowSpec.height) fail(`${layer.id}: the flow's cells do not cover ${pic.width}×${pic.height} in steps of ${flowSpec.step}`);
+        flowMap = new DataTexture(new Uint16Array(buffer), flowSpec.width, flowSpec.height * blocks, RGFormat, HalfFloatType);
+        flowMap.magFilter = flowMap.minFilter = LinearFilter;
+        flowMap.needsUpdate = true;
+      }
       const warps = layer.warps ?? [];
       if (warps.length > MAX_WARPS) fail(`${layer.id}: at most ${MAX_WARPS} warps`);
       // unused slots are padded, the shader stops at `warps`
       const flat = (list: number[][]) => new Float32Array([...list, ...Array(MAX_WARPS - list.length).fill([0, 0, 1, 1])].flat());
       const uniforms = {
-        map: { value: maps[0] }, map2: { value: maps[0] }, fade: { value: 0 }, size: { value: [pic.width, pic.height] }, phase: { value: 0 }, warps: { value: warps.length },
+        map: { value: maps[0] }, map2: { value: maps[0] }, fade: { value: 0 },
+        flowMap: { value: flowMap }, flowGrid: { value: flowSpec ? [flowSpec.width, flowSpec.height, flowSpec.step, 2 * (maps.length - 1)] : [1, 1, 1, 0] }, glide: { value: [0, 1, 0, flowSpec?.blend ?? 0.1] }, size: { value: [pic.width, pic.height] }, phase: { value: 0 }, warps: { value: warps.length },
         opacity: { value: layer.opacity ?? 1 }, pulse: { value: layer.pulse?.moments ? [0, 0, 0] : [layer.pulse?.amount ?? 0, layer.pulse?.cycles ?? 0, layer.pulse?.offset ?? 0] },
         warpA: { value: flat(warps.map((w: Warp) => [w.at[0], w.at[1], w.radius[0], w.radius[1]])) },
         warpB: { value: flat(warps.map((w: Warp) => [w.kind === 'lift' ? 0 : w.kind === 'sway' ? 1 : w.kind === 'rise' ? 2 : 3, w.amount, w.cycles, w.offset ?? 0])) },
@@ -238,12 +263,18 @@ export async function loadPlate(canvas: HTMLCanvasElement, source: PlateScene, {
       const mesh = new Mesh(new PlaneGeometry(pic.width, pic.height), material(planeVertex, imageFragment, uniforms, layer.blend ?? 'normal'));
       const [x, y] = to([(layer.at?.[0] ?? 0) + pic.width / 2, (layer.at?.[1] ?? 0) + pic.height / 2]);
       mesh.position.set(x, y, 0);
-      const drawingAt = layer.sequence ? timeline(layer.sequence, maps.length, loopSeconds, layer.id) : () => [0, 0, 0] as const;
+      const drawingAt = layer.sequence && !flowSpec ? timeline(layer.sequence, maps.length, loopSeconds, layer.id) : () => [0, 0, 0] as const;
+      const positionAt = flowSpec && layer.sequence && 'moments' in layer.sequence ? glides(layer.sequence.moments, maps.length, loopSeconds, layer.id, flowSpec.along) : null;
       const update = (phase: number) => {
         uniforms.phase.value = phase;
         strengths.forEach((at, i) => { if (at) uniforms.warpC.value[i * 4 + 3] = at(phase); });
         if (events) uniforms.opacity.value = full * (1 - pulse!.amount * events(phase));
-        if (maps.length > 1) { const [a, b, k] = drawingAt(phase); uniforms.map.value = maps[a]; uniforms.map2.value = maps[b]; uniforms.fade.value = k; }
+        if (positionAt) {
+          const p = positionAt(phase), i = Math.min(Math.floor(p), maps.length - 2);
+          uniforms.map.value = maps[i];
+          uniforms.map2.value = maps[i + 1];
+          uniforms.glide.value = [2 * i, 2 * i + 1, p - i, flowSpec!.blend ?? 0.1];
+        } else if (maps.length > 1) { const [a, b, k] = drawingAt(phase); uniforms.map.value = maps[a]; uniforms.map2.value = maps[b]; uniforms.fade.value = k; }
       };
       // a sequence swaps drawings on purpose; its type lets the jump check leave it out
       return [{ object: mesh, update: warps.length || layer.pulse || maps.length > 1 ? update : undefined, type: maps.length > 1 ? 'sequence' : undefined }];
@@ -268,7 +299,7 @@ export async function loadPlate(canvas: HTMLCanvasElement, source: PlateScene, {
       made.push({ ...instance, type: item.type });
     }
     for (const item of own) {
-      const instance = item.type === 'bulbs' ? bulbs(item, to) : item.type === 'beam' ? beam(item, to) : item.type === 'frost' ? frost(item, to, scale) : item.type === 'drift' ? drift(item, to, loopSeconds) : item.type === 'vapor' ? vapor(item, to, item.gust ? momentsOf(item.gust.moments, 1, loopSeconds) : undefined) : fail(`Unknown effect ${item.type}`);
+      const instance = item.type === 'bulbs' ? bulbs(item, to) : item.type === 'beam' ? beam(item, to) : item.type === 'frost' ? frost(item, to, scale) : item.type === 'drift' ? drift(item, to, loopSeconds) : item.type === 'splashes' ? splashes(item, to, loopSeconds) : item.type === 'vapor' ? vapor(item, to, item.gust ? momentsOf(item.gust.moments, 1, loopSeconds) : undefined) : fail(`Unknown effect ${item.type}`);
       made.push({ ...instance, type: item.type });
     }
     return made;
@@ -288,7 +319,7 @@ export async function loadPlate(canvas: HTMLCanvasElement, source: PlateScene, {
   const config: SceneConfig = {
     name: plate.name, style: '2d', type: plate.type, filter: plate.filter, loopSeconds, size,
     camera: { width: W, drift: { x: 0, y: 0, cyclesX: 1, cyclesY: 1 } },
-    layers: plate.layers.map((l, i) => ({ id: l.id, z: i })), placements: [], fx: [],
+    layers: plate.layers.map((l, i) => ({ id: l.id, z: i })), placements: [], fx: [], sound: plate.sound,
   };
 
   return {
@@ -394,6 +425,66 @@ function timeline(sequence: Sequence, drawings: number, loopSeconds: number, id:
     if (f <= 0 || s < to - f || next === d) return [d, d, 0] as const;
     const u = (s - (to - f)) / f;
     return [d, next, u * u * (3 - 2 * u)] as const;
+  };
+}
+
+/**
+ * Where a motion of keys (a sequence with `flow`) has got at a phase of the loop, 0 being the first key: at rest 0, and in each
+ * moment its run of [position, seconds] plays. Points that carry on the same way are passed through at speed; the motion eases
+ * only into and out of turning points, as cloth slows where it swings back. With `along` it moves evenly in how far the picture
+ * moves, so a pair of drawings far apart is not crossed in a jolt.
+ */
+function glides(moments: Extract<Sequence, { moments: unknown }>['moments'], keys: number, loopSeconds: number, id: string, along?: number[]): (phase: number) => number {
+  const { gap, play, seed, start = 0, at } = moments;
+  if (along && (along.length !== keys || along.some((a, i) => i > 0 && !(a > along[i - 1])))) fail(`${id}: flow.along needs ${keys} rising numbers, one a drawing`);
+  // position ↔ how far the picture has moved (drawing number itself without `along`)
+  const lerp = (x: number, xs: number[], ys: number[]) => { let i = 1; while (i < xs.length - 1 && x > xs[i]) i++; return ys[i - 1] + ((ys[i] - ys[i - 1]) * (x - xs[i - 1])) / (xs[i] - xs[i - 1]); };
+  const steps = Array.from({ length: keys }, (_, i) => i);
+  const moved = (p: number) => (along ? lerp(p, steps, along) : p), position = (m: number) => (along ? lerp(m, along, steps) : m);
+  for (const run of play) for (const [p] of run) if (!(p >= 0 && p <= keys - 1)) fail(`${id}: position ${p} is outside the keys, 0 to ${keys - 1}`);
+  // each swing: the points it passes, [seconds, position], from one turning point to the next
+  const r = rng(seed), swings: [number, number][][] = [];
+  const length = (run: [number, number][]) => run.reduce((s, [, sec]) => s + sec, 0);
+  const place = (t: number, run: [number, number][]) => {
+    if (t + length(run) > loopSeconds - 0.05) fail(`${id}: a moment at ${t} s does not end before the loop does`);
+    let swing: [number, number][] = [[t, 0]];
+    for (const [to, sec] of run) {
+      const [, from] = swing[swing.length - 1];
+      const way = Math.sign(swing.length > 1 ? from - swing[swing.length - 2][1] : 0);
+      if (way && Math.sign(to - from) !== way) { swings.push(swing); swing = [swing[swing.length - 1]]; }
+      t += sec;
+      swing.push([t, to]);
+    }
+    swings.push(swing);
+    if (swing[swing.length - 1][1] !== 0) fail(`${id}: a run must end at 0, at rest`);
+  };
+  if (at) for (const entry of at) {
+    const [t, which] = typeof entry === 'number' ? [entry, -1] : entry;
+    if (which >= play.length) fail(`${id}: there is no run ${which}, there are ${play.length}`);
+    place(t, which >= 0 ? play[which] : pick(r, play));
+  }
+  else for (let t = start + between(r, gap[0], gap[1]); ; t += between(r, gap[0], gap[1])) {
+    const run = pick(r, play);
+    if (t + length(run) > loopSeconds - 0.05) break;
+    place(t, run);
+    t += length(run);
+  }
+  swings.sort((x, y) => x[0][0] - y[0][0]);
+  for (let i = 1; i < swings.length; i++) if (swings[i][0][0] < swings[i - 1][swings[i - 1].length - 1][0] - 1e-6) fail(`${id}: moments overlap at ${swings[i][0][0].toFixed(2)} s`);
+  return (phase) => {
+    const s = phase * loopSeconds;
+    for (const swing of swings) {
+      const t0 = swing[0][0], t1 = swing[swing.length - 1][0];
+      if (s < t0 || s >= t1) continue;
+      // eased time through the swing, then straight between the points it passes
+      const u = (s - t0) / (t1 - t0), e = t0 + (t1 - t0) * u * u * (3 - 2 * u);
+      for (let i = 1; i < swing.length; i++) if (e <= swing[i][0]) {
+        const [ta, pa] = swing[i - 1], [tb, pb] = swing[i];
+        return position(moved(pa) + ((moved(pb) - moved(pa)) * (e - ta)) / (tb - ta));
+      }
+      return swing[swing.length - 1][1];
+    }
+    return 0;
   };
 }
 

@@ -3,7 +3,7 @@
  * export command over plain HTTP. The scene is drawn with `renderFrame(i / fps)`, so no clock is involved.
  */
 import type { LoadedScene } from '../../engine/scene.ts';
-import { ambience } from '../../audio/ambience.ts';
+import { soundOf } from '../../audio/index.ts';
 import { checkSeam } from './seam.ts';
 
 const send = async (path: string, body?: BodyInit) => {
@@ -21,7 +21,7 @@ export async function capture(scene: LoadedScene, canvas: HTMLCanvasElement, que
 
     const seconds = Number(query.get('audio') ?? 0);
     if (seconds > 0) {
-      const sound = ambience(scene.config, { seconds, volume: Number(query.get('volume') ?? 0) });
+      const sound = await soundOf(scene.config, { seconds, volume: Number(query.get('volume') ?? 0) });
       const pcm = new Int16Array(sound.left.length * 2);
       for (let i = 0; i < sound.left.length; i++) {
         pcm[2 * i] = Math.round(Math.max(-1, Math.min(1, sound.left[i])) * 32767);

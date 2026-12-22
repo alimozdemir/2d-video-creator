@@ -1,5 +1,5 @@
 /**
- * Quiet ambience for a scene: wind and bells, made from the scene config alone. There are no voices.
+ * Quiet ambience for a scene that names no `sound` of its own: wind and bells, made from the scene config alone. There are no voices.
  * Nothing is recorded and nothing is random from run to run. The sound is meant to sit under the picture, so it is low:
  * about -36 dBFS RMS for the wind, and peaks are softened above -6 dBFS.
  *

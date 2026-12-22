@@ -2,7 +2,7 @@
   "kind": "plate",
   "name": "rainy-cottage-kitchen",
   "title": "Rainy cottage kitchen, warm stove glow",
-  "idea": "A cottage kitchen on a rainy summer night: the wood stove burning, coffee and roasted chestnuts steaming, an oil lamp on the table, the double door open to a wet garden and a red house whose chimney smokes in the rain. A breeze plays with the curtains; now and then a gust blows in, lifts them high and makes the lamps flicker.",
+  "idea": "A cottage kitchen on a rainy summer night: the wood stove burning, coffee and roasted chestnuts steaming, an oil lamp on the table, the double door open to a wet garden and a red house whose chimney smokes in the rain. The air is still; only the curtains drift slowly in and out.",
   "type": "interior",
   "loopSeconds": 60,
   "size": {
@@ -15,12 +15,24 @@
     "width": 4898,
     "height": 2755.125
   },
+  "sound": [
+    {
+      "type": "rain",
+      "level": 0.17,
+      "pan": 0.2
+    },
+    {
+      "type": "fire",
+      "level": 0.1,
+      "pan": -0.35
+    }
+  ],
   "layers": [
     {
       "id": "view",
       "kind": "image",
       "image": "painting.png",
-      "prompt": "The outside, seen through the doorway: the painting itself, under the rain and the room (room.webp). Its tree, lantern and flowers move in the wind.",
+      "prompt": "The outside, seen through the doorway: the painting itself, under the rain and the room (room.webp). Its tree, lantern and flowers move in the wind; now and then a drop taps a leaf and it dips.",
       "warps": [
         {
           "kind": "sway",
@@ -34,36 +46,6 @@
           ],
           "amount": 3,
           "cycles": 8
-        },
-        {
-          "kind": "sway",
-          "at": [
-            3800,
-            430
-          ],
-          "radius": [
-            760,
-            330
-          ],
-          "amount": 9,
-          "cycles": 3,
-          "moments": {
-            "gap": [
-              10,
-              20
-            ],
-            "seconds": [
-              4,
-              4.4
-            ],
-            "seed": 7,
-            "at": [
-              15,
-              34,
-              51
-            ],
-            "attack": 0.3
-          }
         },
         {
           "kind": "wag",
@@ -83,40 +65,6 @@
           "cycles": 10
         },
         {
-          "kind": "wag",
-          "pin": [
-            3310,
-            560
-          ],
-          "at": [
-            3316,
-            860
-          ],
-          "radius": [
-            260,
-            340
-          ],
-          "amount": 12,
-          "cycles": 3,
-          "moments": {
-            "gap": [
-              10,
-              20
-            ],
-            "seconds": [
-              4,
-              4.4
-            ],
-            "seed": 7,
-            "at": [
-              15,
-              34,
-              51
-            ],
-            "attack": 0.3
-          }
-        },
-        {
           "kind": "sway",
           "at": [
             4330,
@@ -132,36 +80,6 @@
         {
           "kind": "sway",
           "at": [
-            4330,
-            1720
-          ],
-          "radius": [
-            300,
-            340
-          ],
-          "amount": 7,
-          "cycles": 3,
-          "moments": {
-            "gap": [
-              10,
-              20
-            ],
-            "seconds": [
-              4,
-              4.4
-            ],
-            "seed": 7,
-            "at": [
-              15,
-              34,
-              51
-            ],
-            "attack": 0.3
-          }
-        },
-        {
-          "kind": "sway",
-          "at": [
             3170,
             1780
           ],
@@ -171,6 +89,106 @@
           ],
           "amount": 2,
           "cycles": 7
+        },
+        {
+          "kind": "lift",
+          "at": [
+            4240,
+            440
+          ],
+          "radius": [
+            170,
+            150
+          ],
+          "amount": -11,
+          "cycles": 1,
+          "moments": {
+            "gap": [
+              2.5,
+              8
+            ],
+            "seconds": [
+              0.55,
+              0.8
+            ],
+            "seed": 61,
+            "attack": 0.22
+          }
+        },
+        {
+          "kind": "lift",
+          "at": [
+            3815,
+            610
+          ],
+          "radius": [
+            130,
+            130
+          ],
+          "amount": -9,
+          "cycles": 1,
+          "moments": {
+            "gap": [
+              2.5,
+              8
+            ],
+            "seconds": [
+              0.55,
+              0.8
+            ],
+            "seed": 62,
+            "attack": 0.22
+          }
+        },
+        {
+          "kind": "lift",
+          "at": [
+            3610,
+            580
+          ],
+          "radius": [
+            120,
+            110
+          ],
+          "amount": -9,
+          "cycles": 1,
+          "moments": {
+            "gap": [
+              2.5,
+              8
+            ],
+            "seconds": [
+              0.55,
+              0.8
+            ],
+            "seed": 63,
+            "attack": 0.22
+          }
+        },
+        {
+          "kind": "lift",
+          "at": [
+            3470,
+            455
+          ],
+          "radius": [
+            140,
+            120
+          ],
+          "amount": -9,
+          "cycles": 1,
+          "moments": {
+            "gap": [
+              2.5,
+              8
+            ],
+            "seconds": [
+              0.55,
+              0.8
+            ],
+            "seed": 64,
+            "attack": 0.22
+          }
         }
       ]
     },
@@ -180,71 +198,33 @@
       "fx": [
         {
           "type": "vapor",
+          "look": "curl",
           "at": [
-            4112,
-            1036
+            4110,
+            1042
           ],
-          "width": 240,
-          "height": 440,
-          "cycles": 6,
-          "color": "#b4bccf",
-          "opacity": 0.75,
+          "width": 420,
+          "height": 640,
+          "cycles": 9,
+          "color": "#c3cadb",
+          "opacity": 1,
           "seed": 4,
-          "lean": 180,
-          "gust": {
-            "lean": 280,
-            "moments": {
-              "gap": [
-                10,
-                20
-              ],
-              "seconds": [
-                4,
-                4.4
-              ],
-              "seed": 7,
-              "at": [
-                15,
-                34,
-                51
-              ],
-              "attack": 0.3
-            }
-          }
+          "lean": 230
         },
         {
           "type": "vapor",
+          "look": "curl",
           "at": [
-            4116,
-            1036
+            4122,
+            1042
           ],
-          "width": 280,
-          "height": 400,
-          "cycles": 5,
-          "color": "#9aa4bb",
-          "opacity": 0.6,
-          "seed": 8,
-          "lean": 200,
-          "gust": {
-            "lean": 280,
-            "moments": {
-              "gap": [
-                10,
-                20
-              ],
-              "seconds": [
-                4,
-                4.4
-              ],
-              "seed": 7,
-              "at": [
-                15,
-                34,
-                51
-              ],
-              "attack": 0.3
-            }
-          }
+          "width": 480,
+          "height": 560,
+          "cycles": 7,
+          "color": "#a3adc3",
+          "opacity": 0.8,
+          "seed": 9,
+          "lean": 260
         }
       ]
     },
@@ -342,40 +322,6 @@
           ],
           "amount": 3,
           "cycles": 10
-        },
-        {
-          "kind": "wag",
-          "pin": [
-            3310,
-            560
-          ],
-          "at": [
-            3316,
-            860
-          ],
-          "radius": [
-            260,
-            340
-          ],
-          "amount": 12,
-          "cycles": 3,
-          "moments": {
-            "gap": [
-              10,
-              20
-            ],
-            "seconds": [
-              4,
-              4.4
-            ],
-            "seed": 7,
-            "at": [
-              15,
-              34,
-              51
-            ],
-            "attack": 0.3
-          }
         }
       ]
     },
@@ -421,6 +367,83 @@
           "color": "#a9b8d6",
           "opacity": 0.35,
           "seed": 3
+        }
+      ]
+    },
+    {
+      "id": "path-glow",
+      "kind": "image",
+      "image": "glow.webp",
+      "blend": "screen",
+      "opacity": 0.3,
+      "clip": {
+        "rect": {
+          "x": 3560,
+          "y": 1960,
+          "width": 640,
+          "height": 560
+        },
+        "feather": 90
+      },
+      "pulse": {
+        "amount": 0.55,
+        "cycles": 11
+      },
+      "prompt": "The lantern's light on the wet stones, breathing with it."
+    },
+    {
+      "id": "splashes",
+      "kind": "fx",
+      "fx": [
+        {
+          "type": "splashes",
+          "area": [
+            [
+              3620,
+              1990
+            ],
+            [
+              3960,
+              1990
+            ],
+            [
+              4180,
+              2140
+            ],
+            [
+              4260,
+              2420
+            ],
+            [
+              4480,
+              2500
+            ],
+            [
+              4480,
+              2560
+            ],
+            [
+              3560,
+              2450
+            ],
+            [
+              3500,
+              2280
+            ],
+            [
+              3560,
+              2180
+            ]
+          ],
+          "count": 420,
+          "size": [
+            15,
+            36
+          ],
+          "cycles": 11,
+          "color": "#dbe5f6",
+          "opacity": 0.85,
+          "seed": 15
         }
       ]
     },
@@ -485,36 +508,18 @@
     {
       "id": "curtain-right",
       "kind": "image",
-      "image": "curtain-right-0.webp",
+      "image": "drape-right-0.webp",
       "at": [
-        3855,
+        4376,
         0
       ],
       "sequence": {
         "images": [
-          "curtain-right-1.webp",
-          "curtain-right-2.webp",
-          "curtain-right-3.webp",
-          "curtain-right-4.webp",
-          "curtain-right-5.webp",
-          "curtain-right-6.webp",
-          "curtain-right-7.webp",
-          "curtain-right-8.webp",
-          "curtain-right-9.webp",
-          "curtain-right-10.webp",
-          "curtain-right-11.webp",
-          "curtain-right-12.webp",
-          "curtain-right-13.webp",
-          "curtain-right-14.webp",
-          "curtain-right-15.webp",
-          "curtain-right-16.webp",
-          "curtain-right-17.webp",
-          "curtain-right-18.webp",
-          "curtain-right-19.webp",
-          "curtain-right-20.webp",
-          "curtain-right-21.webp",
-          "curtain-right-22.webp",
-          "curtain-right-23.webp"
+          "drape-right-1.webp",
+          "drape-right-2.webp",
+          "drape-right-3.webp",
+          "drape-right-4.webp",
+          "drape-right-5.webp"
         ],
         "moments": {
           "gap": [
@@ -525,427 +530,86 @@
           "play": [
             [
               [
+                3.5,
+                6
+              ],
+              [
                 1,
-                0.17
+                5.5
+              ],
+              [
+                4.5,
+                6.5
               ],
               [
                 2,
-                0.1
-              ],
-              [
-                3,
-                0.1
-              ],
-              [
-                4,
-                0.12
+                5
               ],
               [
                 5,
-                0.7
+                7
               ],
               [
-                4,
-                0.17
-              ],
-              [
-                3,
-                0.1
-              ],
-              [
-                2,
-                0.1
-              ],
-              [
-                1,
-                0.12
-              ]
-            ],
-            [
-              [
-                1,
-                0.17
-              ],
-              [
-                2,
-                0.1
+                1.5,
+                6
               ],
               [
                 3,
-                0.1
+                5
               ],
               [
-                4,
-                0.12
+                0.5,
+                6
               ],
               [
-                5,
-                0.35
+                2.5,
+                5.5
               ],
               [
-                6,
-                0.17
-              ],
-              [
-                7,
-                0.1
-              ],
-              [
-                8,
-                0.12
-              ],
-              [
-                9,
-                0.55
-              ],
-              [
-                8,
-                0.17
-              ],
-              [
-                7,
-                0.1
-              ],
-              [
-                6,
-                0.12
-              ],
-              [
-                5,
-                0.3
-              ],
-              [
-                4,
-                0.17
-              ],
-              [
-                3,
-                0.1
-              ],
-              [
-                2,
-                0.1
-              ],
-              [
-                1,
-                0.12
-              ]
-            ],
-            [
-              [
-                1,
-                0.17
-              ],
-              [
-                2,
-                0.1
-              ],
-              [
-                3,
-                0.1
-              ],
-              [
-                4,
-                0.12
-              ],
-              [
-                5,
-                0.4
-              ],
-              [
-                6,
-                0.17
-              ],
-              [
-                7,
-                0.12
-              ],
-              [
-                7,
-                0.3
-              ],
-              [
-                6,
-                0.17
-              ],
-              [
-                5,
-                0.45
-              ],
-              [
-                4,
-                0.17
-              ],
-              [
-                3,
-                0.1
-              ],
-              [
-                2,
-                0.1
-              ],
-              [
-                1,
-                0.12
-              ]
-            ],
-            [
-              [
-                1,
-                0.08
-              ],
-              [
-                2,
-                0.07
-              ],
-              [
-                3,
-                0.07
-              ],
-              [
-                4,
-                0.07
-              ],
-              [
-                5,
-                0.08
-              ],
-              [
-                6,
-                0.07
-              ],
-              [
-                7,
-                0.07
-              ],
-              [
-                8,
-                0.07
-              ],
-              [
-                9,
-                0.08
-              ],
-              [
-                11,
-                0.07
-              ],
-              [
-                13,
-                0.07
-              ],
-              [
-                14,
-                0.08
-              ],
-              [
-                15,
-                0.14
-              ],
-              [
-                16,
-                0.09
-              ],
-              [
-                17,
-                0.09
-              ],
-              [
-                18,
-                0.1
-              ],
-              [
-                19,
-                0.18
-              ],
-              [
-                20,
-                0.1
-              ],
-              [
-                21,
-                0.1
-              ],
-              [
-                22,
-                0.1
-              ],
-              [
-                23,
-                0.22
-              ],
-              [
-                22,
-                0.1
-              ],
-              [
-                21,
-                0.1
-              ],
-              [
-                20,
-                0.1
-              ],
-              [
-                19,
-                0.2
-              ],
-              [
-                20,
-                0.1
-              ],
-              [
-                21,
-                0.1
-              ],
-              [
-                22,
-                0.1
-              ],
-              [
-                23,
-                0.25
-              ],
-              [
-                22,
-                0.1
-              ],
-              [
-                21,
-                0.1
-              ],
-              [
-                20,
-                0.1
-              ],
-              [
-                19,
-                0.2
-              ],
-              [
-                18,
-                0.1
-              ],
-              [
-                17,
-                0.1
-              ],
-              [
-                16,
-                0.12
-              ],
-              [
-                15,
-                0.2
-              ],
-              [
-                14,
-                0.1
-              ],
-              [
-                13,
-                0.1
-              ],
-              [
-                11,
-                0.1
-              ],
-              [
-                9,
-                0.2
-              ],
-              [
-                8,
-                0.12
-              ],
-              [
-                7,
-                0.12
-              ],
-              [
-                6,
-                0.14
-              ],
-              [
-                5,
-                0.3
-              ],
-              [
-                4,
-                0.15
-              ],
-              [
-                3,
-                0.12
-              ],
-              [
-                2,
-                0.12
-              ],
-              [
-                1,
-                0.16
+                0,
+                6
               ]
             ]
           ],
           "at": [
-            4.3,
-            9.8,
-            22.3,
-            27.8,
-            41.3,
-            46.3,
             [
-              15.3,
-              3
-            ],
-            [
-              34.3,
-              3
-            ],
-            [
-              51.3,
-              3
+              0.5,
+              0
             ]
           ]
         },
-        "fade": 0
+        "flow": {
+          "file": "drape-right-flow.bin",
+          "width": 41,
+          "height": 133,
+          "step": 16,
+          "along": [
+            0,
+            25.39,
+            68.07,
+            121.23,
+            182.58,
+            250.86
+          ]
+        }
       },
-      "prompt": "The right curtain, drawn in three states: 0 hangs still (flat); 5 and 9 a light breeze stirring its lower part; 15, 19 and 23 the big gust blowing it out into the room (Flux, each from the one before: gen/flat/flat.sh, states.sh, gust.sh; cut out, lengthened and framed by cut.ts, stretch.py, keys.py). The drawings between are in-betweens (tween.py), shown on hard cuts like hand-drawn animation. Breezes every few seconds; the gust at 15, 34 and 51 s, when the lamps flicker."
+      "prompt": "The right curtain: 0 hangs still, 5 its lower part stirred. The still drawing (Flux, lengthened by stretch.py), cut out with one clean ink line and bent to hang as Flux drew it stirred, so every fold stays the same fold (gen/flat/drape.py). One slow drift through the loop, no gusts. The earlier drawings, gust included, are curtain-right-0..23.webp."
     },
     {
       "id": "curtain-left",
       "kind": "image",
-      "image": "curtain-left-0.webp",
+      "image": "drape-left-0.webp",
       "at": [
-        1518,
-        169
+        2275,
+        173
       ],
       "sequence": {
         "images": [
-          "curtain-left-1.webp",
-          "curtain-left-2.webp",
-          "curtain-left-3.webp",
-          "curtain-left-4.webp",
-          "curtain-left-5.webp",
-          "curtain-left-6.webp",
-          "curtain-left-7.webp",
-          "curtain-left-8.webp",
-          "curtain-left-9.webp",
-          "curtain-left-10.webp",
-          "curtain-left-11.webp",
-          "curtain-left-12.webp",
-          "curtain-left-13.webp",
-          "curtain-left-14.webp",
-          "curtain-left-15.webp",
-          "curtain-left-16.webp",
-          "curtain-left-17.webp",
-          "curtain-left-18.webp",
-          "curtain-left-19.webp",
-          "curtain-left-20.webp",
-          "curtain-left-21.webp",
-          "curtain-left-22.webp",
-          "curtain-left-23.webp"
+          "drape-left-1.webp",
+          "drape-left-2.webp",
+          "drape-left-3.webp",
+          "drape-left-4.webp",
+          "drape-left-5.webp"
         ],
         "moments": {
           "gap": [
@@ -956,393 +620,66 @@
           "play": [
             [
               [
-                1,
-                0.17
+                2.5,
+                6.5
               ],
               [
-                2,
-                0.1
-              ],
-              [
-                3,
-                0.1
+                0.5,
+                5
               ],
               [
                 4,
-                0.12
+                7
               ],
               [
-                5,
-                0.7
+                1.5,
+                6
               ],
               [
-                4,
-                0.17
-              ],
-              [
-                3,
-                0.1
-              ],
-              [
-                2,
-                0.1
+                3.5,
+                5.5
               ],
               [
                 1,
-                0.12
-              ]
-            ],
-            [
+                6
+              ],
               [
-                1,
-                0.17
+                4.5,
+                6.5
               ],
               [
                 2,
-                0.1
+                5
               ],
               [
-                3,
-                0.1
-              ],
-              [
-                4,
-                0.12
-              ],
-              [
-                5,
-                0.35
-              ],
-              [
-                6,
-                0.17
-              ],
-              [
-                7,
-                0.1
-              ],
-              [
-                8,
-                0.12
-              ],
-              [
-                9,
-                0.55
-              ],
-              [
-                8,
-                0.17
-              ],
-              [
-                7,
-                0.1
-              ],
-              [
-                6,
-                0.12
-              ],
-              [
-                5,
-                0.3
-              ],
-              [
-                4,
-                0.17
-              ],
-              [
-                3,
-                0.1
-              ],
-              [
-                2,
-                0.1
-              ],
-              [
-                1,
-                0.12
-              ]
-            ],
-            [
-              [
-                1,
-                0.17
-              ],
-              [
-                2,
-                0.1
-              ],
-              [
-                3,
-                0.1
-              ],
-              [
-                4,
-                0.12
-              ],
-              [
-                5,
-                0.4
-              ],
-              [
-                6,
-                0.17
-              ],
-              [
-                7,
-                0.12
-              ],
-              [
-                7,
-                0.3
-              ],
-              [
-                6,
-                0.17
-              ],
-              [
-                5,
-                0.45
-              ],
-              [
-                4,
-                0.17
-              ],
-              [
-                3,
-                0.1
-              ],
-              [
-                2,
-                0.1
-              ],
-              [
-                1,
-                0.12
-              ]
-            ],
-            [
-              [
-                1,
-                0.08
-              ],
-              [
-                2,
-                0.07
-              ],
-              [
-                3,
-                0.07
-              ],
-              [
-                4,
-                0.07
-              ],
-              [
-                5,
-                0.08
-              ],
-              [
-                6,
-                0.07
-              ],
-              [
-                7,
-                0.07
-              ],
-              [
-                8,
-                0.07
-              ],
-              [
-                9,
-                0.08
-              ],
-              [
-                11,
-                0.07
-              ],
-              [
-                13,
-                0.07
-              ],
-              [
-                14,
-                0.08
-              ],
-              [
-                15,
-                0.14
-              ],
-              [
-                16,
-                0.09
-              ],
-              [
-                17,
-                0.09
-              ],
-              [
-                18,
-                0.1
-              ],
-              [
-                19,
-                0.18
-              ],
-              [
-                20,
-                0.1
-              ],
-              [
-                21,
-                0.1
-              ],
-              [
-                22,
-                0.1
-              ],
-              [
-                23,
-                0.22
-              ],
-              [
-                22,
-                0.1
-              ],
-              [
-                21,
-                0.1
-              ],
-              [
-                20,
-                0.1
-              ],
-              [
-                19,
-                0.2
-              ],
-              [
-                20,
-                0.1
-              ],
-              [
-                21,
-                0.1
-              ],
-              [
-                22,
-                0.1
-              ],
-              [
-                23,
-                0.25
-              ],
-              [
-                22,
-                0.1
-              ],
-              [
-                21,
-                0.1
-              ],
-              [
-                20,
-                0.1
-              ],
-              [
-                19,
-                0.2
-              ],
-              [
-                18,
-                0.1
-              ],
-              [
-                17,
-                0.1
-              ],
-              [
-                16,
-                0.12
-              ],
-              [
-                15,
-                0.2
-              ],
-              [
-                14,
-                0.1
-              ],
-              [
-                13,
-                0.1
-              ],
-              [
-                11,
-                0.1
-              ],
-              [
-                9,
-                0.2
-              ],
-              [
-                8,
-                0.12
-              ],
-              [
-                7,
-                0.12
-              ],
-              [
-                6,
-                0.14
-              ],
-              [
-                5,
-                0.3
-              ],
-              [
-                4,
-                0.15
-              ],
-              [
-                3,
-                0.12
-              ],
-              [
-                2,
-                0.12
-              ],
-              [
-                1,
-                0.16
+                0,
+                6.5
               ]
             ]
           ],
           "at": [
-            4,
-            9.5,
-            22,
-            27.5,
-            41,
-            46,
             [
-              15,
-              3
-            ],
-            [
-              34,
-              3
-            ],
-            [
-              51,
-              3
+              2.5,
+              0
             ]
           ]
         },
-        "fade": 0
+        "flow": {
+          "file": "drape-left-flow.bin",
+          "width": 32,
+          "height": 114,
+          "step": 16,
+          "along": [
+            0,
+            12.89,
+            34.46,
+            61.28,
+            92.19,
+            126.56
+          ]
+        }
       },
-      "prompt": "The left curtain, drawn in three states: 0 hangs still (flat); 5 and 9 a light breeze stirring its lower part; 15, 19 and 23 the big gust blowing it out into the room (Flux, each from the one before: gen/flat/flat.sh, states.sh, gust.sh; cut out, lengthened and framed by cut.ts, stretch.py, keys.py). The drawings between are in-betweens (tween.py), shown on hard cuts like hand-drawn animation. Breezes every few seconds; the gust at 15, 34 and 51 s, when the lamps flicker."
+      "prompt": "The left curtain: 0 hangs still, 5 its lower part stirred. The still drawing (Flux, lengthened by stretch.py), cut out with one clean ink line and bent to hang as Flux drew it stirred, so every fold stays the same fold (gen/flat/drape.py). One slow drift through the loop, no gusts. The earlier drawings, gust included, are curtain-left-0..23.webp."
     },
     {
       "id": "bouquet-front",
@@ -1369,35 +706,14 @@
         },
         "feather": 80
       },
-      "pulse": {
-        "amount": -0.9,
-        "cycles": 3,
-        "moments": {
-          "gap": [
-            10,
-            20
-          ],
-          "seconds": [
-            4,
-            4.4
-          ],
-          "seed": 7,
-          "at": [
-            15,
-            34,
-            51
-          ],
-          "attack": 0.3
-        }
-      },
-      "prompt": "Flux variant of the painting with every light brighter (glow.webp.json): the draught of a gust makes the fire flare."
+      "prompt": "Flux variant of the painting with every light brighter (glow.webp.json), over the stove."
     },
     {
       "id": "oil-lamp-glow",
       "kind": "image",
       "image": "glow.webp",
       "blend": "screen",
-      "opacity": 0.5,
+      "opacity": 0.7,
       "clip": {
         "rect": {
           "x": 1654,
@@ -1408,82 +724,8 @@
         "feather": 50
       },
       "pulse": {
-        "amount": 0.5,
+        "amount": 0.4,
         "cycles": 13
-      }
-    },
-    {
-      "id": "oil-lamp-gust",
-      "kind": "image",
-      "image": "glow.webp",
-      "blend": "screen",
-      "opacity": 0.4,
-      "clip": {
-        "rect": {
-          "x": 1654,
-          "y": 1872,
-          "width": 200,
-          "height": 340
-        },
-        "feather": 50
-      },
-      "pulse": {
-        "amount": 0.8,
-        "cycles": 6,
-        "moments": {
-          "gap": [
-            10,
-            20
-          ],
-          "seconds": [
-            4,
-            4.4
-          ],
-          "seed": 7,
-          "at": [
-            15,
-            34,
-            51
-          ],
-          "attack": 0.3
-        }
-      }
-    },
-    {
-      "id": "bulb-glow",
-      "kind": "image",
-      "image": "glow.webp",
-      "blend": "screen",
-      "opacity": 0.6,
-      "clip": {
-        "rect": {
-          "x": 2200,
-          "y": 330,
-          "width": 320,
-          "height": 300
-        },
-        "feather": 60
-      },
-      "pulse": {
-        "amount": 0.6,
-        "cycles": 4,
-        "moments": {
-          "gap": [
-            10,
-            20
-          ],
-          "seconds": [
-            4,
-            4.4
-          ],
-          "seed": 7,
-          "at": [
-            15,
-            34,
-            51
-          ],
-          "attack": 0.3
-        }
       }
     },
     {
@@ -1580,32 +822,13 @@
             1435,
             2126
           ],
-          "width": 200,
+          "width": 280,
           "height": 520,
           "cycles": 20,
-          "opacity": 0.65,
+          "opacity": 0.9,
           "seed": 9,
           "lean": -40,
-          "gust": {
-            "lean": -460,
-            "moments": {
-              "gap": [
-                10,
-                20
-              ],
-              "seconds": [
-                4,
-                4.4
-              ],
-              "seed": 7,
-              "at": [
-                15,
-                34,
-                51
-              ],
-              "attack": 0.3
-            }
-          }
+          "look": "curl"
         },
         {
           "type": "vapor",
@@ -1613,32 +836,13 @@
             2542,
             2188
           ],
-          "width": 200,
+          "width": 280,
           "height": 520,
           "cycles": 18,
-          "opacity": 0.65,
+          "opacity": 0.9,
           "seed": 12,
           "lean": -40,
-          "gust": {
-            "lean": -460,
-            "moments": {
-              "gap": [
-                10,
-                20
-              ],
-              "seconds": [
-                4,
-                4.4
-              ],
-              "seed": 7,
-              "at": [
-                15,
-                34,
-                51
-              ],
-              "attack": 0.3
-            }
-          }
+          "look": "curl"
         },
         {
           "type": "vapor",
@@ -1646,32 +850,13 @@
             480,
             1630
           ],
-          "width": 230,
+          "width": 280,
           "height": 560,
           "cycles": 16,
-          "opacity": 0.55,
+          "opacity": 0.9,
           "seed": 14,
           "lean": -30,
-          "gust": {
-            "lean": -460,
-            "moments": {
-              "gap": [
-                10,
-                20
-              ],
-              "seconds": [
-                4,
-                4.4
-              ],
-              "seed": 7,
-              "at": [
-                15,
-                34,
-                51
-              ],
-              "attack": 0.3
-            }
-          }
+          "look": "curl"
         },
         {
           "type": "vapor",
@@ -1679,32 +864,13 @@
             640,
             1630
           ],
-          "width": 230,
+          "width": 280,
           "height": 600,
           "cycles": 22,
-          "opacity": 0.55,
+          "opacity": 0.9,
           "seed": 17,
           "lean": -30,
-          "gust": {
-            "lean": -460,
-            "moments": {
-              "gap": [
-                10,
-                20
-              ],
-              "seconds": [
-                4,
-                4.4
-              ],
-              "seed": 7,
-              "at": [
-                15,
-                34,
-                51
-              ],
-              "attack": 0.3
-            }
-          }
+          "look": "curl"
         }
       ]
     },
@@ -1716,7 +882,23 @@
         2000,
         0
       ],
-      "prompt": "The hanging lamp, which hangs in front of the left curtain, put back over it (gen/curtains.ts)."
+      "prompt": "The hanging lamp, which hangs in front of the left curtain, put back over it, cut along its ink outline (gen/flat/lamp.py)."
+    },
+    {
+      "id": "lamp-light",
+      "kind": "image",
+      "image": "lamp-light.webp",
+      "at": [
+        2000,
+        0
+      ],
+      "blend": "screen",
+      "opacity": 0.6,
+      "pulse": {
+        "amount": 0.12,
+        "cycles": 7
+      },
+      "prompt": "glow.webp inside the hanging lamp only (gen/flat/lamp.py), so its light stays in the shade."
     }
   ]
 }

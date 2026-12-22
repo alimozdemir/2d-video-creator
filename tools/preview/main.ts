@@ -12,7 +12,7 @@ import { artNames, artStyles, type ArtName } from '../../styles/art.ts';
 import { findPops } from './pops.ts';
 import { checkSeam, type Finding } from './seam.ts';
 import { capture } from './capture.ts';
-import { ambience } from '../../audio/ambience.ts';
+import { soundOf } from '../../audio/index.ts';
 
 declare global {
   interface Window {
@@ -29,7 +29,7 @@ const written = Object.values(files).map((f) => f.scene).filter((s) => activeSty
 const scenarios = import.meta.glob<{ default: Scenario }>('../../scenarios/*.json', { eager: true });
 // painted scenes: a painting animated in layers, see docs/PLATES.md
 const plateFiles = import.meta.glob<{ default: PlateScene }>('../../plates/*/plate.json', { eager: true });
-const plateImages = import.meta.glob<string>('../../plates/*/*.{webp,png,jpg,jpeg}', { eager: true, query: '?url', import: 'default' });
+const plateImages = import.meta.glob<string>('../../plates/*/*.{webp,png,jpg,jpeg,bin}', { eager: true, query: '?url', import: 'default' });
 const plates = new Map(Object.entries(plateFiles).map(([path, f]) => [f.default.name, { plate: f.default, folder: path.slice(0, path.lastIndexOf('/') + 1) }]));
 const plateShell = (p: PlateScene): SceneConfig => ({ name: p.name, style: '2d', type: p.type, filter: p.filter, loopSeconds: p.loopSeconds, size: p.size, camera: { width: p.frame.width, drift: { x: 0, y: 0, cyclesX: 1, cyclesY: 1 } }, layers: [], placements: [], fx: [] });
 const scenes = [...written, ...Object.values(scenarios).map((f) => compose(f.default).scene), ...[...plates.values()].map(({ plate }) => plateShell(plate))];
@@ -151,14 +151,18 @@ function setPlaying(on: boolean) {
 // The sound the export adds, one loop of it, played along while the scene plays. Made the first time it is asked for.
 const soundButton = $<HTMLButtonElement>('sound');
 let soundOn = false, audio: AudioContext | null = null, sound: { key: string; buffer: AudioBuffer; layers: string[] } | null = null, voice: AudioBufferSourceNode | null = null;
-function listen() {
+let asked = 0;
+async function listen() {
+  const ask = ++asked;
   voice?.stop();
   voice = null;
   if (!soundOn || !playing || !current) return;
   const config = current.config, key = JSON.stringify([config.name, config.theme, config.filter, config.people]);
   audio ??= new AudioContext();
   if (sound?.key !== key) {
-    const made = ambience(config, { seconds: config.loopSeconds, rate: audio.sampleRate });
+    const made = await soundOf(config, { seconds: config.loopSeconds, rate: audio.sampleRate });
+    // paused, or another scene, while the sound was made
+    if (ask !== asked) return;
     const buffer = audio.createBuffer(2, made.left.length, made.rate);
     buffer.copyToChannel(made.left, 0);
     buffer.copyToChannel(made.right, 1);

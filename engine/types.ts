@@ -97,6 +97,15 @@ export interface Layer {
   z: number;
 }
 
+/** A sound a scene asks for by name, see audio/background.ts. */
+export interface Sound {
+  type: 'rain' | 'fire';
+  /** 1 is as loud as a video of this sound alone, 0.5 half of that signal, 0.3 under a third. */
+  level: number;
+  /** -1 only left .. 1 only right. Default 0. */
+  pan?: number;
+}
+
 export interface SceneConfig {
   name: string;
   style: StyleName;
@@ -123,6 +132,8 @@ export interface SceneConfig {
   layers: Layer[];
   placements: Placement[];
   fx: Fx[];
+  /** The background sounds, mixed; nothing else is heard. Default: the ambience made from what is in the scene. */
+  sound?: Sound[];
   /** Round stage and the figures on it. */
   rink?: Rink;
   figures?: Figure[];

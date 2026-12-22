@@ -178,6 +178,76 @@ export function drift(fx: Of<'drift'>, to: To, loopSeconds: number): FxInstance 
 }
 
 /**
+ * The `curl` look of vapor: noise carried upward, bent by slower noise, so filaments form, curl and thin out as real steam does.
+ * Every noise rises a whole number of its own periods per loop, and the periods are as long as the loop, so nothing repeats inside it.
+ */
+const curlFragment = `
+    uniform float phase; uniform float cycles; uniform float seed; uniform vec3 color; uniform float opacity; uniform vec3 bend; varying vec2 vUv;
+    ${tileNoise}
+    float rising(vec2 p, float speed) { return tileNoise(vec2(p.x + 32.0, p.y - phase * cycles * speed), vec2(64.0, cycles * speed)); }
+    void main() {
+      float y = vUv.y, x = (vUv.x - bend.z - bend.x * y * y) / bend.y - 0.5, s = floor(seed * 29.0);
+      // the whole column leans this way and that, more toward its top
+      x += (rising(vec2(s + 3.5, y * 1.1), 1.0) - 0.5) * 0.55 * smoothstep(0.0, 0.8, y);
+      float w = 0.07 + 0.2 * pow(y, 0.8), u = x / w;
+      // two strands, each led by its own noise: they wander, near and apart, wider as they rise, but have no beat
+      float grow = smoothstep(0.0, 0.5, y);
+      float lead = (rising(vec2(s + 21.5, y * 2.3), 2.0) - 0.5) * 3.6 + (rising(vec2(s + 25.5, y * 5.2), 4.0) - 0.5) * 1.9;
+      float other = (rising(vec2(s + 27.5, y * 2.1 + 0.4), 2.0) - 0.5) * 4.2 + (rising(vec2(s + 30.5, y * 4.7), 4.0) - 0.5) * 2.0;
+      float thick = mix(0.55, 0.42, grow), d1 = (u - lead * grow) / thick, d2 = (u - other * grow - 0.15) / (thick * 0.8);
+      // one side of a strand is crisp, the other trails off, as a sheet of steam seen on edge
+      float strand = exp(-d1 * d1 * (d1 > 0.0 ? 2.6 : 0.7)), second = exp(-d2 * d2 * (d2 < 0.0 ? 2.6 : 0.8));
+      // thin filaments between them, where noise crosses its middle, bent by slower noise
+      vec2 turn = vec2(rising(vec2(u * 0.7 + s, y * 2.6), 2.0), rising(vec2(u * 0.7 + s + 9.0, y * 2.6 + 0.5), 2.0)) - 0.5;
+      float a = rising(vec2(u * 0.8 + s * 0.5, y * 2.6) + turn * vec2(2.0, 1.4) * grow, 2.0), line = pow(1.0 - abs(2.0 * a - 1.0), 4.0);
+      float body = exp(-u * u * 0.8), puff = 0.6 + 0.4 * smoothstep(0.25, 0.7, rising(vec2(s + 14.5, y * 1.6), 2.0));
+      float gap = smoothstep(0.2, 0.65, rising(vec2(s + 17.5, y * 2.4), 2.0));
+      float k = puff * (0.62 * strand + 0.42 * second * gap) + body * (0.1 + 0.3 * line * grow);
+      k *= smoothstep(0.0, 0.08, y) * pow(1.0 - y, 1.25) * smoothstep(0.5, 0.36, abs(x));
+      k = clamp(k * opacity, 0.0, 1.0);
+      gl_FragColor = vec4(color * k, k);
+    }`;
+
+/** Rain landing on wet ground. Each spot is hit a whole number of times per loop, for a third of a second, out of step with the rest. */
+export function splashes(fx: Of<'splashes'>, to: To, loopSeconds: number): FxInstance {
+  const r = rng(fx.seed), xs = fx.area.map((p) => p[0]), ys = fx.area.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), ground = roundedPolygon(fx.area, 0);
+  const uniforms = { phase: { value: 0 }, color: { value: hexColor(fx.color ?? '#cfdcf2') }, opacity: { value: fx.opacity ?? 0.6 }, loop: { value: loopSeconds } };
+  // a: x, y, half-width, offset — b: hits per loop, brightness, which way the beads fly, seconds it lasts
+  const mesh = quads(fx.count, () => {
+    let px = x0, py = y0;
+    // evenly over the ground as the eye sees it: farther rows are packed closer
+    for (let i = 0; i < 200; i++) { px = between(r, x0, x1); py = y0 + (y1 - y0) * r() ** 1.3; if (ground(px, py) < 0) break; }
+    const near = (py - y0) / (y1 - y0), [x, y] = to([px, py]);
+    return [[x, y, (fx.size[0] + (fx.size[1] - fx.size[0]) * near) * between(r, 0.7, 1.2), r()], [Math.max(1, Math.round(fx.cycles * between(r, 0.7, 1.3))), between(r, 0.45, 1), between(r, -1, 1), between(r, 0.28, 0.42)]];
+  }, material(`
+    attribute vec4 a; attribute vec4 b; uniform float phase; uniform float loop; varying vec2 vUv; varying float vLife; varying vec2 vB;
+    void main() {
+      vUv = uv * 2.0 - 1.0; vB = b.yz;
+      vLife = fract(b.x * phase + a.w) * loop / b.x / b.w;
+      // a spot at rest has no size
+      vec2 p = position.xy * 2.0 * a.z * (vLife < 1.0 ? 1.0 : 0.0);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(a.xy + p, 0.0, 1.0);
+    }`, `
+    uniform vec3 color; uniform float opacity; varying vec2 vUv; varying float vLife; varying vec2 vB;
+    void main() {
+      float t = clamp(vLife, 0.0, 1.0);
+      // the ring lies on the ground, seen at a slant
+      float d = length(vUv * vec2(1.0, 2.9)), radius = 0.12 + 0.8 * sqrt(t);
+      float k = (1.0 - smoothstep(0.0, 0.13, abs(d - radius))) * (1.0 - t) * 0.75;
+      // three beads thrown up, falling back
+      for (int i = 0; i < 3; i++) {
+        float side = (float(i) - 1.0) * 0.5 + vB.y * 0.22, high = 1.0 - 0.3 * abs(float(i) - 1.0 - vB.y);
+        vec2 bead = vec2(side * t * 1.1, high * (3.4 * t - 3.6 * t * t));
+        k = max(k, (1.0 - smoothstep(0.03, 0.12, length(vUv - bead))) * step(0.0, bead.y) * smoothstep(1.0, 0.75, t));
+      }
+      k *= vB.x * opacity;
+      gl_FragColor = vec4(color * k, k);
+    }`, uniforms));
+  return { object: mesh, update: (phase) => { uniforms.phase.value = phase; } };
+}
+
+/**
  * Steam over a hot drink: a few soft wisps that leave the surface narrow and straight and curl wider as they rise,
  * with puffs of denser vapor drifting up them. `at` is the middle of the surface it rises from.
  * Wisps sway and puffs rise whole periods per loop, so the loop closes.
@@ -190,7 +260,7 @@ export function vapor(fx: Of<'vapor'>, to: To, gust?: (phase: number) => number)
   const lo = Math.min(0, lean, blown), hi = Math.max(0, lean, blown), wide = fx.width + hi - lo;
   const bendAt = (l: number) => [l / wide, fx.width / wide, -lo / wide];
   const uniforms = { phase: { value: 0 }, cycles: { value: fx.cycles }, seed: { value: (fx.seed * 0.618) % 1 }, color: { value: hexColor(fx.color ?? '#fff4e8') }, opacity: { value: fx.opacity ?? 0.6 }, bend: { value: bendAt(lean) } };
-  const mesh = new Mesh(new PlaneGeometry(wide, fx.height), material(planeVertex, `
+  const mesh = new Mesh(new PlaneGeometry(wide, fx.height), material(planeVertex, fx.look === 'curl' ? curlFragment : `
     uniform float phase; uniform float cycles; uniform float seed; uniform vec3 color; uniform float opacity; uniform vec3 bend; varying vec2 vUv;
     ${tileNoise}
     void main() {

@@ -9,7 +9,7 @@
  *   the painting itself, with a hole where the window is
  *   light and air in the room (lamp beams, flames, steam, fairy lights)
  */
-import type { Fx } from '../types.ts';
+import type { Fx, Sound } from '../types.ts';
 import type { FilterName } from '../../styles/filters/index.ts';
 
 export type Point = [x: number, y: number];
@@ -95,6 +95,14 @@ export interface Pulse { amount: number; cycles: number; offset?: number; moment
  * plays that run of `play` there rather than one picked at random (the big gust at the times the lamps flicker, breezes between).
  * `rest`: between moments, these drawings in turn, the whole list `cycles` times per loop (a curtain swaying in a breeze).
  * `fade`: seconds each drawing dissolves into the next, for drawings that differ little (a sway); 0 cuts, as a fire wants.
+ * `flow`: the drawings are steps of one motion (a curtain: still, breeze, gust, with in-betweens), with the optical flow between
+ * each two neighbours in `file` (float16 dx, dy in layer px per `step`-px cell, `width` × `height` cells, one block per pair and
+ * way: 0→1, 1→0, 1→2, ...). Both neighbours are bent to the moment between them every frame and one hands over to the other
+ * halfway, blended over `blend` (default 0.1) either side, so the cloth moves continuously; keep the neighbours close, as a long
+ * blend between different shapes shows a see-through ghost. `along`: how far the picture has moved by each drawing, so the motion
+ * is paced by movement, not by drawing number. `play` entries are then [position, seconds]: move to that position (2.5 = halfway
+ * from the third drawing to the fourth) over those seconds; give the turning points of each swing, it eases into and out of them.
+ * Between moments it rests at 0.
  */
 export type Sequence =
   | { images: string[]; cycles: number; fade?: number }
@@ -103,6 +111,7 @@ export type Sequence =
     moments: { gap: [min: number, max: number]; play: [drawing: number, seconds: number][][]; seed: number; start?: number; at?: (number | [seconds: number, run: number])[] };
     rest?: { drawings: number[]; cycles: number };
     fade?: number;
+    flow?: { file: string; width: number; height: number; step: number; along?: number[]; blend?: number };
   };
 
 /** A layer that moves past the window. It must tile: its right edge continues into its left edge. */
@@ -140,7 +149,12 @@ export type PlateFx =
   /** A beam of light from a lamp: a soft cone from `from` to `to`, with motes drifting in it. */
   | { type: 'beam'; from: Point; to: Point; width: [start: number, end: number]; color?: Hex; opacity?: number; motes: number; seed: number }
   /** Steam over a hot drink: soft wisps that curl wider as they rise, puffs drifting up them. `at` is the middle of the drink's surface. */
-  | { type: 'vapor'; at: Point; width: number; height: number; cycles: number; color?: Hex; opacity?: number; seed: number; /** px the top is blown sideways (smoke in a wind), + right. */ lean?: number; /** In each moment the top is blown `lean` px further, eased in and out (a gust through the room). */ gust?: { lean: number; moments: Moments } }
+  | { type: 'vapor'; at: Point; width: number; height: number; cycles: number; color?: Hex; opacity?: number; seed: number; /** `wisps` (default): three swaying strands. `curl`: one body of steam that thins into drifting filaments and never crosses itself like a braid. */ look?: 'wisps' | 'curl'; /** px the top is blown sideways (smoke in a wind), + right. */ lean?: number; /** In each moment the top is blown `lean` px further, eased in and out (a gust through the room). */ gust?: { lean: number; moments: Moments } }
+  /**
+   * Raindrops landing on wet ground: a ring that opens and fades, and a few beads thrown up. `area` is the ground (any outline),
+   * `size` a splash's half-width at its far and near end, `cycles` about how often each spot is hit per loop.
+   */
+  | { type: 'splashes'; area: Point[]; count: number; size: [far: number, near: number]; cycles: number; color?: Hex; opacity?: number; seed: number }
   /** Frost growing in from the edges of a pane. Same corners as a cut hole. */
   | { type: 'frost'; hole: Point[]; radius?: number; depth: number; color?: Hex; opacity?: number; seed: number }
   /** Snow seen from a moving carriage: it falls and is swept sideways `drift` times across `rect` per loop. */
@@ -158,6 +172,8 @@ export interface PlateScene {
   /** The part of the painting in view, in its pixels. Its shape must match `size`. */
   frame: Rect;
   filter?: FilterName;
+  /** The background sounds, mixed; nothing else is heard. Default: a quiet draught or wind. */
+  sound?: Sound[];
   /** Back to front. */
   layers: PlateLayer[];
 }

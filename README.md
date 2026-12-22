@@ -48,7 +48,7 @@ Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a fi
 | `engine/` | Loading, layers, rig, motion, walking (`gait.ts`), animals (`quadruped.ts`, `animals.ts`), wheels (`vehicle.ts`), leashes and reins (`rope.ts`, `ties.ts`), arms (`arm.ts`), skaters and other turning people (`figure-*.ts`) |
 | `fx/` | Snow, rain, steam, light, fog and more |
 | `scenes/` | Hand-written scenes, plain data |
-| `audio/` | The ambience: wind and bells, synthesized from the scene |
+| `audio/` | The sound: wind and bells synthesized from the scene, or the rain and fire a scene asks for |
 | `music/`, `mixes/` | Songs for music videos (not in git), and one mix file per music video |
 | `scenario/` | Scenario format, prompt, LLM connection and composer |
 | `scenarios/` | Scenarios as JSON. Each one is also a scene |
@@ -98,7 +98,7 @@ There are no clocks or unseeded random numbers in scene logic, and t = loop leng
 - Capture: headless Chrome opens `?render=1&capture=1`, calls `renderFrame(i / fps)` for one loop and sends the raw pixels to ffmpeg (`libx264 -preset veryfast -crf 18`), about 50 frames per second
 - The loop seam is checked before every capture
 - The loop is encoded once and repeated with `-stream_loop` to any length, without encoding it again
-- Audio layers (wind, bells), quiet, made from the scene; `--no-audio` leaves them out
+- Audio layers (wind, bells, or the rain and fire a scene asks for); `--no-audio` leaves them out
 - Title, description and thumbnail from the scenario's title and idea
 
 ## Export
@@ -109,7 +109,7 @@ npm run export -- <scene> [--minutes 60] [--no-audio] [--volume -3] [--fps 30] [
 
 It writes `videos/<scene>/` (not in git): `<scene>.mp4`, `thumbnail.jpg` (the frame at `--thumbnail` seconds) and `description.txt`. A one-hour video takes about a minute: the capture of one 60 s loop, then a copy.
 
-**Sound.** Nothing is recorded: `audio/ambience.ts` synthesizes it from what is in the scene, the same on every run, and every sound has a reason in the picture.
+**Sound.** `audio/ambience.ts` synthesizes it from what is in the scene, the same on every run, and every sound has a reason in the picture.
 
 | Layer | When | How |
 |---|---|---|
@@ -117,6 +117,14 @@ It writes `videos/<scene>/` (not in git): `<scene>.mp4`, `thumbnail.jpg` (the fr
 | Church bells | Outdoors, near houses | A short peal from the church tower when one is in the scene, else far off behind the roofs; once per sound loop |
 | Harness bells | With a carriage | Jingle with the steps of a driving horse, louder while it is in view; a waiting horse jingles when it tosses its head |
 
-The sound is low on purpose: about -33 to -35 LUFS, with no voices, and bell strikes are softened above -6 dBFS. `--volume` adds or takes away dB. The sound loops every `--audio-loop` seconds (5 minutes, in whole loops of the scene), so it does not repeat every minute while the picture does, and the harness bells stay in step with the horse. `--no-audio` exports the picture alone.
+The wind and bells are low on purpose: about -33 to -35 LUFS, with no voices, and bell strikes are softened above -6 dBFS. `--volume` adds or takes away dB. The sound loops every `--audio-loop` seconds (5 minutes, in whole loops of the scene), so it does not repeat every minute while the picture does, and the harness bells stay in step with the horse. `--no-audio` exports the picture alone.
+
+**Rain and fire.** A scene can name its background instead, and then hears only that, without wind or bells. In a `plate.json` (or a scene config):
+
+```json
+"sound": [{ "type": "rain", "level": 0.5, "pan": 0.2 }, { "type": "fire", "level": 0.3, "pan": -0.35 }]
+```
+
+`level` is the volume of each sound: 1 is -18 LUFS, 0.5 is 6 dB lower, 0.3 is 10.5 dB lower. `pan` leans it to the left (-1) or right (1). The rain is synthesized (`audio/rain.ts`). The fire is `audio/recordings/fire-crackling.flac`, 17 s long, cut and laid in a new order so it does not audibly repeat (`audio/fire.ts`). `audio/background.ts` mixes them.
 
 In `npm run dev`, **Sound off/on** plays one loop of the same sound along with the picture; its tooltip lists the layers.
