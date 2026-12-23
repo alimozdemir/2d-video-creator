@@ -5,6 +5,7 @@ import type { Atlas, Drawing } from '../outside/atlas.ts';
 import type { Item } from '../outside/world.ts';
 import type { createTrain } from '../outside/train.ts';
 import type { Bend, V3 } from './path.ts';
+import type { Town } from './fine/town.ts';
 import { KIND } from './world.ts';
 
 /** A drawing in the world, m from the camera's own zero point. */
@@ -20,7 +21,7 @@ export function card(i: Item, f: Frame, x: number, y: number, up: number, mirror
   return { o: [f.c[0] + f.T[0] * x * m + f.N[0] * y, f.c[1] + f.T[1] * x * m + f.N[1] * y, f.c[2] + up], U: v(i.w * k, i.w * e), V: v(-i.h * e, i.h * k), at: [ax, 1 - ay], s: i.s, flip: i.flip, kind: i.kind === 7 ? KIND.lit : i.kind === 8 ? KIND.plain : i.kind === 3 ? KIND.soft : KIND.cut, tint: i.tint, alpha: i.alpha, lit: i.lit };
 }
 
-export function createBody(train: ReturnType<typeof createTrain>, art: Atlas, way: Bend) {
+export function createBody(train: ReturnType<typeof createTrain>, art: Atlas, way: Bend, town?: Town) {
   const one: Rgb = [1, 1, 1], roofs = art['roof-coach'];
   const sides = new Set(['coach-seats', 'coach-sleep', 'coach-bistro', 'coach-luggage', 'engine'].map((n) => art[n]));
   /** Where a stiff body of a length stands: on its two bogies. */
@@ -35,15 +36,26 @@ export function createBody(train: ReturnType<typeof createTrain>, art: Atlas, wa
       near.forEach((car, n) => {
         const long = car.engine ? 16 : 26, f = frame(car.x, car.track, zero, car.engine ? 4.4 : 8.8), on = (x: number, y: number, up: number): V3 => [f.c[0] + f.T[0] * x + f.N[0] * y, f.c[1] + f.T[1] * x + f.N[1] * y, f.c[2] + up], dir = (x: number, y: number, up: number): V3 => [f.T[0] * x + f.N[0] * y, f.T[1] * x + f.N[1] * y, up];
         boxes.push({ c: f.c, T: f.T, half: long / 2 + (car.engine ? 0.4 : 0.9), speed: car.speed });
+        if (town) {
+          const skin = car.items.find((i) => i.s && sides.has(i.s))!.s!, wheels = new Map<number, number>(), doors: { x: number; side: number }[] = []; for (const i of car.items) if (i.s === art.wheel || i.s === art['wheel-fast']) { const x = Math.round((i.X - car.x) * 1000) / 1000; wheels.set(x, i.turn ?? wheels.get(x) ?? 0); }
+          for (const side of [-1, 1]) for (const i of (side < 0 ? car : far[n]).items) if (i.s === art.door) doors.push({ x: i.X - car.x, side });
+          town.car((Object.keys(art).find((n) => art[n] === skin)!.replace('coach-', '')) as 'seats', f.c, Math.atan2(f.T[1], f.T[0]), car.dir, car.last, [...wheels].map(([x, turn]) => ({ x, turn })), doors);
+        }
         for (const side of [-1, 1]) for (const i of (side < 0 ? car : far[n]).items) {
-          if (i.kind !== 0 && i.kind !== 7 && i.kind !== 8) continue;
+          if (i.kind !== 0 && i.kind !== 7 && i.kind !== 8) continue; if (town && (i.kind !== 7 || car.engine)) continue;
           let item = i, y = HALF_WIDE - Math.min(i.Y, 2.32) * 0.60;
           if (i.s === art.gangway) y = 0.56; else if (i.s === art.coupler) { if (side > 0) continue; y = 0.12; } else if (i.s === art.pantograph) { if (side > 0) continue; y = 0.0; }
           else if (i.s === art.bogie || i.s === art.wheel || i.s === art['wheel-fast']) y = 1.16 - i.Y;
           if (i.s && sides.has(i.s)) { const cut = SHOULDER + (car.engine ? 0.02 : 0); item = { ...i, h: cut, s: part(i.s, 1 - cut / i.s.high, 1) }; }
+          if (town) item = { ...item, tint: item.tint.map((c) => c * 1.16) as Rgb };
           out.push(card(item, f, item.X - car.x, side * y, item.up ?? 0, side > 0));
         }
         const add = (name: string, o: V3, U: V3, V: V3, more: Partial<Card> = {}) => out.push({ o, U, V, at: [0.5, 0.5], s: art[name], kind: KIND.cut, tint: one, ...more });
+        if (town) {
+          const back = car.last ? -car.dir : 0, e = car.dir; if (back) for (const y of [-1.03, 1.03]) glows.push({ o: on(back * 13.05, y, 1.38), U: [1.5, 0, 0], V: [0, 0, 1.5], at: [0.5, 0.5], kind: KIND.glow, tint: [1, 0.16, 0.10] });
+          if (car.engine) { for (const y of [-1.12, 1.12]) glows.push({ o: on(e * 7.78, y, 1.985), U: [2.4, 0, 0], V: [0, 0, 2.4], at: [0.5, 0.5], kind: KIND.glow, tint: [1, 0.93, 0.78] }); glows.push({ o: on(e * 7.24, 0, 3.56), U: [1.6, 0, 0], V: [0, 0, 1.6], at: [0.5, 0.5], kind: KIND.glow, tint: [1, 0.93, 0.78] }, { o: on(e * 8.0, 0, 1.99), U: [f.T[0] * e, f.T[1] * e, 0], V: [58, 0, 0], at: [0, 0.5], kind: KIND.beam, tint: [1, 0.92, 0.76], own: s * 0.05 }); }
+          return;
+        }
         // how a surface looks at the sky, from flat to steep
         if (!car.engine) {
           const rim: [number, number, number, number][] = [[-1.45, 3.70, -1.31, 4.05], [-1.31, 4.05, -0.83, 4.34], [-0.83, 4.34, 0, 4.46], [0, 4.46, 0.83, 4.34], [0.83, 4.34, 1.31, 4.05], [1.31, 4.05, 1.45, 3.70]], all = rim.reduce((a, [y0, z0, y1, z1]) => a + Math.hypot(y1 - y0, z1 - z0), 0); let at = 0;

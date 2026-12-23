@@ -5482,5 +5482,679 @@
 0
 ]
 ]
+},
+"mark-nattag": {
+"w": 3.4,
+"h": 0.46,
+"ppm": 130,
+"group": "mark"
+},
+"mark-sovvagn": {
+"w": 3.4,
+"h": 0.46,
+"ppm": 130,
+"group": "mark"
+},
+"mark-bistro": {
+"w": 2.8,
+"h": 0.4,
+"ppm": 130,
+"group": "mark"
+},
+"mark-engine": {
+"w": 4.2,
+"h": 0.46,
+"ppm": 130,
+"group": "mark"
+},
+"mark-number": {
+"w": 0.7,
+"h": 0.42,
+"ppm": 130,
+"group": "mark"
+},
+"pane-0": {
+"w": 1.2,
+"h": 1.6,
+"ppm": 110,
+"group": "pane"
+},
+"pane-1": {
+"w": 1.2,
+"h": 1.6,
+"ppm": 110,
+"group": "pane"
+},
+"pane-2": {
+"w": 1.2,
+"h": 1.6,
+"ppm": 110,
+"group": "pane"
+},
+"pane-3": {
+"w": 1.2,
+"h": 1.6,
+"ppm": 110,
+"group": "pane"
+},
+"pane-4": {
+"w": 1.2,
+"h": 1.6,
+"ppm": 110,
+"group": "pane"
+},
+"pane-5": {
+"w": 1.2,
+"h": 1.6,
+"ppm": 110,
+"group": "pane"
+},
+"pane-6": {
+"w": 1.2,
+"h": 1.6,
+"ppm": 110,
+"group": "pane"
+},
+"pane-7": {
+"w": 1.2,
+"h": 1.6,
+"ppm": 110,
+"group": "pane"
+},
+"~bodies": {
+"cottage-0": {
+"make": "cottage",
+"w": 9,
+"d": 7,
+"wall": 3.2,
+"roof": 2.8,
+"c": [
+0.4314,
+0.1843,
+0.2
+],
+"floors": 1,
+"turned": 0,
+"cols": 3,
+"shed": false
+},
+"cottage-1": {
+"make": "cottage",
+"w": 6.8,
+"d": 9,
+"wall": 3.4,
+"roof": 3.4,
+"c": [
+0.4314,
+0.1843,
+0.2
+],
+"floors": 1,
+"turned": 1,
+"cols": 2,
+"shed": false
+},
+"cottage-2": {
+"make": "cottage",
+"w": 11.5,
+"d": 8,
+"wall": 5.6,
+"roof": 3.0,
+"c": [
+0.4314,
+0.1843,
+0.2
+],
+"floors": 2,
+"turned": 0,
+"cols": 5,
+"shed": false
+},
+"cottage-3": {
+"make": "cottage",
+"w": 8.4,
+"d": 7.4,
+"wall": 5.4,
+"roof": 3.0,
+"c": [
+0.5529,
+0.4588,
+0.3137
+],
+"floors": 2,
+"turned": 0,
+"cols": 3,
+"shed": false
+},
+"cottage-4": {
+"make": "cottage",
+"w": 7.6,
+"d": 9.5,
+"wall": 5.2,
+"roof": 3.8,
+"c": [
+0.5451,
+0.5765,
+0.6824
+],
+"floors": 2,
+"turned": 1,
+"cols": 3,
+"shed": false
+},
+"cottage-5": {
+"make": "cottage",
+"w": 10,
+"d": 7,
+"wall": 3.3,
+"roof": 3.0,
+"c": [
+0.2745,
+0.3765,
+0.3608
+],
+"floors": 1,
+"turned": 0,
+"cols": 3,
+"shed": false
+},
+"cottage-6": {
+"make": "cottage",
+"w": 5.6,
+"d": 5,
+"wall": 2.8,
+"roof": 2.4,
+"c": [
+0.4314,
+0.1843,
+0.2
+],
+"floors": 1,
+"turned": 0,
+"cols": 3,
+"shed": false
+},
+"boathouse": {
+"make": "cottage",
+"w": 6,
+"d": 8,
+"wall": 2.6,
+"roof": 2.6,
+"c": [
+0.4314,
+0.1843,
+0.2
+],
+"floors": 1,
+"turned": 1,
+"cols": 2,
+"shed": true
+},
+"barn-0": {
+"make": "barn",
+"w": 15,
+"d": 8,
+"wall": 4.6,
+"roof": 3.6,
+"c": [
+0.4314,
+0.1843,
+0.2
+]
+},
+"barn-1": {
+"make": "barn",
+"w": 9,
+"d": 6,
+"wall": 3.4,
+"roof": 2.8,
+"c": [
+0.3412,
+0.2745,
+0.3137
+]
+},
+"block-0": {
+"make": "block",
+"w": 26,
+"d": 12,
+"floors": 4,
+"c": [
+0.4314,
+0.3725,
+0.3451
+],
+"brick": false,
+"flat": false
+},
+"block-1": {
+"make": "block",
+"w": 20,
+"d": 14,
+"floors": 6,
+"c": [
+0.3569,
+0.3882,
+0.502
+],
+"brick": false,
+"flat": true
+},
+"block-2": {
+"make": "block",
+"w": 34,
+"d": 11,
+"floors": 3,
+"c": [
+0.4784,
+0.4157,
+0.3333
+],
+"brick": false,
+"flat": false
+},
+"block-3": {
+"make": "block",
+"w": 16,
+"d": 15,
+"floors": 8,
+"c": [
+0.3373,
+0.3765,
+0.4706
+],
+"brick": false,
+"flat": true
+},
+"block-4": {
+"make": "block",
+"w": 24,
+"d": 12,
+"floors": 5,
+"c": [
+0.4196,
+0.2902,
+0.298
+],
+"brick": true,
+"flat": false
+},
+"block-5": {
+"make": "block",
+"w": 30,
+"d": 12,
+"floors": 4,
+"c": [
+0.5412,
+0.502,
+0.4706
+],
+"brick": false,
+"flat": false
+},
+"station-stockholm": {
+"make": "station",
+"w": 44,
+"d": 14,
+"c": [
+0.5529,
+0.4824,
+0.3843
+],
+"floors": 3,
+"roof": 3.6,
+"stuff": "stone",
+"grand": true,
+"plain": false
+},
+"station-a": {
+"make": "station",
+"w": 27,
+"d": 10,
+"c": [
+0.5529,
+0.4588,
+0.3137
+],
+"floors": 2,
+"roof": 3.2,
+"stuff": "boards",
+"grand": false,
+"plain": false
+},
+"station-b": {
+"make": "station",
+"w": 25,
+"d": 10,
+"c": [
+0.3647,
+0.2275,
+0.2353
+],
+"floors": 2,
+"roof": 3.2,
+"stuff": "brick",
+"grand": false,
+"plain": false
+},
+"station-c": {
+"make": "station",
+"w": 19,
+"d": 10,
+"c": [
+0.4314,
+0.1843,
+0.2
+],
+"floors": 2,
+"roof": 2.6,
+"stuff": "boards",
+"grand": false,
+"plain": false
+},
+"station-d": {
+"make": "station",
+"w": 21,
+"d": 10,
+"c": [
+0.498,
+0.5412,
+0.6588
+],
+"floors": 2,
+"roof": 3.2,
+"stuff": "boards",
+"grand": false,
+"plain": false
+},
+"station-e": {
+"make": "station",
+"w": 14,
+"d": 10,
+"c": [
+0.4314,
+0.1843,
+0.2
+],
+"floors": 1,
+"roof": 2.6,
+"stuff": "boards",
+"grand": false,
+"plain": false
+},
+"station-f": {
+"make": "station",
+"w": 16,
+"d": 10,
+"c": [
+0.5529,
+0.4588,
+0.3137
+],
+"floors": 1,
+"roof": 2.6,
+"stuff": "boards",
+"grand": false,
+"plain": false
+},
+"station-g": {
+"make": "station",
+"w": 21,
+"d": 10,
+"c": [
+0.2745,
+0.3765,
+0.3608
+],
+"floors": 2,
+"roof": 3.2,
+"stuff": "boards",
+"grand": false,
+"plain": false
+},
+"station-kiruna": {
+"make": "station",
+"w": 25,
+"d": 10,
+"c": [
+0.3647,
+0.1882,
+0.2196
+],
+"floors": 1,
+"roof": 1.8,
+"stuff": "boards",
+"grand": false,
+"plain": true
+},
+"church": {
+"make": "church",
+"c": [
+0.6039,
+0.6392,
+0.749
+],
+"roof": [
+0.2314,
+0.2902,
+0.4
+]
+},
+"cathedral": {
+"make": "cathedral",
+"c": [
+0.4314,
+0.2824,
+0.3137
+],
+"roof": [
+0.2039,
+0.2824,
+0.4157
+]
+},
+"lighthouse": {
+"make": "lighthouse",
+"c": [
+0.702,
+0.749,
+0.8745
+],
+"band": [
+0.5412,
+0.2275,
+0.2588
+]
+},
+"stockholm": {
+"make": "stockholm",
+"c": [
+0.4275,
+0.2588,
+0.251
+],
+"roof": [
+0.4353,
+0.5765,
+0.6275
+],
+"gold": [
+0.7882,
+0.6353,
+0.3529
+],
+"walls": [
+[
+0.3451,
+0.3098,
+0.3176
+],
+[
+0.3843,
+0.3294,
+0.3216
+],
+[
+0.3059,
+0.2667,
+0.3137
+],
+[
+0.3569,
+0.3529,
+0.4118
+],
+[
+0.3882,
+0.3529,
+0.3294
+]
+]
+},
+"mine": {
+"make": "mine",
+"c": [
+0.4353,
+0.498,
+0.6824
+]
+},
+"paints": {
+"trim": [
+0.6824,
+0.7255,
+0.8471
+],
+"slate": [
+0.1647,
+0.1882,
+0.2824
+],
+"foot": [
+0.2235,
+0.251,
+0.3686
+],
+"snow": [
+1,
+1,
+1
+],
+"ice": [
+0.6627,
+0.7216,
+0.8745
+],
+"chimney": [
+0.3529,
+0.2392,
+0.2667
+],
+"iron": [
+0.1686,
+0.2,
+0.3137
+],
+"steel": [
+0.3647,
+0.4157,
+0.5804
+],
+"bright": [
+0.5608,
+0.6275,
+0.7843
+],
+"door": [
+0.2039,
+0.3137,
+0.3098
+],
+"wood": [
+0.3608,
+0.2588,
+0.2196
+],
+"concrete": [
+0.3529,
+0.3922,
+0.5176
+],
+"glow": [
+1.0,
+0.8118,
+0.4863
+],
+"copper": [
+0.3725,
+0.5647,
+0.5176
+],
+"dark": [
+0.0706,
+0.0863,
+0.1647
+],
+"red": [
+0.4549,
+0.1569,
+0.1804
+],
+"low": [
+0.2902,
+0.1098,
+0.149
+],
+"gold": [
+0.851,
+0.698,
+0.4157
+],
+"cream": [
+0.8471,
+0.7765,
+0.6431
+],
+"under": [
+0.102,
+0.1216,
+0.1882
+],
+"grey": [
+0.2235,
+0.2549,
+0.3647
+],
+"wheel": [
+0.2941,
+0.3333,
+0.4353
+],
+"tyre": [
+0.5451,
+0.5922,
+0.7137
+],
+"lens": [
+1.0,
+0.9686,
+0.8667
+],
+"tail": [
+1.0,
+0.2902,
+0.2039
+],
+"roof": [
+0.2118,
+0.2392,
+0.3451
+],
+"rubber": [
+0.1686,
+0.1961,
+0.3137
+]
+}
 }
 }

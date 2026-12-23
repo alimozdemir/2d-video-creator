@@ -48,8 +48,10 @@ export function pack(out: Float32Array, o: number, i: Thing, X: number, extra: n
 }
 
 type Piece = [string, ...number[]];
+/** A solid body (fine detail): its name, where it stands, how large, whether it looks at the line from the left (1) or the right (-1). */
+export interface Stand { name: string; X: number; Y: number; up: number; size: number; side: number; own: number; shade: number }
 
-export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: Record<string, Piece[]>, track: (t: number) => { X: number; Y: number; up: number; toX: number; toY: number }) {
+export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: Record<string, Piece[]>, track: (t: number) => { X: number; Y: number; up: number; toX: number; toY: number }, bodies = new Set<string>()) {
   const seed = j.seed, groups = new Map<string, Drawing[]>();
   for (const s of Object.values(art)) groups.set(s.group, [...(groups.get(s.group) ?? []), s]);
   const some = (g: string, r: number): Drawing => { const l = groups.get(g)!; return l[Math.floor(r * l.length * 0.99999)]; }, named = (n: string) => art[n] ?? (() => { throw new Error(`there is no drawing "${n}"`); })();
@@ -125,7 +127,9 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
     if (pool) out.push({ X, Y, up: (Math.abs(Y) < 6.4 && Y < EDGE && Math.abs(X - near(X).x) < HALF ? HIGH - 0.10 : height(X, Y)) + 0.12, U: [pool * 4.4, 0, 0], V: [0, pool * 4.4, 0], at: [0.5, 0.5], kind: KIND.pool, hold: HOLD.fixed, reach: REACH.near, tint: color.map((c) => c * power * 0.62) as Rgb });
   };
   /** A building made of flat drawings, its front to the line. */
+  const standing = new WeakMap<Thing[], Stand[]>();
   const build = (out: Thing[], name: string, X: number, Y: number, k: number, up = height(X, Y) - 0.15, turn = 1) => {
+    if (j.detail === 'fine') { const l = standing.get(out) ?? []; standing.set(out, l); l.push({ name, X, Y, up, size: k, side: Math.sign(Y) || 1, own: hash(Math.round(X), Math.round(Y), seed, 301), shade: 0.92 + 0.14 * hash(Math.round(X), Math.round(Y), seed, 300) }); return; }
     const side = Math.sign(Y) || 1, shade = 0.86 + 0.16 * hash(Math.round(X), Math.round(Y), seed, 300), w = (x: number, y: number, z: number): V3 => [x * side * k * turn, z * side * k, y * k];
     for (const [n, cx, cy, cz, ux, uy, uz, vx, vy, vz] of solids[name] as [string, ...number[]][]) { const c = w(cx, cy, cz); out.push({ X: X + c[0], Y: Y + c[1], up: up + c[2], U: w(ux, uy, uz), V: w(vx, vy, vz), at: [0.5, 0.5], s: named(n), kind: KIND.cut, hold: HOLD.fixed, reach: REACH.near, tint: [shade, shade, shade] }); }
     // seen from far away its windows are one small light
@@ -147,7 +151,7 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
     return out;
   });
 
-  const streets = new Stretch<Thing[]>(34, 200, (k) => {
+  const streets = new Stretch<Thing[]>(34, 420, (k) => {
     const out: Thing[] = [], X0 = k * 34, v = town(X0 + 17); if (v < 0.05) return out;
     for (const side of [1, -1]) {
       const r = (n: number) => hash(k, side, seed, 61, n), first = side > 0 ? by(X0) : 62;
@@ -190,7 +194,7 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
   const large: Thing[] = [];
   for (const m of marks) {
     const s = named(m.sprite), k = m.height ? m.height / s.high : 1;
-    if (solids[m.sprite]) { const parts: Thing[] = []; build(parts, m.sprite, m.X, m.z, k); large.push(...parts.map((p) => (p.kind === KIND.glow ? p : { ...p, reach: REACH.always }))); }
+    if (solids[m.sprite] || (j.detail === 'fine' && bodies.has(m.sprite))) { const parts: Thing[] = []; build(parts, m.sprite, m.X, m.z, k); standing.set(large, [...(standing.get(large) ?? []), ...(standing.get(parts) ?? [])]); large.push(...parts.map((p) => (p.kind === KIND.glow ? p : { ...p, reach: REACH.always }))); }
     else push(large, m.X, m.z, s, k, { up: m.lift ?? height(m.X, m.z) - 0.5, hold: s.group === 'pano' ? HOLD.fixed : HOLD.turned, reach: REACH.always });
   }
   for (const [k, c] of crossings.entries()) {
@@ -198,7 +202,7 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
     if (c.car) { put('car-front', c.X + 1.4, k % 2 ? 17 : -13, { up: -0.3, hold: HOLD.fixed }); for (const q of [-0.6, 0.6]) lamp(places, c.X + 1.4 + q, k % 2 ? 16.9 : -12.9, 0.42, COOL, 0.6, q > 0 ? 4 : 0); }
     for (const Y of [19, -24, 60, -70]) { put('lamp', c.X - 7, Y, { size: 1.15 }); lamp(places, c.X - 7, Y, height(c.X - 7, Y) + 5.25, WARM, 0.8, 11, { reach: REACH.always }); }
   }
-  for (const b of spans) for (let X = b.X - b.half; X < b.X + b.half; X += 10) {
+  if (j.detail !== 'fine') for (const b of spans) for (let X = b.X - b.half; X < b.X + b.half; X += 10) {
     const part = (s: Drawing, q: number): Drawing => ({ ...s, x: s.x + (s.w * q) / 4, w: s.w / 4 }), q = Math.round((X - b.X + b.half) / 10) % 4;
     for (const Y of second(X) ? [0, 4.6] : [0]) large.push({ X: X + 5, Y, up: -0.10, U: [10.04, 0, 0], V: [0, 4.8, 0], at: [0.5, 0.5], s: part(art.deck, q), kind: KIND.cut, hold: HOLD.fixed, reach: REACH.always, tint: [0.95, 0.95, 0.98] });
     for (const Y of [-2.4, second(X) ? 7 : 2.4]) large.push({ X: X + 5, Y, up: -0.12 - 19.4, U: [10.04, 0, 0], V: [0, 0, 20], s: part(art.span, q), kind: KIND.cut, hold: HOLD.fixed, reach: REACH.always, tint: [0.95, 0.95, 0.98] });
@@ -240,7 +244,7 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
   /** Groups of trees between X0 and X0 + WIDE, and lights far from the line. */
   function far_(k: number): Thing[] {
     const out: Thing[] = [], X0 = k * WIDE; for (const p of large) if (p.X >= X0 && p.X < X0 + WIDE) out.push(p);
-    for (const side of [1, -1]) for (let y = 24, row = 0; y < 2700; row++) {
+    for (const side of [1, -1]) for (let y = 24, row = 0; y < (j.detail === 'fine' ? FLOOR : 2700); row++) {
       const step = y < SINGLE ? 24 : 26 + (y - SINGLE) * 0.022, n = Math.round(WIDE / (step * 1.1));
       for (let i = 0; i < n; i++) {
         const r = (m: number) => hash(k, i, row * side, seed, 41, m), X = X0 + ((i + 0.1 + 0.8 * r(0)) * WIDE) / n, Y = side * (y + step * 1.9 * (r(1) - 0.2)), l = land(X), hill = y > FLOOR;
@@ -256,16 +260,23 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
     return out;
   }
 
+  const houses = new Stretch<Stand[]>(260, 60, (k) => homes.get(k).map((h) => { const l: Thing[] = []; build(l, h.name, h.X, h.Y, 1); return standing.get(l)![0]; }));
   const flat = [KIND.glow, KIND.pool, KIND.shade, KIND.soft] as number[];
   const packed = (things: Thing[], length: number) => { const make = (l: Thing[]) => { const a = new Float32Array(l.length * PER); l.forEach((i, n) => { const K = Math.floor(i.X / length); pack(a, n * PER, i, i.X - K * length, K * (length / TILE)); }); return a; }; return { solid: make(things.filter((i) => !flat.includes(i.kind))), soft: make(things.filter((i) => flat.includes(i.kind)).sort((a, b) => b.kind - a.kind)) }; };
   return {
-    height, water: wet, town, clocks, boards, second, solids,
+    /** Every solid body between two places along the line; what is large is always among them. */
+    *stands(a: number, b: number): Generator<Stand> { for (const l of houses.between(a, b)) yield* l; for (const l of streets.between(a, b)) yield* standing.get(l) ?? []; for (const p of standing.get(places) ?? []) if (p.X > a - 60 && p.X < b + 60) yield p; yield* standing.get(large) ?? []; },
+    /** Every lamp that hangs on a post near a place. */
+    lights(X: number, far: number) { return places.filter((p) => p.kind === KIND.glow && Math.abs(p.X - X) < far && p.tint[0] > 0.6 && p.tint[2] < 0.6); },
+    spans, height, water: wet, town, clocks, boards, second, solids,
     platform: (X: number, Y: number) => Math.abs(X - near(X).x) < HALF && Y <= EDGE + 0.01 && Y >= BACK - 0.01,
     near: (k: number) => packed(near_(k), TILE), far: (k: number) => packed(far_(k), WIDE),
     /** How far the things of a far tile reach over its ends. */
     over(k: number) { let o = 0; for (const p of large) if (Math.floor(p.X / WIDE) === k) o = Math.max(o, Math.hypot(p.U[0], p.U[1]) / 2); return o; },
     /** What the shaders ask about a place on the line: how high the mountains are, how sharp, how much town, where its street runs. */
     about(X: number): [number, number, number, number] { const l = land(X), h = l.hills as Record<string, number>, sum = (h.wood ?? 0) + (h.fell ?? 0) + (h.peak ?? 0) || 1; return [980 * l.height, clamp((h.fell ?? 0) / sum * 0.55 + (h.peak ?? 0) / sum), town(X), by(X) - 9]; },
+    /** The same for mountains that are worked out finely, with how tall trees grow and the shares of each kind, added up: spruce, taiga, pine, birch. */
+    nature(X: number): [[number, number, number, number], [number, number, number, number]] { const l = land(X), [amp, craggy] = this.about(X), w = ['spruce', 'taiga', 'pine', 'birch'].map((n) => l.trees[n as 'spruce'] ?? 0), sum = w.reduce((a, b) => a + b, 0) || 1; let s = 0; return [[amp, craggy, l.tall, l.forest], w.map((v) => (s += v / sum)) as [number, number, number, number]]; },
     crossing(X: number) { let best = 1e9; for (const c of crossings) if (Math.abs(c.X - X) < Math.abs(best - X)) best = c.X; return best; },
     /** Lamps on the platform near a place, for the people under them. */
     lamps(X: number) { return places.filter((p) => p.kind === KIND.glow && p.Y < 0 && Math.abs(p.X - X) < 60); },

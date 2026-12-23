@@ -60,6 +60,20 @@ cd draw && python3 main.py              # draws svg/ and svg/kit.json again
 
 `SHOTS` in `build-journey.py` names the camera positions (`chase`, `roof`, `high`, `wide`, `front`, `side`, `near`, `over`). Trees keep out of the camera's way by themselves.
 
+### Its solid bodies: `detail: "fine"`
+
+Big things (mountains, houses, stations, bridges, the train) are shapes made in code; people, trees and other small things are drawings. No pictures or 3D models are loaded. Without the field `detail`, everything is drawn on flat cards again, as the flight first looked.
+
+| File in `engine/flight/fine/` | What it makes |
+| --- | --- |
+| `relief.ts` | Mountains: height maps with gullies and ridges worked out on the graphics card, a dense net, moon shadows, rock, snow and forest by steepness and height |
+| `forest.ts` | Trees on the slopes |
+| `clay.ts` | The tool the bodies are built with: walls, boxes, round shapes, sheets, windows, snow |
+| `houses.ts`, `bridges.ts`, `coach.ts` | Houses, stations, churches, lighthouse and mine; bridges; coaches and engine. Each in up to three degrees of detail by distance |
+| `solid.ts`, `town.ts` | Draws the bodies, their lamps and rooms, the moon shadows, and the wind-blown snow |
+
+Measures and colours of the bodies are in `~bodies` of `svg/kit.json`, written by `draw/bodies.py`, which `draw/main.py` runs.
+
 ## The data: `journey.json`
 
 | Field | What it says |

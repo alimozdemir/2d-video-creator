@@ -43,7 +43,7 @@ export function readJourney(name: string): { j: JourneyScene; line: Timeline } {
 function fingerprint(name: string): string {
   const h = createHash('sha256'), add = (dir: string, pick: (f: string) => boolean) => { for (const f of readdirSync(repo(dir)).filter(pick).sort()) h.update(f).update(readFileSync(repo(`${dir}/${f}`))); };
   add('engine/journey', (f) => f.endsWith('.ts')); add(`journeys/${name}`, (f) => f === 'journey.json');
-  if (readJourney(name).j.view) { add('engine/outside', (f) => f.endsWith('.ts')); if (readJourney(name).j.view === 'flight') add('engine/flight', (f) => f.endsWith('.ts')); for (const n of [name, readJourney(name).j.base]) if (n && existsSync(repo(`journeys/${n}/svg`))) add(`journeys/${n}/svg`, () => true); }
+  if (readJourney(name).j.view) { add('engine/outside', (f) => f.endsWith('.ts')); if (readJourney(name).j.view === 'flight') { add('engine/flight', (f) => f.endsWith('.ts')); if (readJourney(name).j.detail) add('engine/flight/fine', (f) => f.endsWith('.ts')); } for (const n of [name, readJourney(name).j.base]) if (n && existsSync(repo(`journeys/${n}/svg`))) add(`journeys/${n}/svg`, () => true); }
   if (existsSync(repo(`journeys/${name}/art`))) add(`journeys/${name}/art`, () => true);
   return h.digest('hex').slice(0, 16);
 }

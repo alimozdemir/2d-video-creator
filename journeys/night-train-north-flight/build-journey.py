@@ -3,7 +3,8 @@ import json, os, random
 HERE = os.path.dirname(os.path.abspath(__file__))
 j = json.load(open(os.path.join(HERE, '../night-train-north-outside/journey.json')))
 j.update(name='night-train-north-flight', title='Night Train North, from the air', view='flight', base='night-train-north-outside', seed=911,
-         idea='The night train from Stockholm to Kiruna with a camera that flies round it: behind the red tail lamps, over the forest, ahead of the headlight, for three hours without a cut or a repeat.')
+         idea='The night train from Stockholm to Kiruna with a camera that flies round it: behind the red tail lamps, over the forest, ahead of the headlight, for three hours without a cut or a repeat. Its mountains are cut by water and ice, and houses, bridges and the train are solid bodies.',
+         detail='fine')
 j.pop('camera')
 r = random.Random(17)
 

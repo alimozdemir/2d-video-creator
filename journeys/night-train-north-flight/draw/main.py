@@ -324,4 +324,5 @@ def line():
 os.makedirs(pen.OUT, exist_ok=True)
 village(); stations(); carriage(); line()
 kit['~solids'] = solids
+import bodies  # windows, lettering and the measures of the solid bodies
 pen.write_kit()

@@ -129,6 +129,8 @@ export interface JourneyScene {
   camera?: CameraKey[];
   /** Another ride whose drawings (svg/) serve here too; those of its own come first. */
   base?: string;
+  /** 'fine': mountains cut by water, and houses, bridges and the train as solid bodies (engine/flight/fine). */
+  detail?: 'fine';
   seasons?: Season[];
   /** The carriages behind the engine, by the names of their drawings. */
   consist?: string[];

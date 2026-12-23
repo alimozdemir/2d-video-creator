@@ -3,14 +3,14 @@ import { dither } from '../../fx/shared.ts';
 import { FOLLOW, NODE } from './path.ts';
 import { FLOOR, NEAR, SINGLE, TILE } from './world.ts';
 
-const f = (x: number) => (Number.isInteger(x) ? `${x}.0` : String(x));
-const noise = `
+export const f = (x: number) => (Number.isInteger(x) ? `${x}.0` : String(x));
+export const noise = `
   float h21(vec2 p) { uvec2 q = uvec2(ivec2(p) + 1048576); uint n = q.x * 1597334677u ^ q.y * 3812015801u; n = (n ^ (n >> 15)) * 2246822519u; n ^= n >> 13; return float(n & 0xffffffu) / 16777215.0; }
   float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
   float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 17.3; a *= 0.5; } return s; }`;
 
 /** How the line bends (first row), and what the land is like along it (second row), around the camera. */
-const bent = `
+export const bent = `
   uniform sampler2D curve; uniform vec3 mine; // the camera: how far it is past its node of the curve, its tile of the line, and how far it is into that
   vec4 row(float dx, int y) { float u = (dx + mine.x) / ${f(NODE)} + 1536.0; int i = int(clamp(floor(u), 0.0, 3070.0)); return mix(texelFetch(curve, ivec2(i, y), 0), texelFetch(curve, ivec2(i + 1, y), 0), clamp(u - float(i), 0.0, 1.0)); }
   vec2 onMap(vec4 c, float Y) { float near = clamp(Y, -${f(FOLLOW)}, ${f(FOLLOW)}); return c.xy + vec2(-sin(c.z), cos(c.z)) * near + vec2(0.0, Y - near); }`;
@@ -28,7 +28,7 @@ const mountains = `
   }`;
 
 /** The colour of the air in a direction: the sky without what hangs in it. Far land fades into it. */
-const air = `
+export const air = `
   uniform vec3 low; uniform vec3 high; uniform vec3 moon; uniform vec3 moonTone; uniform vec3 cityGlow; uniform vec4 blush; uniform vec3 auroraTone;
   vec3 airOf(vec3 d) { float e = max(d.z, 0.0), m = max(dot(d, moon), 0.0); vec3 c = mix(low, high, pow(clamp(e / 0.70, 0.0, 1.0), 0.58)); c += moonTone * (0.16 * pow(m, 7.0) + 0.20 * pow(m, 60.0)) * (0.5 + 0.5 * exp(-e * 3.0)); c += cityGlow * exp(-e * 7.0) + auroraTone * 0.10 * exp(-e * 2.5);
     c += blush.rgb * exp(-e * 6.5) * (0.35 + 0.65 * smoothstep(-0.4, 1.0, dot(normalize(d.xy + 1e-5), vec2(cos(blush.w), sin(blush.w))))); return c; }`;
@@ -75,7 +75,7 @@ export const skyFragment = `${ray}
   }`;
 
 /** What falls on the land from lamps and train: `d` along the line ahead of the camera, `Y` beside it. */
-const fromTrain = `
+export const fromTrain = `
   uniform vec4 train; // the nose, m along the line from the camera; the train's length; how bright its windows are; its headlight
   uniform sampler2D windows;
   float shine(float u, float wide) { float lod = max(0.0, log2(wide * 1024.0 / train.y) - 1.0), s = 0.0; for (int i = 0; i < 5; i++) { float k = float(i) / 4.0 - 0.5; s += textureLod(windows, vec2((u + k * wide) / train.y, 0.5), lod).r * (1.0 - abs(k)); } return s / 3.5; }
