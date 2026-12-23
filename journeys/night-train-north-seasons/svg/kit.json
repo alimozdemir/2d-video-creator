@@ -1,0 +1,571 @@
+{
+"tuft-0": {
+"w": 1.5,
+"h": 0.95,
+"ppm": 90,
+"group": "tuft"
+},
+"tuft-1": {
+"w": 1.5,
+"h": 0.95,
+"ppm": 90,
+"group": "tuft"
+},
+"tuft-2": {
+"w": 1.5,
+"h": 0.95,
+"ppm": 90,
+"group": "tuft"
+},
+"tuft-3": {
+"w": 1.5,
+"h": 0.95,
+"ppm": 90,
+"group": "tuft"
+},
+"flower-0": {
+"w": 1.3,
+"h": 1.1,
+"ppm": 90,
+"group": "flower"
+},
+"flower-1": {
+"w": 1.3,
+"h": 1.1,
+"ppm": 90,
+"group": "flower"
+},
+"flower-2": {
+"w": 1.3,
+"h": 1.1,
+"ppm": 90,
+"group": "flower"
+},
+"flower-3": {
+"w": 1.3,
+"h": 1.1,
+"ppm": 90,
+"group": "flower"
+},
+"flower-4": {
+"w": 1.3,
+"h": 1.1,
+"ppm": 90,
+"group": "flower"
+},
+"leaves-0": {
+"w": 8.82,
+"h": 9,
+"ppm": 46,
+"group": "leaves"
+},
+"leaves-1": {
+"w": 9.8,
+"h": 10,
+"ppm": 46,
+"group": "leaves"
+},
+"leaves-2": {
+"w": 10.78,
+"h": 11,
+"ppm": 46,
+"group": "leaves"
+},
+"leaves-3": {
+"w": 8.82,
+"h": 9,
+"ppm": 46,
+"group": "leaves"
+},
+"leaves-4": {
+"w": 9.8,
+"h": 10,
+"ppm": 46,
+"group": "leaves"
+},
+"grove-0": {
+"w": 64,
+"h": 20,
+"ppm": 28,
+"group": "grove"
+},
+"grove-1": {
+"w": 64,
+"h": 20,
+"ppm": 28,
+"group": "grove"
+},
+"grove-2": {
+"w": 64,
+"h": 20,
+"ppm": 28,
+"group": "grove"
+},
+"grove-3": {
+"w": 64,
+"h": 20,
+"ppm": 28,
+"group": "grove"
+},
+"cottage-0-bare": {
+"w": 10.4,
+"h": 7.6,
+"ppm": 34,
+"group": "bare"
+},
+"cottage-1-bare": {
+"w": 8.2,
+"h": 8.6,
+"ppm": 34,
+"group": "bare"
+},
+"cottage-2-bare": {
+"w": 12.9,
+"h": 10.0,
+"ppm": 34,
+"group": "bare"
+},
+"cottage-3-bare": {
+"w": 9.8,
+"h": 10.2,
+"ppm": 34,
+"group": "bare"
+},
+"cottage-4-bare": {
+"w": 9.0,
+"h": 10.8,
+"ppm": 34,
+"group": "bare"
+},
+"cottage-5-bare": {
+"w": 11.4,
+"h": 8.1,
+"ppm": 34,
+"group": "bare"
+},
+"cottage-6-bare": {
+"w": 7.0,
+"h": 7.0,
+"ppm": 34,
+"group": "bare"
+},
+"barn-0-bare": {
+"w": 16.4,
+"h": 9.1,
+"ppm": 30,
+"group": "bare"
+},
+"barn-1-bare": {
+"w": 10.4,
+"h": 7.1,
+"ppm": 30,
+"group": "bare"
+},
+"block-0-bare": {
+"w": 26.8,
+"h": 14.0,
+"ppm": 24,
+"group": "bare"
+},
+"block-1-bare": {
+"w": 20.8,
+"h": 19.8,
+"ppm": 24,
+"group": "bare"
+},
+"block-2-bare": {
+"w": 34.8,
+"h": 11.1,
+"ppm": 24,
+"group": "bare"
+},
+"block-3-bare": {
+"w": 16.8,
+"h": 25.6,
+"ppm": 24,
+"group": "bare"
+},
+"block-4-bare": {
+"w": 24.8,
+"h": 16.9,
+"ppm": 24,
+"group": "bare"
+},
+"block-5-bare": {
+"w": 30.8,
+"h": 14.0,
+"ppm": 24,
+"group": "bare"
+},
+"station-stockholm-bare": {
+"w": 46.4,
+"h": 20.2,
+"ppm": 34,
+"group": "bare"
+},
+"station-a-bare": {
+"w": 29.4,
+"h": 16.2,
+"ppm": 34,
+"group": "bare"
+},
+"station-b-bare": {
+"w": 27.4,
+"h": 16.2,
+"ppm": 34,
+"group": "bare"
+},
+"station-c-bare": {
+"w": 21.4,
+"h": 15.6,
+"ppm": 34,
+"group": "bare"
+},
+"station-d-bare": {
+"w": 23.4,
+"h": 16.2,
+"ppm": 34,
+"group": "bare"
+},
+"station-e-bare": {
+"w": 16.4,
+"h": 12.0,
+"ppm": 34,
+"group": "bare"
+},
+"station-f-bare": {
+"w": 18.4,
+"h": 12.0,
+"ppm": 34,
+"group": "bare"
+},
+"station-g-bare": {
+"w": 23.4,
+"h": 16.2,
+"ppm": 34,
+"group": "bare"
+},
+"station-kiruna-bare": {
+"w": 26.4,
+"h": 8.0,
+"ppm": 34,
+"group": "bare"
+},
+"lighthouse-bare": {
+"w": 16,
+"h": 19,
+"ppm": 30,
+"group": "bare"
+},
+"boathouse-bare": {
+"w": 7.4,
+"h": 7.0,
+"ppm": 34,
+"group": "bare"
+},
+"church-bare": {
+"w": 27,
+"h": 34,
+"ppm": 22,
+"group": "bare"
+},
+"cathedral-bare": {
+"w": 74,
+"h": 78,
+"ppm": 9,
+"group": "bare"
+},
+"stockholm-bare": {
+"w": 330,
+"h": 112,
+"ppm": 6,
+"group": "bare"
+},
+"coach-seats-bare": {
+"w": 26.0,
+"h": 4.95,
+"ppm": 64,
+"group": "bare",
+"windows": [
+[
+3.1,
+1.95,
+1.42,
+1.02
+],
+[
+5.15,
+1.95,
+1.42,
+1.02
+],
+[
+7.2,
+1.95,
+1.42,
+1.02
+],
+[
+9.25,
+1.95,
+1.42,
+1.02
+],
+[
+11.3,
+1.95,
+1.42,
+1.02
+],
+[
+13.35,
+1.95,
+1.42,
+1.02
+],
+[
+15.4,
+1.95,
+1.42,
+1.02
+],
+[
+17.45,
+1.95,
+1.42,
+1.02
+],
+[
+19.5,
+1.95,
+1.42,
+1.02
+],
+[
+21.55,
+1.95,
+1.42,
+1.02
+]
+],
+"doors": [
+1.15,
+23.900000000000002
+],
+"long": 26.0
+},
+"coach-sleep-bare": {
+"w": 26.0,
+"h": 4.95,
+"ppm": 64,
+"group": "bare",
+"windows": [
+[
+3.35,
+2.0,
+1.12,
+0.95
+],
+[
+5.53,
+2.0,
+1.12,
+0.95
+],
+[
+7.71,
+2.0,
+1.12,
+0.95
+],
+[
+9.89,
+2.0,
+1.12,
+0.95
+],
+[
+12.07,
+2.0,
+1.12,
+0.95
+],
+[
+14.25,
+2.0,
+1.12,
+0.95
+],
+[
+16.43,
+2.0,
+1.12,
+0.95
+],
+[
+18.61,
+2.0,
+1.12,
+0.95
+],
+[
+20.79,
+2.0,
+1.12,
+0.95
+]
+],
+"doors": [
+1.15,
+23.900000000000002
+],
+"long": 26.0
+},
+"coach-bistro-bare": {
+"w": 26.0,
+"h": 4.95,
+"ppm": 64,
+"group": "bare",
+"windows": [
+[
+3.1,
+2.0,
+1.0,
+0.95
+],
+[
+5.2,
+1.85,
+2.35,
+1.18
+],
+[
+8.15,
+1.85,
+2.35,
+1.18
+],
+[
+11.1,
+1.85,
+2.35,
+1.18
+],
+[
+14.05,
+1.85,
+2.35,
+1.18
+],
+[
+17.0,
+1.85,
+2.35,
+1.18
+],
+[
+19.95,
+1.85,
+2.35,
+1.18
+]
+],
+"doors": [
+1.15,
+23.900000000000002
+],
+"long": 26.0
+},
+"coach-luggage-bare": {
+"w": 26.0,
+"h": 4.95,
+"ppm": 64,
+"group": "bare",
+"windows": [
+[
+3.6,
+2.2,
+0.9,
+0.7
+],
+[
+21.4,
+2.2,
+0.9,
+0.7
+]
+],
+"doors": [
+1.15,
+23.900000000000002
+],
+"long": 26.0
+},
+"engine-bare": {
+"w": 16.0,
+"h": 4.7,
+"ppm": 64,
+"group": "bare",
+"long": 16.0
+},
+"mast-bare": {
+"w": 2.4,
+"h": 8.2,
+"ppm": 40,
+"group": "bare"
+},
+"lamp-bare": {
+"w": 1.6,
+"h": 5.4,
+"ppm": 60,
+"group": "bare"
+},
+"sign-bare": {
+"w": 5.2,
+"h": 3.1,
+"ppm": 60,
+"group": "bare"
+},
+"bench-bare": {
+"w": 2.2,
+"h": 1.2,
+"ppm": 60,
+"group": "bare"
+},
+"shelter-bare": {
+"w": 5.4,
+"h": 3.3,
+"ppm": 50,
+"group": "bare"
+},
+"clock-bare": {
+"w": 1.3,
+"h": 3.9,
+"ppm": 60,
+"group": "bare"
+},
+"signal-bare": {
+"w": 1.0,
+"h": 4.6,
+"ppm": 50,
+"group": "bare"
+},
+"fence-bare": {
+"w": 9,
+"h": 1.6,
+"ppm": 40,
+"group": "bare"
+},
+"car-bare": {
+"w": 5.2,
+"h": 2.1,
+"ppm": 50,
+"group": "bare"
+},
+"span-bare": {
+"w": 40,
+"h": 20,
+"ppm": 34,
+"group": "bare"
+}
+}

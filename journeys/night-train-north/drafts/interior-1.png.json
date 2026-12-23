@@ -1,0 +1,13 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-23T10:12:54.493Z",
+  "prompt": "Image 1 shows only the painting style, light and materials to match: painterly realism, visible soft brushwork, warm varnished wood, brass, dark red velvet. Paint a new scene in that style: the EMPTY lounge carriage of a classic night train, seen straight on from the side like a theatre set: the camera looks perpendicular at the long side wall of the carriage, no perspective convergence, all horizontals level, all verticals vertical.\nIn the wall, from left to right: one very large wide panoramic window with a slim brass-edged wooden frame and rounded corners, filling the left two thirds of the picture, its top near the top of the picture and its lower sill low, near the height of a seat; then a slim wooden post; then, at the right, the carriage's entrance door to the outside, closed, a tall narrow wooden door with a large glass pane and a brass handle, reaching down to the floor; then a narrow strip of wall with a folded luggage rack.\nIn front of the window stand four low-backed dark red velvet lounge armchairs in side profile, in two pairs, each pair facing each other over a small wooden table with a small warm brass table lamp with a cream shade: chair facing right, table, chair facing left, then again chair facing right, table, chair facing left. The chair backs are low, only reaching the lower quarter of the window, so nearly the whole window is free. Nobody is in the carriage, all seats are empty.\nAlong the very bottom edge of the picture, in front, runs the dark polished edge of the viewer's own wooden table with a steaming cocoa mug and a small brass candle lantern at the left and a closed book.\nLow cozy night lighting: only the small table lamps and one small brass wall lamp by the door glow, corners are dark. Through the window and the door glass: a snowy spruce forest at blue moonlit night. No people, no text, no fairy lights.",
+  "refs": [
+    "../../../plates/night-train-3/painting-2k.png"
+  ],
+  "aspect": "16:9",
+  "resolution": "1K",
+  "quality": "low",
+  "raw": "gen/interior-1.png",
+  "cost": 0.01125
+}

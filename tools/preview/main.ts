@@ -1,6 +1,10 @@
 import { loadScene, type LoadedScene } from '../../engine/scene.ts';
 import { loadPlate } from '../../engine/plate/load.ts';
 import type { PlateScene } from '../../engine/plate/types.ts';
+import { journeyShell, loadJourney, type LoadedJourney } from '../../engine/journey/load.ts';
+import type { JourneyScene } from '../../engine/journey/types.ts';
+import { loadOutside } from '../../engine/outside/load.ts';
+import { loadFlight } from '../../engine/flight/load.ts';
 import type { SceneConfig } from '../../engine/types.ts';
 import { compose } from '../../scenario/compose.ts';
 import type { Scenario } from '../../scenario/schema.ts';
@@ -12,6 +16,7 @@ import { artNames, artStyles, type ArtName } from '../../styles/art.ts';
 import { findPops } from './pops.ts';
 import { checkSeam, type Finding } from './seam.ts';
 import { capture } from './capture.ts';
+import { drawAsked } from './frames.ts';
 import { soundOf } from '../../audio/index.ts';
 
 declare global {
@@ -32,7 +37,11 @@ const plateFiles = import.meta.glob<{ default: PlateScene }>('../../plates/*/pla
 const plateImages = import.meta.glob<string>('../../plates/*/*.{webp,png,jpg,jpeg,bin}', { eager: true, query: '?url', import: 'default' });
 const plates = new Map(Object.entries(plateFiles).map(([path, f]) => [f.default.name, { plate: f.default, folder: path.slice(0, path.lastIndexOf('/') + 1) }]));
 const plateShell = (p: PlateScene): SceneConfig => ({ name: p.name, style: '2d', type: p.type, filter: p.filter, loopSeconds: p.loopSeconds, size: p.size, camera: { width: p.frame.width, drift: { x: 0, y: 0, cyclesX: 1, cyclesY: 1 } }, layers: [], placements: [], fx: [] });
-const scenes = [...written, ...Object.values(scenarios).map((f) => compose(f.default).scene), ...[...plates.values()].map(({ plate }) => plateShell(plate))];
+// long rides that never repeat, see docs/JOURNEYS.md
+const journeyFiles = import.meta.glob<{ default: JourneyScene }>('../../journeys/*/journey.json', { eager: true });
+const journeyArt = import.meta.glob<string>(['../../journeys/*/art/*.webp', '../../journeys/*/art/*.json', '../../journeys/*/svg/*.svg', '../../journeys/*/svg/*.json'], { eager: true, query: '?url', import: 'default' });
+const journeys = new Map(Object.entries(journeyFiles).map(([path, f]) => [f.default.name, { journey: f.default, folder: path.slice(0, path.lastIndexOf('/') + 1) }]));
+const scenes = [...written, ...Object.values(scenarios).map((f) => compose(f.default).scene), ...[...plates.values()].map(({ plate }) => plateShell(plate)), ...[...journeys.values()].map(({ journey }) => journeyShell(journey))];
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const picker = $<HTMLSelectElement>('scene'), peoplePicker = $<HTMLSelectElement>('people'), themePicker = $<HTMLSelectElement>('theme'), filterPicker = $<HTMLSelectElement>('filter'), artPicker = $<HTMLSelectElement>('art'), slider = $<HTMLInputElement>('time'), play = $<HTMLButtonElement>('play'), message = $('message');
 const query = new URLSearchParams(location.search);
@@ -46,10 +55,24 @@ if (query.has('hold')) { const frame = document.createElement('iframe'); frame.s
 function show(t: number) {
   if (!current) return;
   const loop = current.config.loopSeconds;
-  time = ((t % loop) + loop) % loop;
+  // a journey has an end; everything else goes round
+  time = journeys.has(current.config.name) ? Math.min(loop, Math.max(0, t)) : ((t % loop) + loop) % loop;
   current.renderFrame(time);
   slider.value = String(time);
-  $('clock').textContent = `${time.toFixed(2)} s`;
+  const line = (current as Partial<LoadedJourney>).line;
+  $('clock').textContent = line ? `${clockOf(time)}, ${dayTime(line.clock(time))}, ${line.speed(time).toFixed(0)} m/s` : `${time.toFixed(2)} s`;
+}
+
+const two = (x: number) => String(Math.floor(x)).padStart(2, '0');
+const clockOf = (t: number) => `${Math.floor(t / 3600)}:${two((t / 60) % 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`, dayTime = (m: number) => `${two((m / 60) % 24)}:${two(m % 60)}`;
+/** The stops of a journey, to go straight to an arrival. */
+function stopsOf(loaded: LoadedScene) {
+  const line = (loaded as Partial<LoadedJourney>).line, journey = journeys.get(loaded.config.name)?.journey, menu = $<HTMLSelectElement>('stops');
+  (menu.parentElement as HTMLElement).hidden = !line;
+  for (const id of ['seam', 'pops', 'jump']) $(id).hidden = !!line;
+  if (!line || !journey) return;
+  menu.replaceChildren(new Option('go to a stop', ''), ...journey.stops.flatMap((s, i) => [new Option(`${s.name}${i ? ', arriving' : ''}`, String(Math.max(0, line.stops[i].arrive - (i ? 20 : 0)))), ...(i < journey.stops.length - 1 ? [new Option(`${s.name}, leaving`, String(line.stops[i].depart - 20))] : [])]), ...journey.landmarks.map((m) => new Option(`near ${m.sprite}`, String(Math.max(0, line.time(m.at) - 8)))));
+  menu.onchange = () => { if (menu.value) show(Number(menu.value)); };
 }
 
 // Looking closer changes the camera only, never the scene.
@@ -92,10 +115,12 @@ async function open(source: SceneConfig) {
   canvas.id = 'canvas';
   $('canvas').replaceWith(canvas);
   try {
-    const painted = plates.get(config.name), options = { pixelRatio: Number(query.get('scale') ?? 1), detail };
+    const painted = plates.get(config.name), ride = journeys.get(config.name), options = { pixelRatio: Number(query.get('scale') ?? 1), detail };
     // for npm run paint: every placement that wants a painting is sent to the tool
     const onPaint = query.has('collect') ? async (request: object) => { await fetch('/__paint', { method: 'POST', body: JSON.stringify(request) }); } : undefined;
-    const loaded = painted
+    const loaded: LoadedScene = ride
+      ? await (ride.journey.view === 'flight' ? loadFlight : ride.journey.view === 'outside' ? loadOutside : loadJourney)(canvas, ride.journey, { pixelRatio: options.pixelRatio, ...drawingsOf(ride) })
+      : painted
       ? await loadPlate(canvas, { ...painted.plate, filter: config.filter }, { ...options, url: (file) => plateImages[painted.folder + file] ?? fail(`${config.name}: there is no file ${file} next to plate.json`) })
       : await loadScene(canvas, config, { ...options, onPaint });
     if (!query.has('render')) canvas.style.cssText = `aspect-ratio:${config.size.width}/${config.size.height}`;
@@ -107,6 +132,7 @@ async function open(source: SceneConfig) {
     window.renderFrame = loaded.renderFrame;
     slider.max = String(config.loopSeconds);
     $('report').replaceChildren();
+    stopsOf(loaded);
     $('layers').replaceChildren($('layers').querySelector('legend')!, ...loaded.config.layers.map((layer) => {
       const label = document.createElement('label'), box = document.createElement('input');
       box.type = 'checkbox';
@@ -121,6 +147,8 @@ async function open(source: SceneConfig) {
     if (query.has('hold')) void fetch('/__release');
     // for npm run look --motion: check everything and leave the result in the page
     if (query.has('motion')) list([...checkSeam(loaded, canvas), ...await findPops(loaded, canvas, () => {})]);
+    // for npm run journey: draw the moments the command asks for
+    if (query.has('frames')) await drawAsked(loaded, canvas);
     // for npm run export: draw every frame and send it to the command
     if (query.has('capture')) await capture(loaded, canvas, query);
   } catch (e) {
@@ -130,6 +158,11 @@ async function open(source: SceneConfig) {
   }
 }
 
+/** A ride's own files, and those of the ride it borrows from. */
+function drawingsOf({ journey, folder }: { journey: JourneyScene; folder: string }) {
+  const folders = [folder, ...(journey.base ? [folder.replace(/[^/]+\/$/, `${journey.base}/`)] : [])], find = (file: string) => folders.map((f) => journeyArt[f + file]).find(Boolean);
+  return { url: (file: string) => find(file) ?? fail(`${journey.name}: there is no file ${file}`), painted: (name: string) => find(`art/${name}.webp`), kits: [...folders].reverse().map((f) => journeyArt[`${f}svg/kit.json`]).filter(Boolean) };
+}
 function fail(message: string): never { throw new Error(message); }
 
 // Playback only moves the time slider. Scenes never see a clock.

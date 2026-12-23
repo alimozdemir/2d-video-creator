@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360.0 64.0" width="360" height="64"><rect x="8.0" y="12.8" width="5.6" height="51.2" fill="#4b4560"/>
+<path d="M5.6 12.8 C4.7 11.6 9.1 5.6 10.8 5.6 C12.5 5.6 16.9 11.6 16.0 12.8 C15.1 14.0 6.5 14.0 5.6 12.8 Z" fill="#cbd7f0"/>
+<rect x="92.0" y="12.6" width="5.6" height="51.4" fill="#4b4560"/>
+<path d="M89.6 12.8 C88.7 11.6 93.1 5.6 94.8 5.6 C96.5 5.6 100.9 11.6 100.0 12.8 C99.1 14.0 90.5 14.0 89.6 12.8 Z" fill="#cbd7f0"/>
+<rect x="176.0" y="13.8" width="5.6" height="50.2" fill="#4b4560"/>
+<path d="M173.6 12.8 C172.7 11.6 177.1 5.6 178.8 5.6 C180.5 5.6 184.9 11.6 184.0 12.8 C183.1 14.0 174.5 14.0 173.6 12.8 Z" fill="#cbd7f0"/>
+<rect x="260.0" y="12.2" width="5.6" height="51.8" fill="#4b4560"/>
+<path d="M257.6 12.8 C256.7 11.6 261.1 5.6 262.8 5.6 C264.5 5.6 268.9 11.6 268.0 12.8 C267.1 14.0 258.5 14.0 257.6 12.8 Z" fill="#cbd7f0"/>
+<rect x="344.0" y="13.4" width="5.6" height="50.6" fill="#4b4560"/>
+<path d="M341.6 12.8 C340.7 11.6 345.1 5.6 346.8 5.6 C348.5 5.6 352.9 11.6 352.0 12.8 C351.1 14.0 342.5 14.0 341.6 12.8 Z" fill="#cbd7f0"/>
+<path d="M0.0 44.0 L176.0 41.6 L360.0 45.2" fill="none" stroke="#575270" stroke-width="3.60" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0.0 41.6 L176.0 39.2 L360.0 42.8" fill="none" stroke="#9db0da" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0.0 26.0 L176.0 23.6 L360.0 27.2" fill="none" stroke="#575270" stroke-width="3.60" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0.0 23.6 L176.0 21.2 L360.0 24.8" fill="none" stroke="#9db0da" stroke-width="2.00" stroke-linecap="round" stroke-linejoin="round"/></svg>

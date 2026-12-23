@@ -16,6 +16,7 @@ import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { capture, ffmpeg, ffprobe, output, run, type Captured } from '../export/capture.ts';
+import { film, pieces } from '../journey/film.ts';
 import { titlesAss } from './ass.ts';
 import { Mix, type Track } from './config.ts';
 import { audioFiles, byNumber, clock, parseName, plan, tracklist, type Song, type Timeline } from './playlist.ts';
@@ -57,8 +58,12 @@ async function newTrack(folder: string, file: string): Promise<Track> {
   return { file, title: parseName(file).title, artist: '', enabled: true, gainDb: 0, seconds: +(await duration(join(folder, file))).toFixed(1) };
 }
 
-/** Where a scene can be: a hand-written scene, a scenario or a painted plate. */
+/** A journey is one long film that is played once, never a loop. */
+const isJourney = (scene: string) => existsSync(repo(`journeys/${scene}/journey.json`));
+
+/** Where a scene can be: a hand-written scene, a scenario, a painted plate or a journey. */
 function sceneExists(scene: string): boolean {
+  if (isJourney(scene)) return true;
   if (existsSync(repo(`scenarios/${scene}.json`)) || existsSync(repo(`plates/${scene}/plate.json`))) return true;
   const walk = (dir: string): boolean => readdirSync(dir, { withFileTypes: true }).some((d) => (d.isDirectory() ? walk(join(dir, d.name)) : d.name === `${scene}.ts`));
   return existsSync(repo('scenes')) && walk(repo('scenes'));
@@ -66,7 +71,7 @@ function sceneExists(scene: string): boolean {
 
 /** Title and idea of a scenario or a painted scene. */
 function sceneText(scene: string): { title?: string; idea?: string } {
-  const file = [`scenarios/${scene}.json`, `plates/${scene}/plate.json`].map(repo).find(existsSync);
+  const file = [`scenarios/${scene}.json`, `plates/${scene}/plate.json`, `journeys/${scene}/journey.json`].map(repo).find(existsSync);
   return file ? JSON.parse(readFileSync(file, 'utf8')) : {};
 }
 
@@ -102,11 +107,13 @@ function printPlan(timeline: Timeline) {
 async function init() {
   const scene = target!, name = args.name ?? `${scene}-music`, path = mixPath(name);
   if (existsSync(path) && !args.force) fail(`${path} exists. --force writes it again from scratch; npm run music -- sync ${name} only updates its songs.`);
-  if (!sceneExists(scene)) console.log(`Note: no scene called ${scene} in scenes/, scenarios/ or plates/.`);
+  if (!sceneExists(scene)) console.log(`Note: no scene called ${scene} in scenes/, scenarios/, plates/ or journeys/.`);
   const folderName = args.folder ?? 'music', folder = resolve(repo('.'), folderName);
   mkdirSync(folder, { recursive: true });
   const tracks = await Promise.all(songsIn(folder).map((f) => newTrack(folder, f)));
-  const mix = Mix.parse({ scene, music: { folder: folderName, seed: randomInt(1, 1_000_000) }, tracks });
+  // songs for a journey last as long as the ride
+  const ride = isJourney(scene) ? { minutes: (JSON.parse(readFileSync(repo(`journeys/${scene}/journey.json`), 'utf8')) as { seconds: number }).seconds / 60, ending: 'cut' as const } : {};
+  const mix = Mix.parse({ scene, music: { folder: folderName, seed: randomInt(1, 1_000_000), ...ride }, tracks });
   mkdirSync(repo('mixes'), { recursive: true });
   const { scene: _, ...rest } = mix;
   writeFileSync(path, `${JSON.stringify({ scene, theme: null, filter: null, people: null, art: null, title: null, ...rest }, null, 2)}\n`);
@@ -124,15 +131,25 @@ async function sync() {
   console.log(`${path}\n  ${fresh.length} new: ${fresh.map((t) => t.file).join(', ') || '-'}\n  ${gone.length} gone: ${gone.join(', ') || '-'}\n  ${tracks.length} songs`);
 }
 
+/** The playlist; over a journey it ends with the ride, however long the mix would like to be. */
+function planFor(mix: Mix, songs: Song[]): Timeline {
+  if (!isJourney(mix.scene)) return plan(mix, songs, minutesOverride);
+  const ride = (JSON.parse(readFileSync(repo(`journeys/${mix.scene}/journey.json`), 'utf8')) as { seconds: number }).seconds / 60, wish = minutesOverride ?? mix.music.minutes ?? ride;
+  if (wish > ride) console.log(`The ride is ${clock(ride * 60, true)} long, so the video ends there.`);
+  return plan(mix, songs, Math.min(wish, ride));
+}
+
 async function showPlan() {
   const { mix } = readMix(mixPath(target!));
   const songs = await songsOf(mix);
   if (!songs.length) fail(`No songs in ${mix.music.folder}/`);
-  printPlan(plan(mix, songs, minutesOverride));
+  printPlan(planFor(mix, songs));
 }
 
 /** Captures the loop, or takes the one kept from an earlier render of the same scene and settings. */
-async function loopOf(mix: Mix): Promise<Captured> {
+async function loopOf(mix: Mix, seconds: number): Promise<Captured> {
+  // draws only what `npm run journey -- render` has not drawn yet
+  if (isJourney(mix.scene)) return film(mix.scene, { fps: mix.video.fps, scale: mix.video.scale, crf: '18', workers: 2, again: args.recapture, sound: mix.ambience.enabled, until: seconds });
   const variant = [mix.people, mix.theme, mix.filter, mix.art].filter(Boolean).join('-');
   const dir = repo(`videos/.loops/${mix.scene}${variant ? `-${variant}` : ''}${mix.video.scale !== 1 ? `-x${mix.video.scale}` : ''}-${mix.video.fps}fps-ambience${mix.ambience.loopSeconds}s`);
   const infoFile = join(dir, 'info.json');
@@ -153,10 +170,10 @@ async function render() {
   const path = mixPath(target!), name = basename(path, '.json'), { mix } = readMix(path);
   const songs = await songsOf(mix);
   if (!songs.length) fail(`No songs in ${mix.music.folder}/. Put songs there named like "1-Snow on the Rails.mp3".`);
-  const timeline = plan(mix, songs, minutesOverride);
+  const timeline = planFor(mix, songs);
   printPlan(timeline);
 
-  const loop = await loopOf(mix);
+  const loop = await loopOf(mix, timeline.total), once = isJourney(mix.scene);
   if (loop.seamProblems.length) console.log(`The loop seam has problems, the video repeats it every ${loop.loop} s:\n  ${loop.seamProblems.join('\n  ')}`);
   const out = repo(`videos/${name}/`), work = mkdtempSync(join(tmpdir(), 'music-'));
   mkdirSync(out, { recursive: true });
@@ -182,7 +199,7 @@ async function render() {
     chains.push(`${labels.join('')}amix=inputs=${labels.length}:normalize=0:dropout_transition=0,apad=whole_dur=${total.toFixed(3)}[music]`);
     const ambience = mix.ambience.enabled && loop.audioFile && existsSync(loop.audioFile);
     if (ambience) {
-      inputs.push('-stream_loop', '-1', '-i', loop.audioFile!);
+      inputs.push(...(once ? [] : ['-stream_loop', '-1']), '-i', loop.audioFile!);
       chains.push(`[${timeline.slots.length}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=${mix.ambience.volumeDb}dB[amb]`, '[music][amb]amix=inputs=2:normalize=0:duration=first[both]');
     }
     const fadeOut = Math.min(v.fadeOutSeconds, total / 2);
@@ -201,12 +218,12 @@ async function render() {
     if (v.fadeInSeconds) filters.push(`fade=t=in:st=0:d=${v.fadeInSeconds}`);
     if (fadeOut) filters.push(`fade=t=out:st=${(total - fadeOut).toFixed(3)}:d=${fadeOut}`);
     const video = join(out, `${name}.mp4`), frames = Math.round(total * v.fps);
-    await run(['-stream_loop', '-1', '-i', loop.loopFile, '-i', mixFile,
+    await run([...(once ? pieces(loop.loopFile) : ['-stream_loop', '-1', '-i', loop.loopFile]), '-i', mixFile,
       ...(filters.length ? ['-vf', filters.join(',')] : []), '-map', '0:v', '-map', '1:a', '-frames:v', String(frames), '-t', total.toFixed(3),
       '-c:v', 'libx264', '-preset', v.preset, '-crf', String(v.crf), '-pix_fmt', 'yuv420p', '-g', String(v.fps * 2), '-r', String(v.fps),
       '-c:a', 'copy', '-movflags', '+faststart', video], { cwd: work, progress: progress('Video', total) });
     process.stdout.write('\n');
-    await run(['-ss', String(v.thumbnailSecond % loop.loop), '-i', loop.loopFile, '-frames:v', '1', '-q:v', '2', join(out, 'thumbnail.jpg')]);
+    await run(['-ss', String(v.thumbnailSecond % loop.loop), ...(once ? pieces(loop.loopFile) : ['-i', loop.loopFile]), '-frames:v', '1', '-q:v', '2', join(out, 'thumbnail.jpg')]);
 
     const scene = sceneText(mix.scene);
     const title = mix.title ?? scene.title ?? mix.scene.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());

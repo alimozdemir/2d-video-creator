@@ -1,0 +1,2237 @@
+{
+ "kind": "journey",
+ "name": "night-train-north-outside",
+ "title": "Night Train North, seen from the snow",
+ "idea": "The night train from Stockholm to Kiruna, seen from outside: lit windows under mountains, snow and northern lights, for three hours without a repeat.",
+ "type": "exterior",
+ "seconds": 10800,
+ "size": {
+  "width": 1920,
+  "height": 1080
+ },
+ "seed": 127,
+ "source": "SJ night train 94, 23 December 2026: https://www.sj.se/en/traffic-information/train/94 (read 23 Dec 2026). Kiruna: the old station closed in 2013, trains use the provisional station outside the town, https://kirunalapland.se/en/travel-to-kiruna/train/",
+ "speed": [
+  {
+   "at": 0,
+   "value": 15
+  },
+  {
+   "at": 0.5,
+   "value": 21
+  },
+  {
+   "at": 2,
+   "value": 23
+  },
+  {
+   "at": 6,
+   "value": 22
+  },
+  {
+   "at": 8,
+   "value": 22
+  },
+  {
+   "at": 10,
+   "value": 23
+  },
+  {
+   "at": 15,
+   "value": 22
+  },
+  {
+   "at": 19,
+   "value": 20
+  }
+ ],
+ "start": 54,
+ "brake": 60,
+ "stops": [
+  {
+   "name": "Stockholm C",
+   "depart": "18:12",
+   "stand": 230,
+   "station": "station-stockholm",
+   "stationAt": 44,
+   "town": 1.0,
+   "camera": {
+    "far": 36,
+    "eye": 6.2,
+    "horizon": 665,
+    "from": -40,
+    "to": 18
+   }
+  },
+  {
+   "name": "Arlanda C",
+   "arrive": "18:36",
+   "depart": "18:36",
+   "stand": 75,
+   "station": "station-e",
+   "stationAt": 24,
+   "town": 0.0,
+   "camera": {
+    "far": 35.2,
+    "eye": 6.64,
+    "horizon": 651,
+    "from": 9,
+    "to": -7
+   }
+  },
+  {
+   "name": "Uppsala C",
+   "arrive": "19:01",
+   "depart": "19:01",
+   "stand": 80,
+   "station": "station-b",
+   "stationAt": 34,
+   "town": 0.8,
+   "camera": {
+    "far": 35.5,
+    "eye": 5.58,
+    "horizon": 661,
+    "from": 9,
+    "to": -7
+   }
+  },
+  {
+   "name": "Gävle C",
+   "arrive": "19:53",
+   "depart": "19:58",
+   "stand": 90,
+   "station": "station-a",
+   "stationAt": 34,
+   "town": 0.7,
+   "camera": {
+    "far": 32.9,
+    "eye": 5.56,
+    "horizon": 651,
+    "from": -8,
+    "to": 8
+   }
+  },
+  {
+   "name": "Söderhamn",
+   "arrive": "20:54",
+   "depart": "20:54",
+   "stand": 70,
+   "station": "station-c",
+   "stationAt": 26,
+   "town": 0.3,
+   "camera": {
+    "far": 33.0,
+    "eye": 5.69,
+    "horizon": 679,
+    "from": -8,
+    "to": 8
+   }
+  },
+  {
+   "name": "Hudiksvall",
+   "arrive": "21:34",
+   "depart": "21:34",
+   "stand": 70,
+   "station": "station-g",
+   "stationAt": 27,
+   "town": 0.4,
+   "camera": {
+    "far": 31.8,
+    "eye": 6.68,
+    "horizon": 646,
+    "from": -5,
+    "to": 6
+   }
+  },
+  {
+   "name": "Sundsvall C",
+   "arrive": "22:30",
+   "depart": "22:49",
+   "stand": 110,
+   "station": "station-b",
+   "stationAt": 32,
+   "town": 0.7,
+   "camera": {
+    "far": 31.6,
+    "eye": 5.4,
+    "horizon": 679,
+    "from": -5,
+    "to": 6
+   }
+  },
+  {
+   "name": "Härnösand C",
+   "arrive": "23:41",
+   "depart": "23:41",
+   "stand": 70,
+   "station": "station-d",
+   "stationAt": 27,
+   "town": 0.4,
+   "camera": {
+    "far": 34.9,
+    "eye": 6.94,
+    "horizon": 647,
+    "from": -8,
+    "to": 8
+   }
+  },
+  {
+   "name": "Kramfors",
+   "arrive": "00:11",
+   "depart": "00:11",
+   "stand": 70,
+   "station": "station-f",
+   "stationAt": 26,
+   "town": 0.3,
+   "camera": {
+    "far": 32.4,
+    "eye": 6.94,
+    "horizon": 664,
+    "from": -8,
+    "to": 8
+   }
+  },
+  {
+   "name": "Örnsköldsvik C",
+   "arrive": "01:01",
+   "depart": "01:02",
+   "stand": 75,
+   "station": "station-a",
+   "stationAt": 30,
+   "town": 0.5,
+   "camera": {
+    "far": 31.9,
+    "eye": 6.95,
+    "horizon": 649,
+    "from": -8,
+    "to": 8
+   }
+  },
+  {
+   "name": "Umeå C",
+   "arrive": "02:08",
+   "depart": "02:10",
+   "stand": 95,
+   "station": "station-g",
+   "stationAt": 34,
+   "town": 0.7,
+   "camera": {
+    "far": 32.5,
+    "eye": 5.98,
+    "horizon": 647,
+    "from": -5,
+    "to": 6
+   }
+  },
+  {
+   "name": "Vindeln",
+   "arrive": "02:55",
+   "depart": "02:56",
+   "stand": 65,
+   "station": "station-e",
+   "stationAt": 23,
+   "town": 0.2,
+   "camera": {
+    "far": 32.3,
+    "eye": 5.93,
+    "horizon": 677,
+    "from": -8,
+    "to": 8
+   }
+  },
+  {
+   "name": "Bastuträsk",
+   "arrive": "03:46",
+   "depart": "03:46",
+   "stand": 65,
+   "station": "station-f",
+   "stationAt": 24,
+   "town": 0.12,
+   "camera": {
+    "far": 34.0,
+    "eye": 6.53,
+    "horizon": 643,
+    "from": 9,
+    "to": -7
+   }
+  },
+  {
+   "name": "Jörn",
+   "arrive": "04:09",
+   "depart": "04:09",
+   "stand": 65,
+   "station": "station-c",
+   "stationAt": 25,
+   "town": 0.15,
+   "camera": {
+    "far": 35.1,
+    "eye": 6.17,
+    "horizon": 654,
+    "from": 5,
+    "to": -9
+   }
+  },
+  {
+   "name": "Älvsbyn",
+   "arrive": "05:13",
+   "depart": "05:13",
+   "stand": 65,
+   "station": "station-d",
+   "stationAt": 24,
+   "town": 0.3,
+   "camera": {
+    "far": 33.4,
+    "eye": 5.68,
+    "horizon": 652,
+    "from": -5,
+    "to": 6
+   }
+  },
+  {
+   "name": "Boden C",
+   "arrive": "05:43",
+   "depart": "06:06",
+   "stand": 120,
+   "station": "station-b",
+   "stationAt": 32,
+   "town": 0.5,
+   "camera": {
+    "far": 35.7,
+    "eye": 5.97,
+    "horizon": 658,
+    "from": 9,
+    "to": -7
+   }
+  },
+  {
+   "name": "Murjek",
+   "arrive": "06:59",
+   "depart": "06:59",
+   "stand": 65,
+   "station": "station-e",
+   "stationAt": 22,
+   "town": 0.05,
+   "camera": {
+    "far": 32.8,
+    "eye": 6.33,
+    "horizon": 640,
+    "from": -5,
+    "to": 6
+   }
+  },
+  {
+   "name": "Nattavaara",
+   "arrive": "07:25",
+   "depart": "07:26",
+   "stand": 65,
+   "station": "station-f",
+   "stationAt": 22,
+   "town": 0.06,
+   "camera": {
+    "far": 34.5,
+    "eye": 6.4,
+    "horizon": 683,
+    "from": 9,
+    "to": -7
+   }
+  },
+  {
+   "name": "Gällivare C",
+   "arrive": "08:08",
+   "depart": "08:08",
+   "stand": 80,
+   "station": "station-a",
+   "stationAt": 32,
+   "town": 0.5,
+   "camera": {
+    "far": 34.8,
+    "eye": 6.89,
+    "horizon": 682,
+    "from": 9,
+    "to": -7
+   }
+  },
+  {
+   "name": "Kiruna C",
+   "arrive": "09:13",
+   "stand": 210,
+   "station": "station-kiruna",
+   "stationAt": 27,
+   "town": 0.25,
+   "camera": {
+    "far": 36,
+    "eye": 6.4,
+    "horizon": 680,
+    "from": 14,
+    "to": -22
+   }
+  }
+ ],
+ "land": [
+  {
+   "at": 0,
+   "forest": 0.35,
+   "edge": 81,
+   "trees": {
+    "birch": 2,
+    "pine": 2,
+    "spruce": 1
+   },
+   "tall": 13,
+   "houses": 9,
+   "hills": {
+    "wood": 1
+   },
+   "height": 0.35,
+   "shrubs": 2.25
+  },
+  {
+   "at": 0.7,
+   "forest": 0.55,
+   "edge": 68,
+   "trees": {
+    "spruce": 3,
+    "pine": 2,
+    "birch": 1
+   },
+   "tall": 15,
+   "houses": 5,
+   "hills": {
+    "wood": 2,
+    "fell": 1
+   },
+   "height": 0.45,
+   "shrubs": 2.25
+  },
+  {
+   "at": 1.3,
+   "forest": 0.25,
+   "edge": 153,
+   "trees": {
+    "birch": 2,
+    "spruce": 2,
+    "pine": 1
+   },
+   "tall": 14,
+   "houses": 4.5,
+   "hills": {
+    "wood": 2,
+    "fell": 1
+   },
+   "height": 0.45,
+   "shrubs": 1.8
+  },
+  {
+   "at": 1.8,
+   "forest": 0.15,
+   "edge": 207,
+   "trees": {
+    "birch": 2,
+    "spruce": 1
+   },
+   "tall": 13,
+   "houses": 5,
+   "hills": {
+    "wood": 2,
+    "fell": 1
+   },
+   "height": 0.45,
+   "shrubs": 1.5
+  },
+  {
+   "at": 2.25,
+   "forest": 0.2,
+   "edge": 189,
+   "trees": {
+    "birch": 2,
+    "spruce": 2
+   },
+   "tall": 14,
+   "houses": 4,
+   "hills": {
+    "wood": 1,
+    "fell": 2
+   },
+   "height": 0.55,
+   "shrubs": 1.8
+  },
+  {
+   "at": 2.6,
+   "forest": 0.7,
+   "edge": 63,
+   "trees": {
+    "spruce": 4,
+    "pine": 2,
+    "birch": 1
+   },
+   "tall": 17,
+   "houses": 1.5,
+   "hills": {
+    "wood": 1,
+    "fell": 2
+   },
+   "height": 0.55,
+   "shrubs": 2.4
+  },
+  {
+   "at": 3.3,
+   "forest": 0.75,
+   "edge": 68,
+   "trees": {
+    "spruce": 3,
+    "pine": 3,
+    "birch": 1
+   },
+   "tall": 17,
+   "houses": 1.6,
+   "hills": {
+    "wood": 1,
+    "fell": 2
+   },
+   "height": 0.55,
+   "shrubs": 2.4
+  },
+  {
+   "at": 4.3,
+   "forest": 0.6,
+   "edge": 86,
+   "trees": {
+    "spruce": 3,
+    "birch": 2,
+    "pine": 1
+   },
+   "tall": 16,
+   "houses": 2.4,
+   "hills": {
+    "fell": 3,
+    "peak": 1
+   },
+   "height": 0.65,
+   "shrubs": 2.4
+  },
+  {
+   "at": 5.4,
+   "forest": 0.55,
+   "edge": 99,
+   "trees": {
+    "spruce": 3,
+    "birch": 2
+   },
+   "tall": 16,
+   "houses": 2.6,
+   "hills": {
+    "fell": 1,
+    "peak": 1
+   },
+   "height": 0.8,
+   "shrubs": 2.4
+  },
+  {
+   "at": 6.4,
+   "forest": 0.55,
+   "edge": 94,
+   "trees": {
+    "spruce": 3,
+    "birch": 2
+   },
+   "tall": 16,
+   "houses": 2.6,
+   "hills": {
+    "fell": 1,
+    "peak": 1
+   },
+   "height": 0.8,
+   "shrubs": 2.25
+  },
+  {
+   "at": 7.4,
+   "forest": 0.5,
+   "edge": 108,
+   "trees": {
+    "spruce": 3,
+    "birch": 2
+   },
+   "tall": 16,
+   "houses": 2.2,
+   "hills": {
+    "peak": 3,
+    "fell": 1
+   },
+   "height": 1,
+   "shrubs": 2.25
+  },
+  {
+   "at": 8.5,
+   "forest": 0.6,
+   "edge": 94,
+   "trees": {
+    "spruce": 4,
+    "birch": 1
+   },
+   "tall": 16,
+   "houses": 1.6,
+   "hills": {
+    "peak": 3,
+    "fell": 1
+   },
+   "height": 1.05,
+   "shrubs": 2.25
+  },
+  {
+   "at": 9.4,
+   "forest": 0.65,
+   "edge": 90,
+   "trees": {
+    "spruce": 3,
+    "pine": 2,
+    "birch": 1
+   },
+   "tall": 16,
+   "houses": 1.5,
+   "hills": {
+    "fell": 2,
+    "peak": 1
+   },
+   "height": 0.7,
+   "shrubs": 2.25
+  },
+  {
+   "at": 10.4,
+   "forest": 0.7,
+   "edge": 76,
+   "trees": {
+    "spruce": 2,
+    "pine": 4,
+    "birch": 1
+   },
+   "tall": 16,
+   "houses": 1.2,
+   "hills": {
+    "fell": 3,
+    "wood": 1
+   },
+   "height": 0.55,
+   "shrubs": 2.7
+  },
+  {
+   "at": 11.5,
+   "forest": 0.85,
+   "edge": 56,
+   "trees": {
+    "taiga": 3,
+    "pine": 3,
+    "spruce": 2
+   },
+   "tall": 15,
+   "houses": 0.7,
+   "hills": {
+    "fell": 3,
+    "wood": 1
+   },
+   "height": 0.55,
+   "shrubs": 3.0
+  },
+  {
+   "at": 13.0,
+   "forest": 0.9,
+   "edge": 50,
+   "trees": {
+    "taiga": 4,
+    "spruce": 3,
+    "pine": 1
+   },
+   "tall": 15,
+   "houses": 0.5,
+   "hills": {
+    "fell": 1,
+    "peak": 1
+   },
+   "height": 0.75,
+   "shrubs": 3.0
+  },
+  {
+   "at": 14.2,
+   "forest": 0.7,
+   "edge": 76,
+   "trees": {
+    "taiga": 3,
+    "pine": 3,
+    "birch": 1
+   },
+   "tall": 14,
+   "houses": 1.2,
+   "hills": {
+    "fell": 2,
+    "peak": 2
+   },
+   "height": 0.8,
+   "shrubs": 3.0
+  },
+  {
+   "at": 15.3,
+   "forest": 0.75,
+   "edge": 68,
+   "trees": {
+    "taiga": 4,
+    "pine": 2,
+    "birch": 1
+   },
+   "tall": 13,
+   "houses": 0.7,
+   "hills": {
+    "fell": 2,
+    "peak": 1
+   },
+   "height": 0.7,
+   "shrubs": 3.0
+  },
+  {
+   "at": 16.4,
+   "forest": 0.7,
+   "edge": 72,
+   "trees": {
+    "taiga": 5,
+    "pine": 1,
+    "birch": 1
+   },
+   "tall": 11.5,
+   "houses": 0.35,
+   "hills": {
+    "peak": 2,
+    "fell": 1
+   },
+   "height": 0.95,
+   "shrubs": 3.6
+  },
+  {
+   "at": 17.3,
+   "forest": 0.6,
+   "edge": 86,
+   "trees": {
+    "taiga": 4,
+    "birch": 2
+   },
+   "tall": 10.5,
+   "houses": 0.4,
+   "hills": {
+    "peak": 3
+   },
+   "height": 1.1,
+   "shrubs": 3.9
+  },
+  {
+   "at": 18.2,
+   "forest": 0.4,
+   "edge": 117,
+   "trees": {
+    "taiga": 3,
+    "birch": 3
+   },
+   "tall": 8.5,
+   "houses": 0.3,
+   "hills": {
+    "peak": 3
+   },
+   "height": 1.1,
+   "shrubs": 4.5
+  },
+  {
+   "at": 18.6,
+   "forest": 0.25,
+   "edge": 135,
+   "trees": {
+    "taiga": 2,
+    "birch": 5
+   },
+   "tall": 6.5,
+   "houses": 0.2,
+   "hills": {
+    "peak": 4,
+    "fell": 1
+   },
+   "height": 1.2,
+   "shrubs": 5.1
+  },
+  {
+   "at": 19,
+   "forest": 0.2,
+   "edge": 153,
+   "trees": {
+    "birch": 5,
+    "taiga": 1
+   },
+   "tall": 5.5,
+   "houses": 0.4,
+   "hills": {
+    "peak": 4,
+    "fell": 1
+   },
+   "height": 1.2,
+   "shrubs": 4.8
+  }
+ ],
+ "sky": [
+  {
+   "at": 0,
+   "clouds": 0.55,
+   "snow": 0.35,
+   "sight": 1500,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 0.6,
+   "clouds": 0.5,
+   "snow": 0.25,
+   "sight": 1700,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 1.2,
+   "clouds": 0.3,
+   "snow": 0,
+   "sight": 2800,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 2.3,
+   "clouds": 0.15,
+   "snow": 0,
+   "sight": 3600,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 3.1,
+   "clouds": 0.3,
+   "snow": 0.05,
+   "sight": 2600,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 3.7,
+   "clouds": 0.75,
+   "snow": 0.6,
+   "sight": 900,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 4.3,
+   "clouds": 0.85,
+   "snow": 0.85,
+   "sight": 620,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 4.9,
+   "clouds": 0.55,
+   "snow": 0.3,
+   "sight": 1500,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 5.4,
+   "clouds": 0.15,
+   "snow": 0,
+   "sight": 3400,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 6.3,
+   "clouds": 0.08,
+   "snow": 0,
+   "sight": 3900,
+   "aurora": 0.12,
+   "dawn": 0
+  },
+  {
+   "at": 7.0,
+   "clouds": 0.05,
+   "snow": 0,
+   "sight": 4200,
+   "aurora": 0.55,
+   "dawn": 0
+  },
+  {
+   "at": 7.6,
+   "clouds": 0.05,
+   "snow": 0,
+   "sight": 4200,
+   "aurora": 0.75,
+   "dawn": 0
+  },
+  {
+   "at": 8.2,
+   "clouds": 0.15,
+   "snow": 0,
+   "sight": 3600,
+   "aurora": 0.2,
+   "dawn": 0
+  },
+  {
+   "at": 8.9,
+   "clouds": 0.4,
+   "snow": 0.1,
+   "sight": 2400,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 9.6,
+   "clouds": 0.75,
+   "snow": 0.55,
+   "sight": 950,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 10.2,
+   "clouds": 0.7,
+   "snow": 0.5,
+   "sight": 1000,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 10.8,
+   "clouds": 0.25,
+   "snow": 0,
+   "sight": 3000,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 11.4,
+   "clouds": 0.06,
+   "snow": 0,
+   "sight": 4000,
+   "aurora": 0.5,
+   "dawn": 0
+  },
+  {
+   "at": 12.0,
+   "clouds": 0.05,
+   "snow": 0,
+   "sight": 4200,
+   "aurora": 0.85,
+   "dawn": 0
+  },
+  {
+   "at": 12.6,
+   "clouds": 0.2,
+   "snow": 0,
+   "sight": 3200,
+   "aurora": 0.35,
+   "dawn": 0
+  },
+  {
+   "at": 13.2,
+   "clouds": 0.75,
+   "snow": 0.75,
+   "sight": 750,
+   "aurora": 0,
+   "dawn": 0
+  },
+  {
+   "at": 13.8,
+   "clouds": 0.5,
+   "snow": 0.3,
+   "sight": 1500,
+   "aurora": 0.05,
+   "dawn": 0
+  },
+  {
+   "at": 14.4,
+   "clouds": 0.12,
+   "snow": 0,
+   "sight": 3800,
+   "aurora": 0.5,
+   "dawn": 0
+  },
+  {
+   "at": 15.1,
+   "clouds": 0.05,
+   "snow": 0,
+   "sight": 4200,
+   "aurora": 0.9,
+   "dawn": 0
+  },
+  {
+   "at": 15.7,
+   "clouds": 0.12,
+   "snow": 0,
+   "sight": 3800,
+   "aurora": 0.4,
+   "dawn": 0
+  },
+  {
+   "at": 16.2,
+   "clouds": 0.05,
+   "snow": 0,
+   "sight": 4400,
+   "aurora": 0.8,
+   "dawn": 0
+  },
+  {
+   "at": 16.7,
+   "clouds": 0.03,
+   "snow": 0,
+   "sight": 4600,
+   "aurora": 1,
+   "dawn": 0
+  },
+  {
+   "at": 17.4,
+   "clouds": 0.08,
+   "snow": 0,
+   "sight": 4400,
+   "aurora": 0.8,
+   "dawn": 0.04
+  },
+  {
+   "at": 18.1,
+   "clouds": 0.12,
+   "snow": 0,
+   "sight": 4200,
+   "aurora": 0.4,
+   "dawn": 0.25
+  },
+  {
+   "at": 18.6,
+   "clouds": 0.22,
+   "snow": 0,
+   "sight": 4000,
+   "aurora": 0.1,
+   "dawn": 0.62
+  },
+  {
+   "at": 19,
+   "clouds": 0.3,
+   "snow": 0.12,
+   "sight": 3600,
+   "aurora": 0,
+   "dawn": 1
+  }
+ ],
+ "lamps": [
+  {
+   "at": 0,
+   "table": 0.98,
+   "wall": 0.9,
+   "candle": 1
+  },
+  {
+   "at": 1.6,
+   "table": 0.96,
+   "wall": 0.8,
+   "candle": 1
+  },
+  {
+   "at": 3,
+   "table": 0.92,
+   "wall": 0.6,
+   "candle": 1
+  },
+  {
+   "at": 4.5,
+   "table": 0.87,
+   "wall": 0.42,
+   "candle": 1
+  },
+  {
+   "at": 6,
+   "table": 0.81,
+   "wall": 0.28,
+   "candle": 1
+  },
+  {
+   "at": 7.5,
+   "table": 0.76,
+   "wall": 0.2,
+   "candle": 0.95
+  },
+  {
+   "at": 9,
+   "table": 0.73,
+   "wall": 0.16,
+   "candle": 0.9
+  },
+  {
+   "at": 12,
+   "table": 0.72,
+   "wall": 0.15,
+   "candle": 0.85
+  },
+  {
+   "at": 15.4,
+   "table": 0.73,
+   "wall": 0.16,
+   "candle": 0.85
+  },
+  {
+   "at": 17,
+   "table": 0.76,
+   "wall": 0.22,
+   "candle": 0.9
+  },
+  {
+   "at": 18.2,
+   "table": 0.83,
+   "wall": 0.42,
+   "candle": 1
+  },
+  {
+   "at": 18.8,
+   "table": 0.91,
+   "wall": 0.66,
+   "candle": 1
+  },
+  {
+   "at": 19,
+   "table": 0.93,
+   "wall": 0.74,
+   "candle": 1
+  }
+ ],
+ "water": [
+  {
+   "at": 0.27,
+   "length": 1100,
+   "near": 26,
+   "far": 520,
+   "frozen": false,
+   "bridge": 7
+  },
+  {
+   "at": 1.62,
+   "length": 700,
+   "near": 90,
+   "far": 600,
+   "frozen": true
+  },
+  {
+   "at": 2.72,
+   "length": 420,
+   "near": 0,
+   "far": 1600,
+   "frozen": false,
+   "bridge": 11
+  },
+  {
+   "at": 3.42,
+   "length": 1800,
+   "near": 70,
+   "far": 1500,
+   "frozen": true
+  },
+  {
+   "at": 4.2,
+   "length": 900,
+   "near": 60,
+   "far": 700,
+   "frozen": true
+  },
+  {
+   "at": 4.66,
+   "length": 1500,
+   "near": 45,
+   "far": 1800,
+   "frozen": false
+  },
+  {
+   "at": 5.28,
+   "length": 800,
+   "near": 80,
+   "far": 900,
+   "frozen": true
+  },
+  {
+   "at": 5.86,
+   "length": 330,
+   "near": 0,
+   "far": 1500,
+   "frozen": false,
+   "bridge": 10
+  },
+  {
+   "at": 6.34,
+   "length": 420,
+   "near": 0,
+   "far": 1700,
+   "frozen": false,
+   "bridge": 11
+  },
+  {
+   "at": 6.75,
+   "length": 1900,
+   "near": 50,
+   "far": 2600,
+   "frozen": false
+  },
+  {
+   "at": 7.42,
+   "length": 2600,
+   "near": 45,
+   "far": 2200,
+   "frozen": false
+  },
+  {
+   "at": 8.12,
+   "length": 500,
+   "near": 0,
+   "far": 1900,
+   "frozen": false,
+   "bridge": 13
+  },
+  {
+   "at": 8.62,
+   "length": 1700,
+   "near": 55,
+   "far": 2600,
+   "frozen": false
+  },
+  {
+   "at": 9.35,
+   "length": 1300,
+   "near": 60,
+   "far": 2400,
+   "frozen": true
+  },
+  {
+   "at": 9.9,
+   "length": 480,
+   "near": 0,
+   "far": 1600,
+   "frozen": true,
+   "bridge": 12
+  },
+  {
+   "at": 10.55,
+   "length": 380,
+   "near": 0,
+   "far": 1500,
+   "frozen": true,
+   "bridge": 12
+  },
+  {
+   "at": 11.35,
+   "length": 1500,
+   "near": 60,
+   "far": 900,
+   "frozen": true
+  },
+  {
+   "at": 11.8,
+   "length": 900,
+   "near": 75,
+   "far": 1100,
+   "frozen": true
+  },
+  {
+   "at": 12.45,
+   "length": 1400,
+   "near": 55,
+   "far": 800,
+   "frozen": true
+  },
+  {
+   "at": 13.45,
+   "length": 1000,
+   "near": 70,
+   "far": 700,
+   "frozen": true
+  },
+  {
+   "at": 13.88,
+   "length": 360,
+   "near": 0,
+   "far": 1400,
+   "frozen": true,
+   "bridge": 11
+  },
+  {
+   "at": 14.5,
+   "length": 1200,
+   "near": 60,
+   "far": 1000,
+   "frozen": true
+  },
+  {
+   "at": 14.93,
+   "length": 460,
+   "near": 0,
+   "far": 1700,
+   "frozen": true,
+   "bridge": 11
+  },
+  {
+   "at": 15.4,
+   "length": 1700,
+   "near": 50,
+   "far": 1300,
+   "frozen": true
+  },
+  {
+   "at": 16.12,
+   "length": 1500,
+   "near": 60,
+   "far": 1400,
+   "frozen": true
+  },
+  {
+   "at": 16.62,
+   "length": 1900,
+   "near": 45,
+   "far": 1700,
+   "frozen": true
+  },
+  {
+   "at": 17.32,
+   "length": 340,
+   "near": 0,
+   "far": 1300,
+   "frozen": true,
+   "bridge": 10
+  },
+  {
+   "at": 17.62,
+   "length": 1500,
+   "near": 60,
+   "far": 1500,
+   "frozen": true
+  },
+  {
+   "at": 18.22,
+   "length": 2200,
+   "near": 60,
+   "far": 2400,
+   "frozen": true
+  },
+  {
+   "at": 18.52,
+   "length": 360,
+   "near": 0,
+   "far": 1500,
+   "frozen": true,
+   "bridge": 12
+  },
+  {
+   "at": 18.72,
+   "length": 2000,
+   "near": 55,
+   "far": 2300,
+   "frozen": true
+  }
+ ],
+ "landmarks": [
+  {
+   "at": 0.27,
+   "sprite": "stockholm",
+   "z": 430,
+   "clear": 500
+  },
+  {
+   "at": 1.92,
+   "sprite": "cathedral",
+   "z": 430,
+   "clear": 420
+  },
+  {
+   "at": 3.42,
+   "sprite": "boathouse",
+   "z": 78,
+   "clear": 60
+  },
+  {
+   "at": 5.1,
+   "sprite": "church",
+   "z": 190,
+   "clear": 200
+  },
+  {
+   "at": 6.75,
+   "sprite": "lighthouse",
+   "z": 190,
+   "clear": 60
+  },
+  {
+   "at": 18.93,
+   "sprite": "mine",
+   "z": 2100,
+   "clear": 0,
+   "height": 420
+  },
+  {
+   "at": 8.45,
+   "sprite": "church",
+   "z": 150,
+   "clear": 130
+  },
+  {
+   "at": 14.7,
+   "sprite": "church",
+   "z": 170,
+   "clear": 150
+  }
+ ],
+ "crossings": [
+  {
+   "at": 0.48,
+   "car": true
+  },
+  {
+   "at": 1.45,
+   "car": true
+  },
+  {
+   "at": 2.35,
+   "car": false
+  },
+  {
+   "at": 3.22,
+   "car": true
+  },
+  {
+   "at": 4.45,
+   "car": true
+  },
+  {
+   "at": 5.6,
+   "car": false
+  },
+  {
+   "at": 6.9,
+   "car": true
+  },
+  {
+   "at": 8.35,
+   "car": true
+  },
+  {
+   "at": 9.6,
+   "car": false
+  },
+  {
+   "at": 10.8,
+   "car": true
+  },
+  {
+   "at": 11.62,
+   "car": false
+  },
+  {
+   "at": 13.2,
+   "car": true
+  },
+  {
+   "at": 14.7,
+   "car": true
+  },
+  {
+   "at": 15.75,
+   "car": false
+  },
+  {
+   "at": 17.7,
+   "car": true
+  },
+  {
+   "at": 18.35,
+   "car": false
+  }
+ ],
+ "trains": [
+  {
+   "at": 0.35,
+   "sprite": "coach-seats",
+   "speed": -13,
+   "z": 4.6
+  },
+  {
+   "at": 1.55,
+   "sprite": "coach-seats",
+   "speed": -17,
+   "z": 4.6
+  },
+  {
+   "at": 2.45,
+   "sprite": "coach-seats",
+   "speed": -18,
+   "z": 4.6
+  }
+ ],
+ "trips": [
+  {
+   "who": "p0",
+   "on": 0,
+   "off": 19,
+   "coach": 1,
+   "window": 4
+  },
+  {
+   "who": "p1",
+   "on": 0,
+   "off": 6,
+   "coach": 0,
+   "window": 3
+  },
+  {
+   "who": "p2",
+   "on": 0,
+   "off": 7,
+   "coach": 0,
+   "window": 6
+  },
+  {
+   "who": "p3",
+   "on": 0,
+   "off": 1,
+   "coach": 1,
+   "window": 6
+  },
+  {
+   "who": "p4",
+   "on": 0,
+   "off": 19,
+   "coach": 1,
+   "window": 9
+  },
+  {
+   "who": "p5",
+   "on": 0,
+   "off": 2,
+   "coach": 5,
+   "window": 8
+  },
+  {
+   "who": "p6",
+   "on": 0,
+   "off": 5,
+   "coach": 5,
+   "window": 5
+  },
+  {
+   "who": "p7",
+   "on": 0,
+   "off": 7,
+   "coach": 0,
+   "window": 0
+  },
+  {
+   "who": "p8",
+   "on": 0,
+   "off": 3,
+   "coach": 4,
+   "window": 5
+  },
+  {
+   "who": "p9",
+   "on": 0,
+   "off": 5,
+   "coach": 0,
+   "window": 8
+  },
+  {
+   "who": "p10",
+   "on": 0,
+   "off": 19,
+   "coach": 4,
+   "window": 5
+  },
+  {
+   "who": "p0",
+   "on": 0,
+   "off": 6,
+   "coach": 1,
+   "window": 1
+  },
+  {
+   "who": "p1",
+   "on": 0,
+   "off": 4,
+   "coach": 1,
+   "window": 5
+  },
+  {
+   "who": "p2",
+   "on": 0,
+   "off": 3,
+   "coach": 1,
+   "window": 7
+  },
+  {
+   "who": "p3",
+   "on": 0,
+   "off": 5,
+   "coach": 5,
+   "window": 2
+  },
+  {
+   "who": "p4",
+   "on": 0,
+   "off": 6,
+   "coach": 0,
+   "window": 1
+  },
+  {
+   "who": "p5",
+   "on": 1,
+   "off": 5,
+   "coach": 1,
+   "window": 0
+  },
+  {
+   "who": "p6",
+   "on": 1,
+   "off": 8,
+   "coach": 0,
+   "window": 5
+  },
+  {
+   "who": "p7",
+   "on": 2,
+   "off": 9,
+   "coach": 1,
+   "window": 3
+  },
+  {
+   "who": "p8",
+   "on": 2,
+   "off": 4,
+   "coach": 1,
+   "window": 2
+  },
+  {
+   "who": "p9",
+   "on": 2,
+   "off": 7,
+   "coach": 1,
+   "window": 8
+  },
+  {
+   "who": "p10",
+   "on": 2,
+   "off": 9,
+   "coach": 5,
+   "window": 5
+  },
+  {
+   "who": "p0",
+   "on": 3,
+   "off": 6,
+   "coach": 1,
+   "window": 6
+  },
+  {
+   "who": "p1",
+   "on": 3,
+   "off": 9,
+   "coach": 0,
+   "window": 7
+  },
+  {
+   "who": "p2",
+   "on": 3,
+   "off": 8,
+   "coach": 3,
+   "window": 3
+  },
+  {
+   "who": "p3",
+   "on": 3,
+   "off": 12,
+   "coach": 3,
+   "window": 6
+  },
+  {
+   "who": "p4",
+   "on": 4,
+   "off": 11,
+   "coach": 1,
+   "window": 7
+  },
+  {
+   "who": "p5",
+   "on": 4,
+   "off": 18,
+   "coach": 3,
+   "window": 3
+  },
+  {
+   "who": "p6",
+   "on": 5,
+   "off": 8,
+   "coach": 0,
+   "window": 2
+  },
+  {
+   "who": "p7",
+   "on": 5,
+   "off": 8,
+   "coach": 0,
+   "window": 9
+  },
+  {
+   "who": "p8",
+   "on": 6,
+   "off": 9,
+   "coach": 3,
+   "window": 1
+  },
+  {
+   "who": "p9",
+   "on": 6,
+   "off": 11,
+   "coach": 0,
+   "window": 8
+  },
+  {
+   "who": "p10",
+   "on": 6,
+   "off": 10,
+   "coach": 0,
+   "window": 4
+  },
+  {
+   "who": "p0",
+   "on": 6,
+   "off": 8,
+   "coach": 4,
+   "window": 4
+  },
+  {
+   "who": "p1",
+   "on": 7,
+   "off": 11,
+   "coach": 1,
+   "window": 0
+  },
+  {
+   "who": "p2",
+   "on": 7,
+   "off": 13,
+   "coach": 5,
+   "window": 8
+  },
+  {
+   "who": "p3",
+   "on": 8,
+   "off": 14,
+   "coach": 4,
+   "window": 2
+  },
+  {
+   "who": "p4",
+   "on": 8,
+   "off": 19,
+   "coach": 1,
+   "window": 6
+  },
+  {
+   "who": "p5",
+   "on": 9,
+   "off": 15,
+   "coach": 1,
+   "window": 2
+  },
+  {
+   "who": "p6",
+   "on": 9,
+   "off": 13,
+   "coach": 5,
+   "window": 0
+  },
+  {
+   "who": "p7",
+   "on": 9,
+   "off": 15,
+   "coach": 0,
+   "window": 2
+  },
+  {
+   "who": "p8",
+   "on": 10,
+   "off": 15,
+   "coach": 1,
+   "window": 3
+  },
+  {
+   "who": "p9",
+   "on": 10,
+   "off": 13,
+   "coach": 1,
+   "window": 5
+  },
+  {
+   "who": "p10",
+   "on": 10,
+   "off": 15,
+   "coach": 1,
+   "window": 8
+  },
+  {
+   "who": "p0",
+   "on": 10,
+   "off": 13,
+   "coach": 4,
+   "window": 7
+  },
+  {
+   "who": "p1",
+   "on": 11,
+   "off": 13,
+   "coach": 0,
+   "window": 9
+  },
+  {
+   "who": "p2",
+   "on": 11,
+   "off": 17,
+   "coach": 1,
+   "window": 1
+  },
+  {
+   "who": "p3",
+   "on": 12,
+   "off": 16,
+   "coach": 1,
+   "window": 0
+  },
+  {
+   "who": "p4",
+   "on": 12,
+   "off": 17,
+   "coach": 1,
+   "window": 7
+  },
+  {
+   "who": "p5",
+   "on": 13,
+   "off": 17,
+   "coach": 0,
+   "window": 0
+  },
+  {
+   "who": "p6",
+   "on": 13,
+   "off": 19,
+   "coach": 0,
+   "window": 6
+  },
+  {
+   "who": "p7",
+   "on": 14,
+   "off": 19,
+   "coach": 4,
+   "window": 5
+  },
+  {
+   "who": "p8",
+   "on": 14,
+   "off": 19,
+   "coach": 0,
+   "window": 1
+  },
+  {
+   "who": "p9",
+   "on": 15,
+   "off": 19,
+   "coach": 0,
+   "window": 9
+  },
+  {
+   "who": "p10",
+   "on": 15,
+   "off": 19,
+   "coach": 4,
+   "window": 7
+  },
+  {
+   "who": "p0",
+   "on": 15,
+   "off": 19,
+   "coach": 0,
+   "window": 5
+  },
+  {
+   "who": "p1",
+   "on": 15,
+   "off": 19,
+   "coach": 1,
+   "window": 5
+  },
+  {
+   "who": "p2",
+   "on": 16,
+   "off": 19,
+   "coach": 1,
+   "window": 8
+  },
+  {
+   "who": "p3",
+   "on": 17,
+   "off": 19,
+   "coach": 1,
+   "window": 3
+  },
+  {
+   "who": "p4",
+   "on": 17,
+   "off": 19,
+   "coach": 1,
+   "window": 0
+  },
+  {
+   "who": "p5",
+   "on": 18,
+   "off": 19,
+   "coach": 0,
+   "window": 0
+  },
+  {
+   "who": "p6",
+   "on": 18,
+   "off": 19,
+   "coach": 0,
+   "window": 2
+  },
+  {
+   "who": "p7",
+   "on": 18,
+   "off": 19,
+   "coach": 0,
+   "window": 8
+  }
+ ],
+ "thumbnail": {
+  "at": 16.62
+ },
+ "samples": {
+  "stockholm-departure": {
+   "stop": 0,
+   "offset": 110,
+   "seconds": 190
+  },
+  "mountains": {
+   "at": 7.35,
+   "seconds": 60
+  },
+  "snowfall": {
+   "at": 4.2,
+   "seconds": 45
+  },
+  "stop-in-the-night": {
+   "stop": 13,
+   "offset": -40,
+   "seconds": 130
+  },
+  "northern-lights": {
+   "at": 16.5,
+   "seconds": 75
+  },
+  "kiruna-arrival": {
+   "stop": 19,
+   "offset": -60,
+   "seconds": 150
+  }
+ },
+ "view": "outside",
+ "consist": [
+  "seats",
+  "seats",
+  "bistro",
+  "sleep",
+  "sleep",
+  "sleep",
+  "luggage"
+ ],
+ "camera": [
+  {
+   "at": 0,
+   "far": 40,
+   "eye": 7,
+   "horizon": 637,
+   "lead": 20
+  },
+  {
+   "at": 0.25,
+   "far": 58,
+   "eye": 9,
+   "horizon": 655,
+   "lead": 22
+  },
+  {
+   "at": 0.6,
+   "far": 46,
+   "eye": 7.5,
+   "horizon": 637,
+   "lead": 26
+  },
+  {
+   "at": 1.3,
+   "far": 62,
+   "eye": 9,
+   "horizon": 650,
+   "lead": 12
+  },
+  {
+   "at": 1.7,
+   "far": 44,
+   "eye": 7.2,
+   "horizon": 637,
+   "lead": -20
+  },
+  {
+   "at": 2.25,
+   "far": 78,
+   "eye": 11,
+   "horizon": 673,
+   "lead": 4
+  },
+  {
+   "at": 2.72,
+   "far": 88,
+   "eye": 9,
+   "horizon": 655,
+   "lead": 10
+  },
+  {
+   "at": 3.25,
+   "far": 50,
+   "eye": 8,
+   "horizon": 642,
+   "lead": 24
+  },
+  {
+   "at": 3.6,
+   "far": 66,
+   "eye": 10,
+   "horizon": 660,
+   "lead": -10
+  },
+  {
+   "at": 4.3,
+   "far": 40,
+   "eye": 7,
+   "horizon": 630,
+   "lead": 20
+  },
+  {
+   "at": 4.66,
+   "far": 60,
+   "eye": 9,
+   "horizon": 650,
+   "lead": -30
+  },
+  {
+   "at": 5.3,
+   "far": 84,
+   "eye": 12,
+   "horizon": 678,
+   "lead": 0
+  },
+  {
+   "at": 5.86,
+   "far": 92,
+   "eye": 8,
+   "horizon": 655,
+   "lead": 8
+  },
+  {
+   "at": 6.34,
+   "far": 90,
+   "eye": 9,
+   "horizon": 673,
+   "lead": 6
+  },
+  {
+   "at": 6.75,
+   "far": 72,
+   "eye": 10,
+   "horizon": 691,
+   "lead": 22
+  },
+  {
+   "at": 7.3,
+   "far": 100,
+   "eye": 13,
+   "horizon": 740,
+   "lead": -8
+  },
+  {
+   "at": 7.6,
+   "far": 96,
+   "eye": 12,
+   "horizon": 730,
+   "lead": 10
+  },
+  {
+   "at": 8.12,
+   "far": 94,
+   "eye": 9,
+   "horizon": 664,
+   "lead": 4
+  },
+  {
+   "at": 8.62,
+   "far": 52,
+   "eye": 8,
+   "horizon": 644,
+   "lead": -36
+  },
+  {
+   "at": 9.4,
+   "far": 44,
+   "eye": 7.2,
+   "horizon": 635,
+   "lead": 22
+  },
+  {
+   "at": 9.9,
+   "far": 86,
+   "eye": 8,
+   "horizon": 655,
+   "lead": 8
+  },
+  {
+   "at": 10.4,
+   "far": 46,
+   "eye": 7.5,
+   "horizon": 637,
+   "lead": -14
+  },
+  {
+   "at": 10.9,
+   "far": 74,
+   "eye": 10,
+   "horizon": 664,
+   "lead": 24
+  },
+  {
+   "at": 11.5,
+   "far": 92,
+   "eye": 12,
+   "horizon": 720,
+   "lead": 0
+  },
+  {
+   "at": 12.0,
+   "far": 104,
+   "eye": 13,
+   "horizon": 750,
+   "lead": -14
+  },
+  {
+   "at": 12.5,
+   "far": 58,
+   "eye": 9,
+   "horizon": 655,
+   "lead": 20
+  },
+  {
+   "at": 13.05,
+   "far": 48,
+   "eye": 8,
+   "horizon": 642,
+   "lead": 22
+  },
+  {
+   "at": 13.45,
+   "far": 42,
+   "eye": 7,
+   "horizon": 632,
+   "lead": -24
+  },
+  {
+   "at": 13.88,
+   "far": 84,
+   "eye": 9,
+   "horizon": 660,
+   "lead": 6
+  },
+  {
+   "at": 14.5,
+   "far": 76,
+   "eye": 11,
+   "horizon": 691,
+   "lead": 20
+  },
+  {
+   "at": 15.1,
+   "far": 102,
+   "eye": 13,
+   "horizon": 750,
+   "lead": 0
+  },
+  {
+   "at": 15.5,
+   "far": 60,
+   "eye": 9,
+   "horizon": 668,
+   "lead": -30
+  },
+  {
+   "at": 16.12,
+   "far": 84,
+   "eye": 11,
+   "horizon": 710,
+   "lead": 18
+  },
+  {
+   "at": 16.62,
+   "far": 106,
+   "eye": 14,
+   "horizon": 765,
+   "lead": 2
+  },
+  {
+   "at": 17.3,
+   "far": 90,
+   "eye": 10,
+   "horizon": 700,
+   "lead": 10
+  },
+  {
+   "at": 17.62,
+   "far": 70,
+   "eye": 10,
+   "horizon": 691,
+   "lead": -16
+  },
+  {
+   "at": 18.22,
+   "far": 96,
+   "eye": 13,
+   "horizon": 700,
+   "lead": 12
+  },
+  {
+   "at": 18.52,
+   "far": 88,
+   "eye": 9,
+   "horizon": 664,
+   "lead": 6
+  },
+  {
+   "at": 18.75,
+   "far": 64,
+   "eye": 9,
+   "horizon": 660,
+   "lead": 22
+  },
+  {
+   "at": 19,
+   "far": 44,
+   "eye": 7.5,
+   "horizon": 646,
+   "lead": 8
+  }
+ ]
+}

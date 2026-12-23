@@ -1,0 +1,13 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-23T10:13:23.193Z",
+  "prompt": "Image 1 is a painting. Repaint it in high detail, same composition, same framing, same straight-on view, same furniture in the same places, same painterly realism, with these changes only: the viewer's polished wooden table along the bottom edge now runs across the whole width of the picture, from the left edge to the right edge, straight and level, in front of the carpet, with only the mug, the brass candle lantern and the closed green book on it, in the same places. There is no steam above the mug. The window and the door glass are clean and clear, without any frost or ice. No moon. The rest stays exactly as it is: window, chairs, table lamps, post, door, wall lamp, luggage rack. No people, no text.",
+  "refs": [
+    "drafts/interior-1.png"
+  ],
+  "aspect": "16:9",
+  "resolution": "2K",
+  "quality": "high",
+  "raw": "gen/interior-lit.png",
+  "cost": 0.045
+}

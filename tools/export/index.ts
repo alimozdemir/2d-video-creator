@@ -6,6 +6,7 @@
  * Headless Chrome draws one loop frame by frame and sends the pixels here, ffmpeg encodes them once,
  * and the loop is then repeated without encoding it again. The sound has its own, longer loop, so it does not repeat every minute.
  */
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -23,6 +24,11 @@ const { values: args, positionals: [scene] } = parseArgs({
   },
 });
 if (!scene) { console.error(usage); process.exit(1); }
+// a journey is one long film, not a loop
+if (existsSync(fileURLToPath(new URL(`../../journeys/${scene}/journey.json`, import.meta.url)))) {
+  const done = spawnSync(process.execPath, [fileURLToPath(new URL('../journey/index.ts', import.meta.url)), 'render', scene, '--fps', args.fps, '--crf', args.crf, ...(args.audio ? [] : ['--no-sound'])], { stdio: 'inherit' });
+  process.exit(done.status ?? 1);
+}
 const minutes = Number(args.minutes), fps = Number(args.fps), volume = Number(args.volume);
 if (!(minutes > 0) || !(fps > 0) || !Number.isFinite(volume)) { console.error(usage); process.exit(1); }
 

@@ -10,6 +10,9 @@ Cozy 2D/2.5D looping scenes for long ambience videos, made from code-drawn SVG a
 | Night train through the snow (painted) | `plates/night-train/plate.json` |
 | Night train, second painting (painted) | `plates/night-train-2/plate.json` |
 | Night train, asleep over a book (painted) | `plates/night-train-3/plate.json` |
+| Night Train North, seen from outside: Stockholm to Kiruna, 3 hours, no loop | `journeys/night-train-north-outside/journey.json` |
+| Night Train North through the four seasons: one ride, one year | `journeys/night-train-north-seasons/journey.json` |
+| Night Train North from the air (2.5D): the camera flies around the train | `journeys/night-train-north-flight/journey.json` |
 | Foggy park with a bench (scenario) | `scenarios/foggy-park-bench.json` |
 
 Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a finished painting animated in layers, see [docs/PLATES.md](docs/PLATES.md).
@@ -28,6 +31,7 @@ Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a fi
 | `npm run scenario` | The scenario tool behind it: brief, checks, unattended batches |
 | `npm run look -- <scene>` | Pictures, close-ups and motion checks of a scene |
 | `npm run export -- <scene>` | A one-hour video of the scene with quiet sound, see [Export](#export) |
+| `npm run journey -- plan` / `check` / `samples` / `render night-train-north` | A long ride that never repeats: Stockholm to Kiruna in 3 hours (`-outside`: the train seen from outside, `-seasons`: a year in one ride, `-flight`: 2.5D from the air), see [docs/JOURNEYS.md](docs/JOURNEYS.md) |
 | `npm run music -- init <scene>` / `plan` / `render <mix>` | A music video: the scene's loop under songs from `music/`, each song's name shown as it starts, set up in `mixes/<mix>.json`, see [docs/MUSIC.md](docs/MUSIC.md) |
 | `npm run gallery` | All assets and their variations, in any theme and filter, with painted or storybook people, or side by side |
 | `npm run validate` | Checks colors, sizes, rig parts, determinism, the feet of every walker, dog and horse, rolling wheels, and collisions between skaters |
@@ -65,6 +69,7 @@ Scenes are made in two ways: drawn in code from SVG assets, or **painted**: a fi
 - [Themes: what things look like](docs/THEMES.md)
 - [Filters: colors and film effects](docs/FILTERS.md)
 - [Art: drawn or painted by Flux](docs/ART.md)
+- [Journeys: long rides that never repeat](docs/JOURNEYS.md)
 - [Writing scenes with an LLM](docs/SCENARIOS.md)
 - [Painted scenes](docs/PLATES.md)
 - [Music videos](docs/MUSIC.md)

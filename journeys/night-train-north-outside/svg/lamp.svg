@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96.0 324.0" width="96" height="324"><defs><linearGradient id="g1" x1="0" y1="1" x2="0" y2="0"><stop offset="0.000" stop-color="#ffcf78"/><stop offset="0.600" stop-color="#fff0c0"/><stop offset="1.000" stop-color="#ffe09a"/></linearGradient></defs><path d="M48.0 324.0 L48.0 39.0" fill="none" stroke="#2b3350" stroke-width="7.80" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M45.3 324.0 L45.3 39.0" fill="none" stroke="#7787b5" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="37.2" y="294.0" width="21.6" height="30.0" rx="3.0" fill="#2b3350"/>
+<path d="M31.2 69.0 L64.8 69.0 L72.0 32.4 L24.0 32.4 Z" fill="url(#g1)"/>
+<path d="M31.2 69.0 L24.0 32.4" fill="none" stroke="#2b3350" stroke-width="2.10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64.8 69.0 L72.0 32.4" fill="none" stroke="#2b3350" stroke-width="2.10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48.0 69.0 L48.0 32.4" fill="none" stroke="#2b3350" stroke-width="2.10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20.4 32.4 L75.6 32.4 L48.0 14.4 Z" fill="#2b3350"/>
+<path d="M18.0 31.2 C15.0 30.6 25.0 25.0 30.0 20.4 C35.0 15.8 42.0 3.6 48.0 3.6 C54.0 3.6 61.0 15.8 66.0 20.4 C71.0 25.0 81.0 30.6 78.0 31.2 C75.0 31.8 58.0 24.0 48.0 24.0 C38.0 24.0 21.0 31.8 18.0 31.2 Z" fill="#cbd7f0"/></svg>

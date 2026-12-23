@@ -13,7 +13,7 @@
  *       Edits the plate's painting into a new layer of the same size (a variant with the lamp brighter, a figure on its own, the room
  *       without the figure...) and prints the layer to add to plate.json.
  *
- * Every command takes --dry: it prints the request and spends nothing.
+ * Every command takes --dry: it prints the request and spends nothing. --ledger <file> books every call in a ledger with a hard limit (see ledger.ts).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative } from 'node:path';
@@ -21,19 +21,20 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import type { PlateLayer, PlateScene, Rect } from '../../engine/plate/types.ts';
 import { aspects, body, generate, model, nearestAspect, resolutions, type Aspect, type Request, type Resolution } from './openrouter.ts';
+import { booked } from './ledger.ts';
 import { crop, cropWrap, key, loopEnds, png, read, size, write } from './raster.ts';
 
 const usage = `npm run gen -- image <out> --prompt "..." [--ref file]... [--aspect 16:9] [--res 2K] [--quality high|low] [--fit file] [--key top|border]
 npm run gen -- strip <plate> <layer> [--aspect 21:9] [--res 2K] [--opaque] [--reuse]
 npm run gen -- layer <plate> <id> --prompt "..." [--ref file]... [--key border] [--reuse]
-All take --dry to print the request without spending anything.`;
+All take --dry to print the request without spending anything, and --ledger <file> to keep under a spending limit.`;
 
 const { values: args, positionals: [command, ...rest] } = parseArgs({
   allowPositionals: true,
   options: {
     prompt: { type: 'string' }, ref: { type: 'string', multiple: true, default: [] }, aspect: { type: 'string' }, res: { type: 'string', default: '2K' },
     quality: { type: 'string', default: 'high' }, fit: { type: 'string' }, key: { type: 'string' }, 
-    opaque: { type: 'boolean', default: false }, reuse: { type: 'boolean', default: false }, dry: { type: 'boolean', default: false },
+    opaque: { type: 'boolean', default: false }, reuse: { type: 'boolean', default: false }, dry: { type: 'boolean', default: false }, ledger: { type: 'string' },
   },
 });
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -56,7 +57,8 @@ async function ask(request: Request, raw: string): Promise<{ bytes: Buffer; cost
     return { bytes: readFileSync(raw) };
   }
   console.log(`Asking ${model} (${request.aspect}, ${request.resolution}, ${request.refs?.length ?? 0} reference${request.refs?.length === 1 ? '' : 's'})...`);
-  const started = Date.now(), result = await generate(request);
+  const started = Date.now(), ledger = args.ledger ?? process.env.GEN_LEDGER;
+  const result = ledger ? await booked(ledger, { what: relative(root, raw), aspect: request.aspect, resolution: request.resolution, quality: request.quality, refs: request.refs?.length ?? 0 }, () => generate(request)) : await generate(request);
   mkdirSync(dirname(raw), { recursive: true });
   writeFileSync(raw, result.bytes);
   console.log(`  ${((Date.now() - started) / 1000).toFixed(1)} s${result.cost !== undefined ? `, $${result.cost.toFixed(4)}` : ''} → ${relative(root, raw)}`);

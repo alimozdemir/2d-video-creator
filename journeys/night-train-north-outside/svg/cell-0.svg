@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130.8 165.0" width="131" height="165"><defs><linearGradient id="g1" x1="0" y1="1" x2="0" y2="0"><stop offset="0.000" stop-color="#59321f"/><stop offset="0.500" stop-color="#a86c3c"/><stop offset="1.000" stop-color="#f0c078"/></linearGradient><radialGradient id="g2"><stop offset="0" stop-color="#ffe9a8" stop-opacity="0.75"/><stop offset="1" stop-color="#ffc060" stop-opacity="0"/></radialGradient></defs><rect x="0.0" y="0.0" width="130.8" height="165.0" fill="url(#g1)"/>
+<rect x="0.0" y="0.0" width="3.0" height="165.0" fill="#3b2018"/>
+<rect x="127.8" y="0.0" width="3.0" height="165.0" fill="#3b2018"/>
+<rect x="6.0" y="40.2" width="118.8" height="6.0" fill="#6b4028"/>
+<path d="M6.0 40.2 C-8.8 38.4 23.0 31.8 36.0 30.6 C49.0 29.4 69.2 33.2 84.0 33.0 C98.8 32.8 118.0 28.0 124.8 29.4 C131.6 30.8 144.6 39.6 124.8 41.4 C105.0 43.2 20.8 42.0 6.0 40.2 Z" fill="#dfe3ee"/>
+<rect x="6.0" y="107.4" width="118.8" height="6.0" fill="#6b4028"/>
+<path d="M6.0 107.4 C-13.3 105.8 1.0 100.0 9.0 97.8 C17.0 95.6 39.5 94.2 54.0 94.2 C68.5 94.2 84.2 97.6 96.0 97.8 C107.8 98.0 120.0 93.8 124.8 95.4 C129.6 97.0 144.6 105.4 124.8 107.4 C105.0 109.4 25.3 109.0 6.0 107.4 Z" fill="#8f3a40"/>
+<path d="M93.0 97.8 C88.6 96.2 93.2 89.0 97.2 87.0 C101.2 85.0 112.6 84.2 117.0 85.8 C121.4 87.4 127.6 94.6 123.6 96.6 C119.6 98.6 97.4 99.4 93.0 97.8 Z" fill="#f1efe6"/>
+<ellipse cx="114.0" cy="65.4" rx="3.6" ry="4.8" fill="#fff8dc"/>
+<ellipse cx="114.0" cy="67.8" rx="45.0" ry="36.0" fill="url(#g2)"/></svg>

@@ -1,0 +1,4392 @@
+{
+ "worldPages": 6,
+ "world": {
+  "spruce-0": {
+   "page": 1,
+   "x": 1673,
+   "y": 10,
+   "w": 330,
+   "h": 692,
+   "ppm": 50.0,
+   "group": "spruce",
+   "foot": 8
+  },
+  "spruce-1": {
+   "page": 0,
+   "x": 10,
+   "y": 10,
+   "w": 511,
+   "h": 1123,
+   "ppm": 50.0,
+   "group": "spruce",
+   "foot": 8
+  },
+  "spruce-2": {
+   "page": 0,
+   "x": 541,
+   "y": 10,
+   "w": 305,
+   "h": 1079,
+   "ppm": 50.0,
+   "group": "spruce",
+   "foot": 8
+  },
+  "spruce-3": {
+   "page": 1,
+   "x": 10,
+   "y": 10,
+   "w": 413,
+   "h": 1001,
+   "ppm": 50.0,
+   "group": "spruce",
+   "foot": 8
+  },
+  "spruce-4": {
+   "page": 0,
+   "x": 1313,
+   "y": 10,
+   "w": 355,
+   "h": 1005,
+   "ppm": 50.0,
+   "group": "spruce",
+   "foot": 8
+  },
+  "spruce-5": {
+   "page": 0,
+   "x": 1410,
+   "y": 1153,
+   "w": 315,
+   "h": 665,
+   "ppm": 50.0,
+   "group": "spruce",
+   "foot": 8
+  },
+  "spruce-6": {
+   "page": 1,
+   "x": 443,
+   "y": 10,
+   "w": 406,
+   "h": 922,
+   "ppm": 50.0,
+   "group": "spruce",
+   "foot": 8
+  },
+  "spruce-7": {
+   "page": 0,
+   "x": 866,
+   "y": 10,
+   "w": 427,
+   "h": 1062,
+   "ppm": 50.0,
+   "group": "spruce",
+   "foot": 8
+  },
+  "spruce-8": {
+   "page": 1,
+   "x": 869,
+   "y": 10,
+   "w": 431,
+   "h": 918,
+   "ppm": 50.0,
+   "group": "spruce",
+   "foot": 8
+  },
+  "pine-0": {
+   "page": 2,
+   "x": 435,
+   "y": 10,
+   "w": 244,
+   "h": 587,
+   "ppm": 24.991816693944354,
+   "group": "pine",
+   "foot": 4
+  },
+  "pine-1": {
+   "page": 2,
+   "x": 1346,
+   "y": 629,
+   "w": 206,
+   "h": 433,
+   "ppm": 24.991816693944354,
+   "group": "pine",
+   "foot": 4
+  },
+  "pine-2": {
+   "page": 2,
+   "x": 10,
+   "y": 10,
+   "w": 405,
+   "h": 599,
+   "ppm": 24.991816693944354,
+   "group": "pine",
+   "foot": 4
+  },
+  "birch-0": {
+   "page": 2,
+   "x": 699,
+   "y": 10,
+   "w": 543,
+   "h": 576,
+   "ppm": 24.991816693944354,
+   "group": "birch",
+   "foot": 4
+  },
+  "birch-1": {
+   "page": 2,
+   "x": 10,
+   "y": 629,
+   "w": 206,
+   "h": 529,
+   "ppm": 24.991816693944354,
+   "group": "birch",
+   "foot": 4
+  },
+  "birch-2": {
+   "page": 2,
+   "x": 1572,
+   "y": 629,
+   "w": 168,
+   "h": 371,
+   "ppm": 24.991816693944354,
+   "group": "birch",
+   "foot": 4
+  },
+  "cottage-0": {
+   "page": 2,
+   "x": 10,
+   "y": 1673,
+   "w": 446,
+   "h": 339,
+   "ppm": 36.0,
+   "group": "cottage",
+   "foot": 6
+  },
+  "cottage-1": {
+   "page": 3,
+   "x": 1483,
+   "y": 1100,
+   "w": 408,
+   "h": 277,
+   "ppm": 36.0,
+   "group": "cottage",
+   "foot": 6
+  },
+  "cottage-2": {
+   "page": 2,
+   "x": 1322,
+   "y": 1673,
+   "w": 447,
+   "h": 309,
+   "ppm": 36.0,
+   "group": "cottage",
+   "foot": 6
+  },
+  "cottage-3": {
+   "page": 2,
+   "x": 476,
+   "y": 1673,
+   "w": 464,
+   "h": 337,
+   "ppm": 36.0,
+   "group": "cottage",
+   "foot": 6
+  },
+  "cottage-4": {
+   "page": 4,
+   "x": 10,
+   "y": 816,
+   "w": 337,
+   "h": 220,
+   "ppm": 36.0,
+   "group": "cottage",
+   "foot": 6
+  },
+  "cottage-5": {
+   "page": 3,
+   "x": 1557,
+   "y": 1416,
+   "w": 421,
+   "h": 275,
+   "ppm": 36.0,
+   "group": "cottage",
+   "foot": 6
+  },
+  "platform-0": {
+   "page": 1,
+   "x": 1320,
+   "y": 10,
+   "w": 333,
+   "h": 698,
+   "ppm": 130.0,
+   "group": "platform",
+   "foot": 8
+  },
+  "platform-1": {
+   "page": 1,
+   "x": 1474,
+   "y": 1031,
+   "w": 380,
+   "h": 644,
+   "ppm": 130.0,
+   "group": "platform",
+   "foot": 8
+  },
+  "platform-2": {
+   "page": 0,
+   "x": 1688,
+   "y": 10,
+   "w": 260,
+   "h": 703,
+   "ppm": 130.0,
+   "group": "platform",
+   "foot": 8
+  },
+  "platform-3": {
+   "page": 2,
+   "x": 1262,
+   "y": 10,
+   "w": 626,
+   "h": 558,
+   "ppm": 130.0,
+   "group": "platform",
+   "foot": 8
+  },
+  "platform-4": {
+   "page": 2,
+   "x": 990,
+   "y": 629,
+   "w": 336,
+   "h": 467,
+   "ppm": 130.0,
+   "group": "platform",
+   "foot": 8
+  },
+  "platform-5": {
+   "page": 0,
+   "x": 1745,
+   "y": 1153,
+   "w": 165,
+   "h": 594,
+   "ppm": 130.0,
+   "group": "platform",
+   "foot": 8
+  },
+  "platform-6": {
+   "page": 2,
+   "x": 1789,
+   "y": 1673,
+   "w": 209,
+   "h": 266,
+   "ppm": 130.0,
+   "group": "platform",
+   "foot": 8
+  },
+  "platform-7": {
+   "page": 2,
+   "x": 1760,
+   "y": 629,
+   "w": 260,
+   "h": 275,
+   "ppm": 130.0,
+   "group": "platform",
+   "foot": 8
+  },
+  "platform-8": {
+   "page": 2,
+   "x": 236,
+   "y": 629,
+   "w": 734,
+   "h": 469,
+   "ppm": 130.0,
+   "group": "platform",
+   "foot": 8
+  },
+  "forest-a": {
+   "page": 2,
+   "x": 10,
+   "y": 1178,
+   "w": 2000,
+   "h": 475,
+   "ppm": 22.25859247135843,
+   "group": "pano",
+   "foot": 0
+  },
+  "forest-b": {
+   "page": 3,
+   "x": 10,
+   "y": 10,
+   "w": 1527,
+   "h": 422,
+   "ppm": 16.99443535188216,
+   "group": "pano",
+   "foot": 0
+  },
+  "forest-c": {
+   "page": 3,
+   "x": 10,
+   "y": 779,
+   "w": 1527,
+   "h": 301,
+   "ppm": 29.990180032733225,
+   "group": "pano",
+   "foot": 0
+  },
+  "hill-a": {
+   "page": 4,
+   "x": 10,
+   "y": 1494,
+   "w": 1527,
+   "h": 168,
+   "ppm": 0.7997381342062194,
+   "group": "pano",
+   "foot": 0
+  },
+  "hill-b": {
+   "page": 3,
+   "x": 10,
+   "y": 1726,
+   "w": 1527,
+   "h": 286,
+   "ppm": 0.6997708674304419,
+   "group": "pano",
+   "foot": 0
+  },
+  "hill-c": {
+   "page": 3,
+   "x": 10,
+   "y": 1416,
+   "w": 1527,
+   "h": 290,
+   "ppm": 0.6997708674304419,
+   "group": "pano",
+   "foot": 0
+  },
+  "station-2a": {
+   "page": 0,
+   "x": 10,
+   "y": 1153,
+   "w": 1380,
+   "h": 789,
+   "ppm": 48.0,
+   "group": "station",
+   "foot": 0
+  },
+  "station-2b": {
+   "page": 1,
+   "x": 10,
+   "y": 1031,
+   "w": 1444,
+   "h": 718,
+   "ppm": 48.0,
+   "group": "station",
+   "foot": 0
+  },
+  "st-stockholm": {
+   "page": 1,
+   "x": 617,
+   "y": 1769,
+   "w": 515,
+   "h": 253,
+   "ppm": 14.903225806451612,
+   "group": "station",
+   "foot": 8
+  },
+  "st-arlanda": {
+   "page": 4,
+   "x": 815,
+   "y": 816,
+   "w": 469,
+   "h": 213,
+   "ppm": 22.209302325581397,
+   "group": "station",
+   "base": 0.83,
+   "foot": 8
+  },
+  "st-soderhamn": {
+   "page": 4,
+   "x": 1557,
+   "y": 1494,
+   "w": 427,
+   "h": 157,
+   "ppm": 24.107142857142858,
+   "group": "station",
+   "foot": 8
+  },
+  "st-hudiksvall": {
+   "page": 4,
+   "x": 1550,
+   "y": 10,
+   "w": 460,
+   "h": 250,
+   "ppm": 19.82608695652174,
+   "group": "station",
+   "foot": 8
+  },
+  "st-sundsvall": {
+   "page": 4,
+   "x": 10,
+   "y": 304,
+   "w": 502,
+   "h": 243,
+   "ppm": 18.72881355932203,
+   "group": "station",
+   "foot": 8
+  },
+  "st-harnosand": {
+   "page": 4,
+   "x": 1075,
+   "y": 10,
+   "w": 455,
+   "h": 261,
+   "ppm": 20.60344827586207,
+   "group": "station",
+   "foot": 8
+  },
+  "st-kramfors": {
+   "page": 4,
+   "x": 367,
+   "y": 816,
+   "w": 428,
+   "h": 215,
+   "ppm": 19.3,
+   "group": "station",
+   "foot": 8
+  },
+  "st-ornskoldsvik": {
+   "page": 4,
+   "x": 282,
+   "y": 1682,
+   "w": 497,
+   "h": 153,
+   "ppm": 18.714285714285715,
+   "group": "station",
+   "foot": 8
+  },
+  "st-umea": {
+   "page": 1,
+   "x": 1152,
+   "y": 1769,
+   "w": 442,
+   "h": 244,
+   "ppm": 15.857142857142858,
+   "group": "station",
+   "foot": 8
+  },
+  "st-vindeln": {
+   "page": 4,
+   "x": 1304,
+   "y": 816,
+   "w": 435,
+   "h": 213,
+   "ppm": 23.29268292682927,
+   "group": "station",
+   "foot": 8
+  },
+  "st-bastutrask": {
+   "page": 4,
+   "x": 532,
+   "y": 304,
+   "w": 517,
+   "h": 238,
+   "ppm": 22.5,
+   "group": "station",
+   "foot": 8
+  },
+  "st-jorn": {
+   "page": 1,
+   "x": 1614,
+   "y": 1769,
+   "w": 412,
+   "h": 234,
+   "ppm": 22.5531914893617,
+   "group": "station",
+   "foot": 8
+  },
+  "st-alvsbyn": {
+   "page": 4,
+   "x": 399,
+   "y": 1282,
+   "w": 381,
+   "h": 187,
+   "ppm": 33.0,
+   "group": "station",
+   "foot": 8
+  },
+  "st-boden": {
+   "page": 1,
+   "x": 10,
+   "y": 1769,
+   "w": 587,
+   "h": 256,
+   "ppm": 20.526315789473685,
+   "group": "station",
+   "foot": 8
+  },
+  "st-murjek": {
+   "page": 4,
+   "x": 1623,
+   "y": 1282,
+   "w": 335,
+   "h": 166,
+   "ppm": 36.0,
+   "group": "station",
+   "foot": 8
+  },
+  "st-nattavaara": {
+   "page": 4,
+   "x": 10,
+   "y": 1282,
+   "w": 369,
+   "h": 192,
+   "ppm": 34.0,
+   "group": "station",
+   "foot": 8
+  },
+  "st-gallivare": {
+   "page": 3,
+   "x": 10,
+   "y": 1100,
+   "w": 572,
+   "h": 296,
+   "ppm": 21.076923076923077,
+   "group": "station",
+   "foot": 8
+  },
+  "st-kiruna": {
+   "page": 4,
+   "x": 1175,
+   "y": 1282,
+   "w": 428,
+   "h": 172,
+   "ppm": 26.78571428571429,
+   "group": "station",
+   "foot": 8
+  },
+  "cathedral": {
+   "page": 2,
+   "x": 960,
+   "y": 1673,
+   "w": 342,
+   "h": 317,
+   "ppm": 2.95,
+   "group": "mark",
+   "foot": 8
+  },
+  "church": {
+   "page": 3,
+   "x": 1557,
+   "y": 779,
+   "w": 333,
+   "h": 301,
+   "ppm": 6.642857142857143,
+   "group": "mark",
+   "foot": 8
+  },
+  "mill": {
+   "page": 3,
+   "x": 1557,
+   "y": 1726,
+   "w": 366,
+   "h": 268,
+   "ppm": 4.730769230769231,
+   "group": "mark",
+   "foot": 8
+  },
+  "goat": {
+   "page": 3,
+   "x": 1363,
+   "y": 452,
+   "w": 340,
+   "h": 306,
+   "ppm": 21.846153846153847,
+   "group": "mark",
+   "foot": 8
+  },
+  "lighthouse": {
+   "page": 3,
+   "x": 1723,
+   "y": 452,
+   "w": 312,
+   "h": 270,
+   "ppm": 9.538461538461538,
+   "group": "mark",
+   "foot": 8
+  },
+  "islet": {
+   "page": 4,
+   "x": 1363,
+   "y": 1056,
+   "w": 376,
+   "h": 196,
+   "ppm": 10.875,
+   "group": "mark",
+   "foot": 8
+  },
+  "boathouse": {
+   "page": 4,
+   "x": 800,
+   "y": 1282,
+   "w": 355,
+   "h": 183,
+   "ppm": 23.0,
+   "group": "mark",
+   "foot": 8
+  },
+  "boat": {
+   "page": 4,
+   "x": 1599,
+   "y": 304,
+   "w": 335,
+   "h": 222,
+   "ppm": 20.0,
+   "group": "mark",
+   "foot": 8
+  },
+  "suburb-0": {
+   "page": 4,
+   "x": 623,
+   "y": 10,
+   "w": 432,
+   "h": 266,
+   "ppm": 18.76923076923077,
+   "group": "suburb",
+   "foot": 8
+  },
+  "suburb-1": {
+   "page": 4,
+   "x": 10,
+   "y": 10,
+   "w": 593,
+   "h": 274,
+   "ppm": 16.8,
+   "group": "suburb",
+   "foot": 8
+  },
+  "suburb-2": {
+   "page": 3,
+   "x": 1557,
+   "y": 10,
+   "w": 339,
+   "h": 350,
+   "ppm": 9.647058823529411,
+   "group": "suburb",
+   "foot": 8
+  },
+  "village-0": {
+   "page": 3,
+   "x": 602,
+   "y": 1100,
+   "w": 414,
+   "h": 294,
+   "ppm": 25.904761904761905,
+   "group": "village",
+   "foot": 8
+  },
+  "village-1": {
+   "page": 3,
+   "x": 1036,
+   "y": 1100,
+   "w": 427,
+   "h": 279,
+   "ppm": 27.05263157894737,
+   "group": "village",
+   "foot": 8
+  },
+  "suburb-3": {
+   "page": 4,
+   "x": 1069,
+   "y": 304,
+   "w": 510,
+   "h": 235,
+   "ppm": 23.666666666666668,
+   "group": "suburb",
+   "foot": 8
+  },
+  "stockholm": {
+   "page": 3,
+   "x": 10,
+   "y": 452,
+   "w": 1333,
+   "h": 307,
+   "ppm": 1.9318840579710146,
+   "group": "pano",
+   "foot": 0
+  },
+  "mine": {
+   "page": 4,
+   "x": 10,
+   "y": 1056,
+   "w": 1333,
+   "h": 206,
+   "ppm": 0.215,
+   "group": "pano",
+   "foot": 0
+  },
+  "train-0": {
+   "page": 4,
+   "x": 10,
+   "y": 1857,
+   "w": 1348,
+   "h": 152,
+   "ppm": 21.29032258064516,
+   "group": "train",
+   "foot": 0
+  },
+  "train-2": {
+   "page": 5,
+   "x": 10,
+   "y": 10,
+   "w": 1354,
+   "h": 127,
+   "ppm": 22.47457627118644,
+   "group": "train",
+   "foot": 0
+  },
+  "car": {
+   "page": 4,
+   "x": 1005,
+   "y": 1682,
+   "w": 222,
+   "h": 106,
+   "ppm": 41.27659574468085,
+   "group": "road",
+   "foot": 6
+  },
+  "barrier": {
+   "page": 4,
+   "x": 1247,
+   "y": 1682,
+   "w": 178,
+   "h": 99,
+   "ppm": 34.090909090909086,
+   "group": "road",
+   "foot": 6
+  },
+  "moose": {
+   "page": 4,
+   "x": 1759,
+   "y": 816,
+   "w": 232,
+   "h": 193,
+   "ppm": 61.81818181818182,
+   "group": "animal",
+   "foot": 6
+  },
+  "reindeer-0": {
+   "page": 4,
+   "x": 1759,
+   "y": 1056,
+   "w": 216,
+   "h": 188,
+   "ppm": 75.2,
+   "group": "animal",
+   "foot": 6
+  },
+  "reindeer-1": {
+   "page": 4,
+   "x": 10,
+   "y": 1682,
+   "w": 252,
+   "h": 155,
+   "ppm": 75.9322033898305,
+   "group": "animal",
+   "foot": 6
+  },
+  "fox": {
+   "page": 4,
+   "x": 799,
+   "y": 1682,
+   "w": 186,
+   "h": 138,
+   "ppm": 137.3913043478261,
+   "group": "animal",
+   "foot": 6
+  },
+  "signal": {
+   "page": 1,
+   "x": 1874,
+   "y": 1031,
+   "w": 146,
+   "h": 192,
+   "ppm": 62.10526315789474,
+   "group": "road",
+   "foot": 6
+  },
+  "bridge": {
+   "page": 4,
+   "x": 10,
+   "y": 567,
+   "w": 2028,
+   "h": 229,
+   "ppm": 1.0712372790573113,
+   "group": "mark",
+   "foot": 0
+  },
+  "white": {
+   "page": 0,
+   "x": 1968,
+   "y": 10,
+   "w": 24,
+   "h": 24,
+   "ppm": 1,
+   "group": "plain",
+   "foot": 0
+  }
+ },
+ "peoplePages": 6,
+ "people": {
+  "sprites": {
+   "leg-0": {
+    "page": 0,
+    "x": 10,
+    "y": 1104,
+    "w": 221,
+    "h": 660,
+    "ppm": 1,
+    "group": "leg",
+    "foot": 0
+   },
+   "leg-1": {
+    "page": 0,
+    "x": 1651,
+    "y": 10,
+    "w": 218,
+    "h": 663,
+    "ppm": 1,
+    "group": "leg",
+    "foot": 0
+   },
+   "leg-2": {
+    "page": 0,
+    "x": 1412,
+    "y": 10,
+    "w": 219,
+    "h": 664,
+    "ppm": 1,
+    "group": "leg",
+    "foot": 0
+   },
+   "leg-3": {
+    "page": 0,
+    "x": 909,
+    "y": 10,
+    "w": 226,
+    "h": 666,
+    "ppm": 1,
+    "group": "leg",
+    "foot": 0
+   },
+   "leg-5": {
+    "page": 0,
+    "x": 1155,
+    "y": 10,
+    "w": 237,
+    "h": 666,
+    "ppm": 1,
+    "group": "leg",
+    "foot": 0
+   },
+   "leg-6": {
+    "page": 0,
+    "x": 395,
+    "y": 10,
+    "w": 237,
+    "h": 669,
+    "ppm": 1,
+    "group": "leg",
+    "foot": 0
+   },
+   "leg-7": {
+    "page": 0,
+    "x": 652,
+    "y": 10,
+    "w": 237,
+    "h": 667,
+    "ppm": 1,
+    "group": "leg",
+    "foot": 0
+   },
+   "leg-8": {
+    "page": 0,
+    "x": 10,
+    "y": 10,
+    "w": 365,
+    "h": 1074,
+    "ppm": 1,
+    "group": "leg",
+    "foot": 0
+   },
+   "oldman-arm": {
+    "page": 0,
+    "x": 1753,
+    "y": 1784,
+    "w": 95,
+    "h": 210,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "oldman-shut": {
+    "page": 4,
+    "x": 1546,
+    "y": 612,
+    "w": 173,
+    "h": 576,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "oldman-side": {
+    "page": 4,
+    "x": 1739,
+    "y": 612,
+    "w": 173,
+    "h": 576,
+    "ppm": 310.55555555555554,
+    "group": "person",
+    "foot": 0
+   },
+   "oldman-q": {
+    "page": 5,
+    "x": 1372,
+    "y": 10,
+    "w": 191,
+    "h": 572,
+    "ppm": 308.3333333333333,
+    "group": "person",
+    "foot": 0
+   },
+   "oldman-front": {
+    "page": 5,
+    "x": 1583,
+    "y": 10,
+    "w": 208,
+    "h": 572,
+    "ppm": 308.3333333333333,
+    "group": "person",
+    "foot": 0
+   },
+   "oldman-back": {
+    "page": 5,
+    "x": 10,
+    "y": 10,
+    "w": 207,
+    "h": 575,
+    "ppm": 310.0,
+    "group": "person",
+    "foot": 0
+   },
+   "beanie-arm": {
+    "page": 1,
+    "x": 1950,
+    "y": 10,
+    "w": 82,
+    "h": 213,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "beanie-shut": {
+    "page": 4,
+    "x": 1234,
+    "y": 10,
+    "w": 172,
+    "h": 581,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "beanie-side": {
+    "page": 4,
+    "x": 1426,
+    "y": 10,
+    "w": 172,
+    "h": 581,
+    "ppm": 318.64406779661016,
+    "group": "person",
+    "foot": 0
+   },
+   "beanie-q": {
+    "page": 4,
+    "x": 10,
+    "y": 10,
+    "w": 184,
+    "h": 582,
+    "ppm": 319.774011299435,
+    "group": "person",
+    "foot": 0
+   },
+   "beanie-front": {
+    "page": 3,
+    "x": 676,
+    "y": 1260,
+    "w": 198,
+    "h": 584,
+    "ppm": 320.33898305084745,
+    "group": "person",
+    "foot": 0
+   },
+   "beanie-back": {
+    "page": 3,
+    "x": 1348,
+    "y": 635,
+    "w": 202,
+    "h": 589,
+    "ppm": 323.1638418079096,
+    "group": "person",
+    "foot": 0
+   },
+   "office-arm": {
+    "page": 0,
+    "x": 355,
+    "y": 1784,
+    "w": 91,
+    "h": 223,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "office-shut": {
+    "page": 1,
+    "x": 1845,
+    "y": 1270,
+    "w": 174,
+    "h": 606,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "office-side": {
+    "page": 2,
+    "x": 709,
+    "y": 639,
+    "w": 174,
+    "h": 606,
+    "ppm": 346.47058823529414,
+    "group": "person",
+    "foot": 0
+   },
+   "office-q": {
+    "page": 2,
+    "x": 1756,
+    "y": 1268,
+    "w": 207,
+    "h": 605,
+    "ppm": 345.88235294117646,
+    "group": "person",
+    "foot": 0
+   },
+   "office-front": {
+    "page": 1,
+    "x": 980,
+    "y": 640,
+    "w": 200,
+    "h": 609,
+    "ppm": 348.8235294117647,
+    "group": "person",
+    "foot": 0
+   },
+   "office-back": {
+    "page": 3,
+    "x": 10,
+    "y": 10,
+    "w": 199,
+    "h": 605,
+    "ppm": 345.88235294117646,
+    "group": "person",
+    "foot": 0
+   },
+   "student-arm": {
+    "page": 0,
+    "x": 1889,
+    "y": 10,
+    "w": 95,
+    "h": 231,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "student-shut": {
+    "page": 0,
+    "x": 1827,
+    "y": 1104,
+    "w": 174,
+    "h": 610,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "student-side": {
+    "page": 1,
+    "x": 10,
+    "y": 10,
+    "w": 174,
+    "h": 610,
+    "ppm": 329.44444444444446,
+    "group": "person",
+    "foot": 0
+   },
+   "student-q": {
+    "page": 0,
+    "x": 251,
+    "y": 1104,
+    "w": 177,
+    "h": 611,
+    "ppm": 330.0,
+    "group": "person",
+    "foot": 0
+   },
+   "student-front": {
+    "page": 1,
+    "x": 1200,
+    "y": 640,
+    "w": 211,
+    "h": 609,
+    "ppm": 328.88888888888886,
+    "group": "person",
+    "foot": 0
+   },
+   "student-back": {
+    "page": 1,
+    "x": 1431,
+    "y": 640,
+    "w": 214,
+    "h": 609,
+    "ppm": 328.88888888888886,
+    "group": "person",
+    "foot": 0
+   },
+   "commuter-arm": {
+    "page": 0,
+    "x": 466,
+    "y": 1784,
+    "w": 91,
+    "h": 223,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "commuter-side": {
+    "page": 2,
+    "x": 903,
+    "y": 639,
+    "w": 174,
+    "h": 606,
+    "ppm": 350.59523809523813,
+    "group": "person",
+    "foot": 0
+   },
+   "commuter-shut": {
+    "page": 2,
+    "x": 1097,
+    "y": 639,
+    "w": 174,
+    "h": 606,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "commuter-q": {
+    "page": 3,
+    "x": 229,
+    "y": 10,
+    "w": 207,
+    "h": 605,
+    "ppm": 350.0,
+    "group": "person",
+    "foot": 0
+   },
+   "commuter-front": {
+    "page": 1,
+    "x": 1665,
+    "y": 640,
+    "w": 200,
+    "h": 609,
+    "ppm": 352.9761904761905,
+    "group": "person",
+    "foot": 0
+   },
+   "commuter-back": {
+    "page": 3,
+    "x": 456,
+    "y": 10,
+    "w": 199,
+    "h": 605,
+    "ppm": 350.0,
+    "group": "person",
+    "foot": 0
+   },
+   "traveller-arm": {
+    "page": 1,
+    "x": 1885,
+    "y": 640,
+    "w": 95,
+    "h": 231,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "traveller-side": {
+    "page": 1,
+    "x": 204,
+    "y": 10,
+    "w": 174,
+    "h": 610,
+    "ppm": 336.9318181818182,
+    "group": "person",
+    "foot": 0
+   },
+   "traveller-shut": {
+    "page": 1,
+    "x": 398,
+    "y": 10,
+    "w": 174,
+    "h": 610,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "traveller-q": {
+    "page": 0,
+    "x": 448,
+    "y": 1104,
+    "w": 177,
+    "h": 611,
+    "ppm": 337.5,
+    "group": "person",
+    "foot": 0
+   },
+   "traveller-front": {
+    "page": 1,
+    "x": 10,
+    "y": 1270,
+    "w": 211,
+    "h": 609,
+    "ppm": 336.3636363636364,
+    "group": "person",
+    "foot": 0
+   },
+   "traveller-back": {
+    "page": 1,
+    "x": 241,
+    "y": 1270,
+    "w": 214,
+    "h": 609,
+    "ppm": 336.3636363636364,
+    "group": "person",
+    "foot": 0
+   },
+   "flyer-arm": {
+    "page": 0,
+    "x": 1868,
+    "y": 1784,
+    "w": 95,
+    "h": 210,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "flyer-side": {
+    "page": 4,
+    "x": 10,
+    "y": 1213,
+    "w": 173,
+    "h": 576,
+    "ppm": 303.80434782608694,
+    "group": "person",
+    "foot": 0
+   },
+   "flyer-shut": {
+    "page": 4,
+    "x": 203,
+    "y": 1213,
+    "w": 173,
+    "h": 576,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "flyer-q": {
+    "page": 5,
+    "x": 1811,
+    "y": 10,
+    "w": 191,
+    "h": 572,
+    "ppm": 301.6304347826087,
+    "group": "person",
+    "foot": 0
+   },
+   "flyer-front": {
+    "page": 5,
+    "x": 10,
+    "y": 605,
+    "w": 208,
+    "h": 572,
+    "ppm": 301.6304347826087,
+    "group": "person",
+    "foot": 0
+   },
+   "flyer-back": {
+    "page": 5,
+    "x": 237,
+    "y": 10,
+    "w": 207,
+    "h": 575,
+    "ppm": 303.2608695652174,
+    "group": "person",
+    "foot": 0
+   },
+   "teacher-arm": {
+    "page": 0,
+    "x": 1243,
+    "y": 1784,
+    "w": 82,
+    "h": 213,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "teacher-side": {
+    "page": 4,
+    "x": 1618,
+    "y": 10,
+    "w": 172,
+    "h": 581,
+    "ppm": 331.7647058823529,
+    "group": "person",
+    "foot": 0
+   },
+   "teacher-shut": {
+    "page": 4,
+    "x": 1810,
+    "y": 10,
+    "w": 172,
+    "h": 581,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "teacher-q": {
+    "page": 4,
+    "x": 214,
+    "y": 10,
+    "w": 184,
+    "h": 582,
+    "ppm": 332.94117647058823,
+    "group": "person",
+    "foot": 0
+   },
+   "teacher-front": {
+    "page": 3,
+    "x": 894,
+    "y": 1260,
+    "w": 198,
+    "h": 584,
+    "ppm": 333.5294117647059,
+    "group": "person",
+    "foot": 0
+   },
+   "teacher-back": {
+    "page": 3,
+    "x": 1570,
+    "y": 635,
+    "w": 202,
+    "h": 589,
+    "ppm": 336.47058823529414,
+    "group": "person",
+    "foot": 0
+   },
+   "nurse-arm": {
+    "page": 2,
+    "x": 1873,
+    "y": 639,
+    "w": 95,
+    "h": 231,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "nurse-side": {
+    "page": 1,
+    "x": 592,
+    "y": 10,
+    "w": 174,
+    "h": 610,
+    "ppm": 322.2826086956522,
+    "group": "person",
+    "foot": 0
+   },
+   "nurse-shut": {
+    "page": 1,
+    "x": 786,
+    "y": 10,
+    "w": 174,
+    "h": 610,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "nurse-q": {
+    "page": 0,
+    "x": 645,
+    "y": 1104,
+    "w": 177,
+    "h": 611,
+    "ppm": 322.82608695652175,
+    "group": "person",
+    "foot": 0
+   },
+   "nurse-front": {
+    "page": 1,
+    "x": 475,
+    "y": 1270,
+    "w": 211,
+    "h": 609,
+    "ppm": 321.73913043478257,
+    "group": "person",
+    "foot": 0
+   },
+   "nurse-back": {
+    "page": 1,
+    "x": 706,
+    "y": 1270,
+    "w": 214,
+    "h": 609,
+    "ppm": 321.73913043478257,
+    "group": "person",
+    "foot": 0
+   },
+   "carpenter-arm": {
+    "page": 4,
+    "x": 10,
+    "y": 1809,
+    "w": 95,
+    "h": 210,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "carpenter-side": {
+    "page": 4,
+    "x": 396,
+    "y": 1213,
+    "w": 173,
+    "h": 576,
+    "ppm": 297.3404255319149,
+    "group": "person",
+    "foot": 0
+   },
+   "carpenter-shut": {
+    "page": 4,
+    "x": 589,
+    "y": 1213,
+    "w": 173,
+    "h": 576,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "carpenter-q": {
+    "page": 5,
+    "x": 238,
+    "y": 605,
+    "w": 191,
+    "h": 572,
+    "ppm": 295.21276595744683,
+    "group": "person",
+    "foot": 0
+   },
+   "carpenter-front": {
+    "page": 5,
+    "x": 449,
+    "y": 605,
+    "w": 208,
+    "h": 572,
+    "ppm": 295.21276595744683,
+    "group": "person",
+    "foot": 0
+   },
+   "carpenter-back": {
+    "page": 5,
+    "x": 464,
+    "y": 10,
+    "w": 207,
+    "h": 575,
+    "ppm": 296.8085106382979,
+    "group": "person",
+    "foot": 0
+   },
+   "musician-arm": {
+    "page": 0,
+    "x": 577,
+    "y": 1784,
+    "w": 91,
+    "h": 223,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "musician-side": {
+    "page": 2,
+    "x": 1291,
+    "y": 639,
+    "w": 174,
+    "h": 606,
+    "ppm": 336.57142857142856,
+    "group": "person",
+    "foot": 0
+   },
+   "musician-shut": {
+    "page": 2,
+    "x": 1485,
+    "y": 639,
+    "w": 174,
+    "h": 606,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "musician-q": {
+    "page": 3,
+    "x": 675,
+    "y": 10,
+    "w": 207,
+    "h": 605,
+    "ppm": 336.0,
+    "group": "person",
+    "foot": 0
+   },
+   "musician-front": {
+    "page": 1,
+    "x": 940,
+    "y": 1270,
+    "w": 200,
+    "h": 609,
+    "ppm": 338.85714285714283,
+    "group": "person",
+    "foot": 0
+   },
+   "musician-back": {
+    "page": 3,
+    "x": 902,
+    "y": 10,
+    "w": 199,
+    "h": 605,
+    "ppm": 336.0,
+    "group": "person",
+    "foot": 0
+   },
+   "fisher-arm": {
+    "page": 4,
+    "x": 125,
+    "y": 1809,
+    "w": 95,
+    "h": 210,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "fisher-side": {
+    "page": 4,
+    "x": 782,
+    "y": 1213,
+    "w": 173,
+    "h": 576,
+    "ppm": 315.819209039548,
+    "group": "person",
+    "foot": 0
+   },
+   "fisher-shut": {
+    "page": 4,
+    "x": 975,
+    "y": 1213,
+    "w": 173,
+    "h": 576,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "fisher-q": {
+    "page": 5,
+    "x": 677,
+    "y": 605,
+    "w": 191,
+    "h": 572,
+    "ppm": 313.5593220338983,
+    "group": "person",
+    "foot": 0
+   },
+   "fisher-front": {
+    "page": 5,
+    "x": 888,
+    "y": 605,
+    "w": 208,
+    "h": 572,
+    "ppm": 313.5593220338983,
+    "group": "person",
+    "foot": 0
+   },
+   "fisher-back": {
+    "page": 5,
+    "x": 691,
+    "y": 10,
+    "w": 207,
+    "h": 575,
+    "ppm": 315.2542372881356,
+    "group": "person",
+    "foot": 0
+   },
+   "doctor-arm": {
+    "page": 0,
+    "x": 688,
+    "y": 1784,
+    "w": 91,
+    "h": 223,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "doctor-side": {
+    "page": 2,
+    "x": 1679,
+    "y": 639,
+    "w": 174,
+    "h": 606,
+    "ppm": 342.4418604651163,
+    "group": "person",
+    "foot": 0
+   },
+   "doctor-shut": {
+    "page": 2,
+    "x": 10,
+    "y": 1268,
+    "w": 174,
+    "h": 606,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "doctor-q": {
+    "page": 3,
+    "x": 1121,
+    "y": 10,
+    "w": 207,
+    "h": 605,
+    "ppm": 341.8604651162791,
+    "group": "person",
+    "foot": 0
+   },
+   "doctor-front": {
+    "page": 1,
+    "x": 1160,
+    "y": 1270,
+    "w": 200,
+    "h": 609,
+    "ppm": 344.7674418604651,
+    "group": "person",
+    "foot": 0
+   },
+   "doctor-back": {
+    "page": 3,
+    "x": 1348,
+    "y": 10,
+    "w": 199,
+    "h": 605,
+    "ppm": 341.8604651162791,
+    "group": "person",
+    "foot": 0
+   },
+   "father-arm": {
+    "page": 4,
+    "x": 1932,
+    "y": 612,
+    "w": 95,
+    "h": 231,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "father-side": {
+    "page": 1,
+    "x": 980,
+    "y": 10,
+    "w": 174,
+    "h": 610,
+    "ppm": 318.81720430107526,
+    "group": "person",
+    "foot": 0
+   },
+   "father-shut": {
+    "page": 1,
+    "x": 1174,
+    "y": 10,
+    "w": 174,
+    "h": 610,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "father-q": {
+    "page": 0,
+    "x": 842,
+    "y": 1104,
+    "w": 177,
+    "h": 611,
+    "ppm": 319.3548387096774,
+    "group": "person",
+    "foot": 0
+   },
+   "father-front": {
+    "page": 1,
+    "x": 1380,
+    "y": 1270,
+    "w": 211,
+    "h": 609,
+    "ppm": 318.2795698924731,
+    "group": "person",
+    "foot": 0
+   },
+   "father-back": {
+    "page": 1,
+    "x": 1611,
+    "y": 1270,
+    "w": 214,
+    "h": 609,
+    "ppm": 318.2795698924731,
+    "group": "person",
+    "foot": 0
+   },
+   "hunter-arm": {
+    "page": 0,
+    "x": 1345,
+    "y": 1784,
+    "w": 82,
+    "h": 213,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "hunter-side": {
+    "page": 4,
+    "x": 10,
+    "y": 612,
+    "w": 172,
+    "h": 581,
+    "ppm": 324.13793103448273,
+    "group": "person",
+    "foot": 0
+   },
+   "hunter-shut": {
+    "page": 4,
+    "x": 202,
+    "y": 612,
+    "w": 172,
+    "h": 581,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "hunter-q": {
+    "page": 4,
+    "x": 418,
+    "y": 10,
+    "w": 184,
+    "h": 582,
+    "ppm": 325.28735632183907,
+    "group": "person",
+    "foot": 0
+   },
+   "hunter-front": {
+    "page": 3,
+    "x": 1112,
+    "y": 1260,
+    "w": 198,
+    "h": 584,
+    "ppm": 325.86206896551727,
+    "group": "person",
+    "foot": 0
+   },
+   "hunter-back": {
+    "page": 3,
+    "x": 1792,
+    "y": 635,
+    "w": 202,
+    "h": 589,
+    "ppm": 328.735632183908,
+    "group": "person",
+    "foot": 0
+   },
+   "grandma-arm": {
+    "page": 0,
+    "x": 799,
+    "y": 1784,
+    "w": 91,
+    "h": 223,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "grandma-side": {
+    "page": 2,
+    "x": 204,
+    "y": 1268,
+    "w": 174,
+    "h": 606,
+    "ppm": 361.3496932515338,
+    "group": "person",
+    "foot": 0
+   },
+   "grandma-shut": {
+    "page": 2,
+    "x": 398,
+    "y": 1268,
+    "w": 174,
+    "h": 606,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "grandma-q": {
+    "page": 3,
+    "x": 1567,
+    "y": 10,
+    "w": 207,
+    "h": 605,
+    "ppm": 360.7361963190184,
+    "group": "person",
+    "foot": 0
+   },
+   "grandma-front": {
+    "page": 2,
+    "x": 10,
+    "y": 10,
+    "w": 200,
+    "h": 609,
+    "ppm": 363.8036809815951,
+    "group": "person",
+    "foot": 0
+   },
+   "grandma-back": {
+    "page": 3,
+    "x": 1794,
+    "y": 10,
+    "w": 199,
+    "h": 605,
+    "ppm": 360.7361963190184,
+    "group": "person",
+    "foot": 0
+   },
+   "artist-arm": {
+    "page": 0,
+    "x": 1447,
+    "y": 1784,
+    "w": 82,
+    "h": 213,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "artist-side": {
+    "page": 4,
+    "x": 394,
+    "y": 612,
+    "w": 172,
+    "h": 581,
+    "ppm": 331.7647058823529,
+    "group": "person",
+    "foot": 0
+   },
+   "artist-shut": {
+    "page": 4,
+    "x": 586,
+    "y": 612,
+    "w": 172,
+    "h": 581,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "artist-q": {
+    "page": 4,
+    "x": 622,
+    "y": 10,
+    "w": 184,
+    "h": 582,
+    "ppm": 332.94117647058823,
+    "group": "person",
+    "foot": 0
+   },
+   "artist-front": {
+    "page": 3,
+    "x": 1330,
+    "y": 1260,
+    "w": 198,
+    "h": 584,
+    "ppm": 333.5294117647059,
+    "group": "person",
+    "foot": 0
+   },
+   "artist-back": {
+    "page": 3,
+    "x": 10,
+    "y": 1260,
+    "w": 202,
+    "h": 589,
+    "ppm": 336.47058823529414,
+    "group": "person",
+    "foot": 0
+   },
+   "priest-arm": {
+    "page": 4,
+    "x": 1940,
+    "y": 1213,
+    "w": 95,
+    "h": 231,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "priest-side": {
+    "page": 1,
+    "x": 1368,
+    "y": 10,
+    "w": 174,
+    "h": 610,
+    "ppm": 329.44444444444446,
+    "group": "person",
+    "foot": 0
+   },
+   "priest-shut": {
+    "page": 1,
+    "x": 1562,
+    "y": 10,
+    "w": 174,
+    "h": 610,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "priest-q": {
+    "page": 0,
+    "x": 1039,
+    "y": 1104,
+    "w": 177,
+    "h": 611,
+    "ppm": 330.0,
+    "group": "person",
+    "foot": 0
+   },
+   "priest-front": {
+    "page": 2,
+    "x": 230,
+    "y": 10,
+    "w": 211,
+    "h": 609,
+    "ppm": 328.88888888888886,
+    "group": "person",
+    "foot": 0
+   },
+   "priest-back": {
+    "page": 2,
+    "x": 461,
+    "y": 10,
+    "w": 214,
+    "h": 609,
+    "ppm": 328.88888888888886,
+    "group": "person",
+    "foot": 0
+   },
+   "baker-arm": {
+    "page": 0,
+    "x": 910,
+    "y": 1784,
+    "w": 91,
+    "h": 223,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "baker-side": {
+    "page": 2,
+    "x": 592,
+    "y": 1268,
+    "w": 174,
+    "h": 606,
+    "ppm": 346.47058823529414,
+    "group": "person",
+    "foot": 0
+   },
+   "baker-shut": {
+    "page": 2,
+    "x": 786,
+    "y": 1268,
+    "w": 174,
+    "h": 606,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "baker-q": {
+    "page": 3,
+    "x": 10,
+    "y": 635,
+    "w": 207,
+    "h": 605,
+    "ppm": 345.88235294117646,
+    "group": "person",
+    "foot": 0
+   },
+   "baker-front": {
+    "page": 2,
+    "x": 695,
+    "y": 10,
+    "w": 200,
+    "h": 609,
+    "ppm": 348.8235294117647,
+    "group": "person",
+    "foot": 0
+   },
+   "baker-back": {
+    "page": 3,
+    "x": 237,
+    "y": 635,
+    "w": 199,
+    "h": 605,
+    "ppm": 345.88235294117646,
+    "group": "person",
+    "foot": 0
+   },
+   "miner-arm": {
+    "page": 4,
+    "x": 240,
+    "y": 1809,
+    "w": 95,
+    "h": 210,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "miner-side": {
+    "page": 4,
+    "x": 1168,
+    "y": 1213,
+    "w": 173,
+    "h": 576,
+    "ppm": 295.7671957671958,
+    "group": "person",
+    "foot": 0
+   },
+   "miner-shut": {
+    "page": 4,
+    "x": 1361,
+    "y": 1213,
+    "w": 173,
+    "h": 576,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "miner-q": {
+    "page": 5,
+    "x": 1116,
+    "y": 605,
+    "w": 191,
+    "h": 572,
+    "ppm": 293.6507936507937,
+    "group": "person",
+    "foot": 0
+   },
+   "miner-front": {
+    "page": 5,
+    "x": 1327,
+    "y": 605,
+    "w": 208,
+    "h": 572,
+    "ppm": 293.6507936507937,
+    "group": "person",
+    "foot": 0
+   },
+   "miner-back": {
+    "page": 5,
+    "x": 918,
+    "y": 10,
+    "w": 207,
+    "h": 575,
+    "ppm": 295.23809523809524,
+    "group": "person",
+    "foot": 0
+   },
+   "sami-arm": {
+    "page": 0,
+    "x": 10,
+    "y": 1784,
+    "w": 95,
+    "h": 231,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "sami-side": {
+    "page": 1,
+    "x": 1756,
+    "y": 10,
+    "w": 174,
+    "h": 610,
+    "ppm": 340.8045977011494,
+    "group": "person",
+    "foot": 0
+   },
+   "sami-shut": {
+    "page": 1,
+    "x": 10,
+    "y": 640,
+    "w": 174,
+    "h": 610,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "sami-q": {
+    "page": 0,
+    "x": 1236,
+    "y": 1104,
+    "w": 177,
+    "h": 611,
+    "ppm": 341.3793103448276,
+    "group": "person",
+    "foot": 0
+   },
+   "sami-front": {
+    "page": 2,
+    "x": 915,
+    "y": 10,
+    "w": 211,
+    "h": 609,
+    "ppm": 340.2298850574713,
+    "group": "person",
+    "foot": 0
+   },
+   "sami-back": {
+    "page": 2,
+    "x": 1146,
+    "y": 10,
+    "w": 214,
+    "h": 609,
+    "ppm": 340.2298850574713,
+    "group": "person",
+    "foot": 0
+   },
+   "soldier-arm": {
+    "page": 0,
+    "x": 1021,
+    "y": 1784,
+    "w": 91,
+    "h": 223,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "soldier-side": {
+    "page": 2,
+    "x": 980,
+    "y": 1268,
+    "w": 174,
+    "h": 606,
+    "ppm": 330.8988764044944,
+    "group": "person",
+    "foot": 0
+   },
+   "soldier-shut": {
+    "page": 2,
+    "x": 1174,
+    "y": 1268,
+    "w": 174,
+    "h": 606,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "soldier-q": {
+    "page": 3,
+    "x": 456,
+    "y": 635,
+    "w": 207,
+    "h": 605,
+    "ppm": 330.3370786516854,
+    "group": "person",
+    "foot": 0
+   },
+   "soldier-front": {
+    "page": 2,
+    "x": 1380,
+    "y": 10,
+    "w": 200,
+    "h": 609,
+    "ppm": 333.14606741573033,
+    "group": "person",
+    "foot": 0
+   },
+   "soldier-back": {
+    "page": 3,
+    "x": 683,
+    "y": 635,
+    "w": 199,
+    "h": 605,
+    "ppm": 330.3370786516854,
+    "group": "person",
+    "foot": 0
+   },
+   "skier-arm": {
+    "page": 0,
+    "x": 125,
+    "y": 1784,
+    "w": 95,
+    "h": 231,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "skier-side": {
+    "page": 1,
+    "x": 204,
+    "y": 640,
+    "w": 174,
+    "h": 610,
+    "ppm": 315.4255319148936,
+    "group": "person",
+    "foot": 0
+   },
+   "skier-shut": {
+    "page": 1,
+    "x": 398,
+    "y": 640,
+    "w": 174,
+    "h": 610,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "skier-q": {
+    "page": 0,
+    "x": 1433,
+    "y": 1104,
+    "w": 177,
+    "h": 611,
+    "ppm": 315.95744680851067,
+    "group": "person",
+    "foot": 0
+   },
+   "skier-front": {
+    "page": 2,
+    "x": 1600,
+    "y": 10,
+    "w": 211,
+    "h": 609,
+    "ppm": 314.8936170212766,
+    "group": "person",
+    "foot": 0
+   },
+   "skier-back": {
+    "page": 2,
+    "x": 10,
+    "y": 639,
+    "w": 214,
+    "h": 609,
+    "ppm": 314.8936170212766,
+    "group": "person",
+    "foot": 0
+   },
+   "nomad-arm": {
+    "page": 0,
+    "x": 1549,
+    "y": 1784,
+    "w": 82,
+    "h": 213,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "nomad-side": {
+    "page": 4,
+    "x": 778,
+    "y": 612,
+    "w": 172,
+    "h": 581,
+    "ppm": 320.45454545454544,
+    "group": "person",
+    "foot": 0
+   },
+   "nomad-shut": {
+    "page": 4,
+    "x": 970,
+    "y": 612,
+    "w": 172,
+    "h": 581,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "nomad-q": {
+    "page": 4,
+    "x": 826,
+    "y": 10,
+    "w": 184,
+    "h": 582,
+    "ppm": 321.59090909090907,
+    "group": "person",
+    "foot": 0
+   },
+   "nomad-front": {
+    "page": 3,
+    "x": 1548,
+    "y": 1260,
+    "w": 198,
+    "h": 584,
+    "ppm": 322.15909090909093,
+    "group": "person",
+    "foot": 0
+   },
+   "nomad-back": {
+    "page": 3,
+    "x": 232,
+    "y": 1260,
+    "w": 202,
+    "h": 589,
+    "ppm": 325.0,
+    "group": "person",
+    "foot": 0
+   },
+   "reindeer-arm": {
+    "page": 0,
+    "x": 1132,
+    "y": 1784,
+    "w": 91,
+    "h": 223,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "reindeer-side": {
+    "page": 2,
+    "x": 1368,
+    "y": 1268,
+    "w": 174,
+    "h": 606,
+    "ppm": 352.6946107784431,
+    "group": "person",
+    "foot": 0
+   },
+   "reindeer-shut": {
+    "page": 2,
+    "x": 1562,
+    "y": 1268,
+    "w": 174,
+    "h": 606,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "reindeer-q": {
+    "page": 3,
+    "x": 902,
+    "y": 635,
+    "w": 207,
+    "h": 605,
+    "ppm": 352.09580838323353,
+    "group": "person",
+    "foot": 0
+   },
+   "reindeer-front": {
+    "page": 2,
+    "x": 1831,
+    "y": 10,
+    "w": 200,
+    "h": 609,
+    "ppm": 355.0898203592815,
+    "group": "person",
+    "foot": 0
+   },
+   "reindeer-back": {
+    "page": 3,
+    "x": 1129,
+    "y": 635,
+    "w": 199,
+    "h": 605,
+    "ppm": 352.09580838323353,
+    "group": "person",
+    "foot": 0
+   },
+   "guide-arm": {
+    "page": 0,
+    "x": 240,
+    "y": 1784,
+    "w": 95,
+    "h": 231,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "guide-side": {
+    "page": 1,
+    "x": 592,
+    "y": 640,
+    "w": 174,
+    "h": 610,
+    "ppm": 333.14606741573033,
+    "group": "person",
+    "foot": 0
+   },
+   "guide-shut": {
+    "page": 1,
+    "x": 786,
+    "y": 640,
+    "w": 174,
+    "h": 610,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "guide-q": {
+    "page": 0,
+    "x": 1630,
+    "y": 1104,
+    "w": 177,
+    "h": 611,
+    "ppm": 333.70786516853934,
+    "group": "person",
+    "foot": 0
+   },
+   "guide-front": {
+    "page": 2,
+    "x": 244,
+    "y": 639,
+    "w": 211,
+    "h": 609,
+    "ppm": 332.5842696629213,
+    "group": "person",
+    "foot": 0
+   },
+   "guide-back": {
+    "page": 2,
+    "x": 475,
+    "y": 639,
+    "w": 214,
+    "h": 609,
+    "ppm": 332.5842696629213,
+    "group": "person",
+    "foot": 0
+   },
+   "forester-arm": {
+    "page": 0,
+    "x": 1651,
+    "y": 1784,
+    "w": 82,
+    "h": 213,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "forester-side": {
+    "page": 4,
+    "x": 1162,
+    "y": 612,
+    "w": 172,
+    "h": 581,
+    "ppm": 322.2857142857143,
+    "group": "person",
+    "foot": 0
+   },
+   "forester-shut": {
+    "page": 4,
+    "x": 1354,
+    "y": 612,
+    "w": 172,
+    "h": 581,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "forester-q": {
+    "page": 4,
+    "x": 1030,
+    "y": 10,
+    "w": 184,
+    "h": 582,
+    "ppm": 323.42857142857144,
+    "group": "person",
+    "foot": 0
+   },
+   "forester-front": {
+    "page": 3,
+    "x": 1766,
+    "y": 1260,
+    "w": 198,
+    "h": 584,
+    "ppm": 324.0,
+    "group": "person",
+    "foot": 0
+   },
+   "forester-back": {
+    "page": 3,
+    "x": 454,
+    "y": 1260,
+    "w": 202,
+    "h": 589,
+    "ppm": 326.85714285714283,
+    "group": "person",
+    "foot": 0
+   },
+   "engineer-arm": {
+    "page": 4,
+    "x": 355,
+    "y": 1809,
+    "w": 95,
+    "h": 210,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "engineer-side": {
+    "page": 4,
+    "x": 1554,
+    "y": 1213,
+    "w": 173,
+    "h": 576,
+    "ppm": 305.4644808743169,
+    "group": "person",
+    "foot": 0
+   },
+   "engineer-shut": {
+    "page": 4,
+    "x": 1747,
+    "y": 1213,
+    "w": 173,
+    "h": 576,
+    "ppm": 1,
+    "group": "person",
+    "foot": 0
+   },
+   "engineer-q": {
+    "page": 5,
+    "x": 1555,
+    "y": 605,
+    "w": 191,
+    "h": 572,
+    "ppm": 303.27868852459017,
+    "group": "person",
+    "foot": 0
+   },
+   "engineer-front": {
+    "page": 5,
+    "x": 1766,
+    "y": 605,
+    "w": 208,
+    "h": 572,
+    "ppm": 303.27868852459017,
+    "group": "person",
+    "foot": 0
+   },
+   "engineer-back": {
+    "page": 5,
+    "x": 1145,
+    "y": 10,
+    "w": 207,
+    "h": 575,
+    "ppm": 304.91803278688525,
+    "group": "person",
+    "foot": 0
+   }
+  },
+  "who": {
+   "oldman": {
+    "height": 1.8,
+    "views": {
+     "side": {
+      "top": 0.013888888888888888,
+      "sole": 0.984375,
+      "hem": 0.6597222222222222,
+      "mid": 0.569364161849711,
+      "part": 0.569364161849711,
+      "trunk": 0.5086705202312138,
+      "stand": 0.5260115606936416
+     },
+     "q": {
+      "top": 0.013986013986013986,
+      "sole": 0.9842657342657343,
+      "hem": 0.6573426573426573,
+      "mid": 0.6178010471204188,
+      "part": 0.6178010471204188,
+      "trunk": 0.5104712041884817,
+      "stand": 0.5602094240837696
+     },
+     "front": {
+      "top": 0.013986013986013986,
+      "sole": 0.9842657342657343,
+      "hem": 0.6695804195804196,
+      "mid": 0.5120192307692307,
+      "part": 0.49038461538461536,
+      "trunk": 0.49759615384615385,
+      "stand": 0.5192307692307693
+     },
+     "back": {
+      "top": 0.01391304347826087,
+      "sole": 0.9843478260869565,
+      "hem": 0.6678260869565218,
+      "mid": 0.5120772946859904,
+      "part": 0.4782608695652174,
+      "trunk": 0.5024154589371981,
+      "stand": 0.5048309178743962
+     }
+    },
+    "arm": {
+     "x": 43,
+     "y": 126,
+     "px": 76,
+     "py": 132,
+     "elbow": 218
+    },
+    "leg": 2,
+    "trousers": [
+     0.389,
+     0.403,
+     0.402
+    ],
+    "boot": [
+     1.017,
+     1.031,
+     0.872
+    ]
+   },
+   "beanie": {
+    "height": 1.77,
+    "views": {
+     "side": {
+      "top": 0.013769363166953529,
+      "sole": 0.9845094664371773,
+      "hem": 0.6110154905335629,
+      "mid": 0.6191860465116279,
+      "part": 0.6191860465116279,
+      "trunk": 0.49127906976744184,
+      "stand": 0.5755813953488372
+     },
+     "q": {
+      "top": 0.013745704467353952,
+      "sole": 0.9862542955326461,
+      "hem": 0.6116838487972509,
+      "mid": 0.5760869565217391,
+      "part": 0.5760869565217391,
+      "trunk": 0.48097826086956524,
+      "stand": 0.5570652173913043
+     },
+     "front": {
+      "top": 0.0136986301369863,
+      "sole": 0.9845890410958904,
+      "hem": 0.6198630136986302,
+      "mid": 0.5,
+      "part": 0.4696969696969697,
+      "trunk": 0.494949494949495,
+      "stand": 0.494949494949495
+     },
+     "back": {
+      "top": 0.013582342954159592,
+      "sole": 0.9847198641765704,
+      "hem": 0.6230899830220713,
+      "mid": 0.5099009900990099,
+      "part": 0.4801980198019802,
+      "trunk": 0.4975247524752475,
+      "stand": 0.5074257425742574
+     }
+    },
+    "arm": {
+     "x": 39,
+     "y": 126,
+     "px": 66,
+     "py": 132,
+     "elbow": 216
+    },
+    "leg": 1,
+    "trousers": [
+     0.897,
+     0.961,
+     0.921
+    ],
+    "boot": [
+     0.616,
+     0.825,
+     0.91
+    ]
+   },
+   "office": {
+    "height": 1.7,
+    "views": {
+     "side": {
+      "top": 0.013201320132013201,
+      "sole": 0.9851485148514851,
+      "hem": 0.7508250825082509,
+      "mid": 0.5919540229885057,
+      "part": 0.5919540229885057,
+      "trunk": 0.5057471264367817,
+      "stand": 0.47988505747126436
+     },
+     "q": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.743801652892562,
+      "mid": 0.6086956521739131,
+      "part": 0.6086956521739131,
+      "trunk": 0.5120772946859904,
+      "stand": 0.533816425120773
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.986863711001642,
+      "hem": 0.7471264367816092,
+      "mid": 0.485,
+      "part": 0.495,
+      "trunk": 0.495,
+      "stand": 0.5025
+     },
+     "back": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.7586776859504132,
+      "mid": 0.5150753768844221,
+      "part": 0.5125628140703518,
+      "trunk": 0.5100502512562815,
+      "stand": 0.5175879396984925
+     }
+    },
+    "arm": {
+     "x": 53,
+     "y": 130,
+     "px": 82,
+     "py": 136,
+     "elbow": 226
+    },
+    "leg": 0,
+    "trousers": [
+     1.121,
+     1.261,
+     1.09
+    ],
+    "boot": [
+     0.92,
+     0.942,
+     0.842
+    ]
+   },
+   "student": {
+    "height": 1.8,
+    "views": {
+     "side": {
+      "top": 0.013114754098360656,
+      "sole": 0.9852459016393442,
+      "hem": 0.5311475409836065,
+      "mid": 0.617816091954023,
+      "part": 0.617816091954023,
+      "trunk": 0.4885057471264368,
+      "stand": 0.6408045977011494
+     },
+     "q": {
+      "top": 0.01309328968903437,
+      "sole": 0.9852700490998363,
+      "hem": 0.530278232405892,
+      "mid": 0.6242937853107344,
+      "part": 0.6242937853107344,
+      "trunk": 0.4858757062146893,
+      "stand": 0.635593220338983
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5697865353037767,
+      "mid": 0.509478672985782,
+      "part": 0.4786729857819905,
+      "trunk": 0.4976303317535545,
+      "stand": 0.5
+     },
+     "back": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5714285714285714,
+      "mid": 0.5023364485981309,
+      "part": 0.45794392523364486,
+      "trunk": 0.4929906542056075,
+      "stand": 0.5046728971962616
+     }
+    },
+    "arm": {
+     "x": 63,
+     "y": 132,
+     "px": 95,
+     "py": 138,
+     "elbow": 226
+    },
+    "leg": 8,
+    "trousers": [
+     0.99,
+     0.977,
+     0.986
+    ],
+    "boot": [
+     0.722,
+     0.703,
+     0.694
+    ]
+   },
+   "commuter": {
+    "height": 1.68,
+    "views": {
+     "side": {
+      "top": 0.013201320132013201,
+      "sole": 0.9851485148514851,
+      "hem": 0.7508250825082509,
+      "mid": 0.5919540229885057,
+      "part": 0.5919540229885057,
+      "trunk": 0.5057471264367817,
+      "stand": 0.47988505747126436
+     },
+     "q": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.743801652892562,
+      "mid": 0.6086956521739131,
+      "part": 0.6086956521739131,
+      "trunk": 0.5120772946859904,
+      "stand": 0.533816425120773
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.986863711001642,
+      "hem": 0.7471264367816092,
+      "mid": 0.485,
+      "part": 0.495,
+      "trunk": 0.495,
+      "stand": 0.5025
+     },
+     "back": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.7586776859504132,
+      "mid": 0.5150753768844221,
+      "part": 0.5125628140703518,
+      "trunk": 0.5100502512562815,
+      "stand": 0.5175879396984925
+     }
+    },
+    "arm": {
+     "x": 53,
+     "y": 130,
+     "px": 82,
+     "py": 136,
+     "elbow": 226
+    },
+    "leg": 0,
+    "trousers": [
+     1.121,
+     1.261,
+     1.09
+    ],
+    "boot": [
+     0.92,
+     0.942,
+     0.842
+    ]
+   },
+   "traveller": {
+    "height": 1.76,
+    "views": {
+     "side": {
+      "top": 0.013114754098360656,
+      "sole": 0.9852459016393442,
+      "hem": 0.5311475409836065,
+      "mid": 0.617816091954023,
+      "part": 0.617816091954023,
+      "trunk": 0.4885057471264368,
+      "stand": 0.6408045977011494
+     },
+     "q": {
+      "top": 0.01309328968903437,
+      "sole": 0.9852700490998363,
+      "hem": 0.530278232405892,
+      "mid": 0.6242937853107344,
+      "part": 0.6242937853107344,
+      "trunk": 0.4858757062146893,
+      "stand": 0.635593220338983
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5697865353037767,
+      "mid": 0.509478672985782,
+      "part": 0.4786729857819905,
+      "trunk": 0.4976303317535545,
+      "stand": 0.5
+     },
+     "back": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5714285714285714,
+      "mid": 0.5023364485981309,
+      "part": 0.45794392523364486,
+      "trunk": 0.4929906542056075,
+      "stand": 0.5046728971962616
+     }
+    },
+    "arm": {
+     "x": 63,
+     "y": 132,
+     "px": 95,
+     "py": 138,
+     "elbow": 226
+    },
+    "leg": 8,
+    "trousers": [
+     0.527,
+     0.588,
+     0.785
+    ],
+    "boot": [
+     0.722,
+     0.703,
+     0.694
+    ]
+   },
+   "flyer": {
+    "height": 1.84,
+    "views": {
+     "side": {
+      "top": 0.013888888888888888,
+      "sole": 0.984375,
+      "hem": 0.6597222222222222,
+      "mid": 0.569364161849711,
+      "part": 0.569364161849711,
+      "trunk": 0.5086705202312138,
+      "stand": 0.5260115606936416
+     },
+     "q": {
+      "top": 0.013986013986013986,
+      "sole": 0.9842657342657343,
+      "hem": 0.6573426573426573,
+      "mid": 0.6178010471204188,
+      "part": 0.6178010471204188,
+      "trunk": 0.5104712041884817,
+      "stand": 0.5602094240837696
+     },
+     "front": {
+      "top": 0.013986013986013986,
+      "sole": 0.9842657342657343,
+      "hem": 0.6695804195804196,
+      "mid": 0.5120192307692307,
+      "part": 0.49038461538461536,
+      "trunk": 0.49759615384615385,
+      "stand": 0.5192307692307693
+     },
+     "back": {
+      "top": 0.01391304347826087,
+      "sole": 0.9843478260869565,
+      "hem": 0.6678260869565218,
+      "mid": 0.5120772946859904,
+      "part": 0.4782608695652174,
+      "trunk": 0.5024154589371981,
+      "stand": 0.5048309178743962
+     }
+    },
+    "arm": {
+     "x": 43,
+     "y": 126,
+     "px": 76,
+     "py": 132,
+     "elbow": 218
+    },
+    "leg": 2,
+    "trousers": [
+     0.389,
+     0.403,
+     0.402
+    ],
+    "boot": [
+     1.017,
+     1.031,
+     0.872
+    ]
+   },
+   "teacher": {
+    "height": 1.7,
+    "views": {
+     "side": {
+      "top": 0.013769363166953529,
+      "sole": 0.9845094664371773,
+      "hem": 0.6110154905335629,
+      "mid": 0.6191860465116279,
+      "part": 0.6191860465116279,
+      "trunk": 0.49127906976744184,
+      "stand": 0.5755813953488372
+     },
+     "q": {
+      "top": 0.013745704467353952,
+      "sole": 0.9862542955326461,
+      "hem": 0.6116838487972509,
+      "mid": 0.5760869565217391,
+      "part": 0.5760869565217391,
+      "trunk": 0.48097826086956524,
+      "stand": 0.5570652173913043
+     },
+     "front": {
+      "top": 0.0136986301369863,
+      "sole": 0.9845890410958904,
+      "hem": 0.6198630136986302,
+      "mid": 0.5,
+      "part": 0.4696969696969697,
+      "trunk": 0.494949494949495,
+      "stand": 0.494949494949495
+     },
+     "back": {
+      "top": 0.013582342954159592,
+      "sole": 0.9847198641765704,
+      "hem": 0.6230899830220713,
+      "mid": 0.5099009900990099,
+      "part": 0.4801980198019802,
+      "trunk": 0.4975247524752475,
+      "stand": 0.5074257425742574
+     }
+    },
+    "arm": {
+     "x": 39,
+     "y": 126,
+     "px": 66,
+     "py": 132,
+     "elbow": 216
+    },
+    "leg": 1,
+    "trousers": [
+     0.897,
+     0.961,
+     0.921
+    ],
+    "boot": [
+     0.616,
+     0.825,
+     0.91
+    ]
+   },
+   "nurse": {
+    "height": 1.84,
+    "views": {
+     "side": {
+      "top": 0.013114754098360656,
+      "sole": 0.9852459016393442,
+      "hem": 0.5311475409836065,
+      "mid": 0.617816091954023,
+      "part": 0.617816091954023,
+      "trunk": 0.4885057471264368,
+      "stand": 0.6408045977011494
+     },
+     "q": {
+      "top": 0.01309328968903437,
+      "sole": 0.9852700490998363,
+      "hem": 0.530278232405892,
+      "mid": 0.6242937853107344,
+      "part": 0.6242937853107344,
+      "trunk": 0.4858757062146893,
+      "stand": 0.635593220338983
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5697865353037767,
+      "mid": 0.509478672985782,
+      "part": 0.4786729857819905,
+      "trunk": 0.4976303317535545,
+      "stand": 0.5
+     },
+     "back": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5714285714285714,
+      "mid": 0.5023364485981309,
+      "part": 0.45794392523364486,
+      "trunk": 0.4929906542056075,
+      "stand": 0.5046728971962616
+     }
+    },
+    "arm": {
+     "x": 63,
+     "y": 132,
+     "px": 95,
+     "py": 138,
+     "elbow": 226
+    },
+    "leg": 8,
+    "trousers": [
+     0.457,
+     0.444,
+     0.478
+    ],
+    "boot": [
+     0.722,
+     0.703,
+     0.694
+    ]
+   },
+   "carpenter": {
+    "height": 1.88,
+    "views": {
+     "side": {
+      "top": 0.013888888888888888,
+      "sole": 0.984375,
+      "hem": 0.6597222222222222,
+      "mid": 0.569364161849711,
+      "part": 0.569364161849711,
+      "trunk": 0.5086705202312138,
+      "stand": 0.5260115606936416
+     },
+     "q": {
+      "top": 0.013986013986013986,
+      "sole": 0.9842657342657343,
+      "hem": 0.6573426573426573,
+      "mid": 0.6178010471204188,
+      "part": 0.6178010471204188,
+      "trunk": 0.5104712041884817,
+      "stand": 0.5602094240837696
+     },
+     "front": {
+      "top": 0.013986013986013986,
+      "sole": 0.9842657342657343,
+      "hem": 0.6695804195804196,
+      "mid": 0.5120192307692307,
+      "part": 0.49038461538461536,
+      "trunk": 0.49759615384615385,
+      "stand": 0.5192307692307693
+     },
+     "back": {
+      "top": 0.01391304347826087,
+      "sole": 0.9843478260869565,
+      "hem": 0.6678260869565218,
+      "mid": 0.5120772946859904,
+      "part": 0.4782608695652174,
+      "trunk": 0.5024154589371981,
+      "stand": 0.5048309178743962
+     }
+    },
+    "arm": {
+     "x": 43,
+     "y": 126,
+     "px": 76,
+     "py": 132,
+     "elbow": 218
+    },
+    "leg": 2,
+    "trousers": [
+     0.389,
+     0.403,
+     0.402
+    ],
+    "boot": [
+     1.017,
+     1.031,
+     0.872
+    ]
+   },
+   "musician": {
+    "height": 1.75,
+    "views": {
+     "side": {
+      "top": 0.013201320132013201,
+      "sole": 0.9851485148514851,
+      "hem": 0.7508250825082509,
+      "mid": 0.5919540229885057,
+      "part": 0.5919540229885057,
+      "trunk": 0.5057471264367817,
+      "stand": 0.47988505747126436
+     },
+     "q": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.743801652892562,
+      "mid": 0.6086956521739131,
+      "part": 0.6086956521739131,
+      "trunk": 0.5120772946859904,
+      "stand": 0.533816425120773
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.986863711001642,
+      "hem": 0.7471264367816092,
+      "mid": 0.485,
+      "part": 0.495,
+      "trunk": 0.495,
+      "stand": 0.5025
+     },
+     "back": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.7586776859504132,
+      "mid": 0.5150753768844221,
+      "part": 0.5125628140703518,
+      "trunk": 0.5100502512562815,
+      "stand": 0.5175879396984925
+     }
+    },
+    "arm": {
+     "x": 53,
+     "y": 130,
+     "px": 82,
+     "py": 136,
+     "elbow": 226
+    },
+    "leg": 0,
+    "trousers": [
+     1.121,
+     1.261,
+     1.09
+    ],
+    "boot": [
+     0.92,
+     0.942,
+     0.842
+    ]
+   },
+   "fisher": {
+    "height": 1.77,
+    "views": {
+     "side": {
+      "top": 0.013888888888888888,
+      "sole": 0.984375,
+      "hem": 0.6597222222222222,
+      "mid": 0.569364161849711,
+      "part": 0.569364161849711,
+      "trunk": 0.5086705202312138,
+      "stand": 0.5260115606936416
+     },
+     "q": {
+      "top": 0.013986013986013986,
+      "sole": 0.9842657342657343,
+      "hem": 0.6573426573426573,
+      "mid": 0.6178010471204188,
+      "part": 0.6178010471204188,
+      "trunk": 0.5104712041884817,
+      "stand": 0.5602094240837696
+     },
+     "front": {
+      "top": 0.013986013986013986,
+      "sole": 0.9842657342657343,
+      "hem": 0.6695804195804196,
+      "mid": 0.5120192307692307,
+      "part": 0.49038461538461536,
+      "trunk": 0.49759615384615385,
+      "stand": 0.5192307692307693
+     },
+     "back": {
+      "top": 0.01391304347826087,
+      "sole": 0.9843478260869565,
+      "hem": 0.6678260869565218,
+      "mid": 0.5120772946859904,
+      "part": 0.4782608695652174,
+      "trunk": 0.5024154589371981,
+      "stand": 0.5048309178743962
+     }
+    },
+    "arm": {
+     "x": 43,
+     "y": 126,
+     "px": 76,
+     "py": 132,
+     "elbow": 218
+    },
+    "leg": 2,
+    "trousers": [
+     0.389,
+     0.403,
+     0.402
+    ],
+    "boot": [
+     1.017,
+     1.031,
+     0.872
+    ]
+   },
+   "doctor": {
+    "height": 1.72,
+    "views": {
+     "side": {
+      "top": 0.013201320132013201,
+      "sole": 0.9851485148514851,
+      "hem": 0.7508250825082509,
+      "mid": 0.5919540229885057,
+      "part": 0.5919540229885057,
+      "trunk": 0.5057471264367817,
+      "stand": 0.47988505747126436
+     },
+     "q": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.743801652892562,
+      "mid": 0.6086956521739131,
+      "part": 0.6086956521739131,
+      "trunk": 0.5120772946859904,
+      "stand": 0.533816425120773
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.986863711001642,
+      "hem": 0.7471264367816092,
+      "mid": 0.485,
+      "part": 0.495,
+      "trunk": 0.495,
+      "stand": 0.5025
+     },
+     "back": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.7586776859504132,
+      "mid": 0.5150753768844221,
+      "part": 0.5125628140703518,
+      "trunk": 0.5100502512562815,
+      "stand": 0.5175879396984925
+     }
+    },
+    "arm": {
+     "x": 53,
+     "y": 130,
+     "px": 82,
+     "py": 136,
+     "elbow": 226
+    },
+    "leg": 0,
+    "trousers": [
+     1.121,
+     1.261,
+     1.09
+    ],
+    "boot": [
+     0.92,
+     0.942,
+     0.842
+    ]
+   },
+   "father": {
+    "height": 1.86,
+    "views": {
+     "side": {
+      "top": 0.013114754098360656,
+      "sole": 0.9852459016393442,
+      "hem": 0.5311475409836065,
+      "mid": 0.617816091954023,
+      "part": 0.617816091954023,
+      "trunk": 0.4885057471264368,
+      "stand": 0.6408045977011494
+     },
+     "q": {
+      "top": 0.01309328968903437,
+      "sole": 0.9852700490998363,
+      "hem": 0.530278232405892,
+      "mid": 0.6242937853107344,
+      "part": 0.6242937853107344,
+      "trunk": 0.4858757062146893,
+      "stand": 0.635593220338983
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5697865353037767,
+      "mid": 0.509478672985782,
+      "part": 0.4786729857819905,
+      "trunk": 0.4976303317535545,
+      "stand": 0.5
+     },
+     "back": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5714285714285714,
+      "mid": 0.5023364485981309,
+      "part": 0.45794392523364486,
+      "trunk": 0.4929906542056075,
+      "stand": 0.5046728971962616
+     }
+    },
+    "arm": {
+     "x": 63,
+     "y": 132,
+     "px": 95,
+     "py": 138,
+     "elbow": 226
+    },
+    "leg": 8,
+    "trousers": [
+     0.535,
+     0.552,
+     0.676
+    ],
+    "boot": [
+     0.722,
+     0.703,
+     0.694
+    ]
+   },
+   "hunter": {
+    "height": 1.74,
+    "views": {
+     "side": {
+      "top": 0.013769363166953529,
+      "sole": 0.9845094664371773,
+      "hem": 0.6110154905335629,
+      "mid": 0.6191860465116279,
+      "part": 0.6191860465116279,
+      "trunk": 0.49127906976744184,
+      "stand": 0.5755813953488372
+     },
+     "q": {
+      "top": 0.013745704467353952,
+      "sole": 0.9862542955326461,
+      "hem": 0.6116838487972509,
+      "mid": 0.5760869565217391,
+      "part": 0.5760869565217391,
+      "trunk": 0.48097826086956524,
+      "stand": 0.5570652173913043
+     },
+     "front": {
+      "top": 0.0136986301369863,
+      "sole": 0.9845890410958904,
+      "hem": 0.6198630136986302,
+      "mid": 0.5,
+      "part": 0.4696969696969697,
+      "trunk": 0.494949494949495,
+      "stand": 0.494949494949495
+     },
+     "back": {
+      "top": 0.013582342954159592,
+      "sole": 0.9847198641765704,
+      "hem": 0.6230899830220713,
+      "mid": 0.5099009900990099,
+      "part": 0.4801980198019802,
+      "trunk": 0.4975247524752475,
+      "stand": 0.5074257425742574
+     }
+    },
+    "arm": {
+     "x": 39,
+     "y": 126,
+     "px": 66,
+     "py": 132,
+     "elbow": 216
+    },
+    "leg": 1,
+    "trousers": [
+     0.897,
+     0.961,
+     0.921
+    ],
+    "boot": [
+     0.616,
+     0.825,
+     0.91
+    ]
+   },
+   "grandma": {
+    "height": 1.63,
+    "views": {
+     "side": {
+      "top": 0.013201320132013201,
+      "sole": 0.9851485148514851,
+      "hem": 0.7508250825082509,
+      "mid": 0.5919540229885057,
+      "part": 0.5919540229885057,
+      "trunk": 0.5057471264367817,
+      "stand": 0.47988505747126436
+     },
+     "q": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.743801652892562,
+      "mid": 0.6086956521739131,
+      "part": 0.6086956521739131,
+      "trunk": 0.5120772946859904,
+      "stand": 0.533816425120773
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.986863711001642,
+      "hem": 0.7471264367816092,
+      "mid": 0.485,
+      "part": 0.495,
+      "trunk": 0.495,
+      "stand": 0.5025
+     },
+     "back": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.7586776859504132,
+      "mid": 0.5150753768844221,
+      "part": 0.5125628140703518,
+      "trunk": 0.5100502512562815,
+      "stand": 0.5175879396984925
+     }
+    },
+    "arm": {
+     "x": 53,
+     "y": 130,
+     "px": 82,
+     "py": 136,
+     "elbow": 226
+    },
+    "leg": 0,
+    "trousers": [
+     1.121,
+     1.261,
+     1.09
+    ],
+    "boot": [
+     0.92,
+     0.942,
+     0.842
+    ]
+   },
+   "artist": {
+    "height": 1.7,
+    "views": {
+     "side": {
+      "top": 0.013769363166953529,
+      "sole": 0.9845094664371773,
+      "hem": 0.6110154905335629,
+      "mid": 0.6191860465116279,
+      "part": 0.6191860465116279,
+      "trunk": 0.49127906976744184,
+      "stand": 0.5755813953488372
+     },
+     "q": {
+      "top": 0.013745704467353952,
+      "sole": 0.9862542955326461,
+      "hem": 0.6116838487972509,
+      "mid": 0.5760869565217391,
+      "part": 0.5760869565217391,
+      "trunk": 0.48097826086956524,
+      "stand": 0.5570652173913043
+     },
+     "front": {
+      "top": 0.0136986301369863,
+      "sole": 0.9845890410958904,
+      "hem": 0.6198630136986302,
+      "mid": 0.5,
+      "part": 0.4696969696969697,
+      "trunk": 0.494949494949495,
+      "stand": 0.494949494949495
+     },
+     "back": {
+      "top": 0.013582342954159592,
+      "sole": 0.9847198641765704,
+      "hem": 0.6230899830220713,
+      "mid": 0.5099009900990099,
+      "part": 0.4801980198019802,
+      "trunk": 0.4975247524752475,
+      "stand": 0.5074257425742574
+     }
+    },
+    "arm": {
+     "x": 39,
+     "y": 126,
+     "px": 66,
+     "py": 132,
+     "elbow": 216
+    },
+    "leg": 1,
+    "trousers": [
+     0.897,
+     0.961,
+     0.921
+    ],
+    "boot": [
+     0.616,
+     0.825,
+     0.91
+    ]
+   },
+   "priest": {
+    "height": 1.8,
+    "views": {
+     "side": {
+      "top": 0.013114754098360656,
+      "sole": 0.9852459016393442,
+      "hem": 0.5311475409836065,
+      "mid": 0.617816091954023,
+      "part": 0.617816091954023,
+      "trunk": 0.4885057471264368,
+      "stand": 0.6408045977011494
+     },
+     "q": {
+      "top": 0.01309328968903437,
+      "sole": 0.9852700490998363,
+      "hem": 0.530278232405892,
+      "mid": 0.6242937853107344,
+      "part": 0.6242937853107344,
+      "trunk": 0.4858757062146893,
+      "stand": 0.635593220338983
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5697865353037767,
+      "mid": 0.509478672985782,
+      "part": 0.4786729857819905,
+      "trunk": 0.4976303317535545,
+      "stand": 0.5
+     },
+     "back": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5714285714285714,
+      "mid": 0.5023364485981309,
+      "part": 0.45794392523364486,
+      "trunk": 0.4929906542056075,
+      "stand": 0.5046728971962616
+     }
+    },
+    "arm": {
+     "x": 63,
+     "y": 132,
+     "px": 95,
+     "py": 138,
+     "elbow": 226
+    },
+    "leg": 8,
+    "trousers": [
+     0.407,
+     0.409,
+     0.458
+    ],
+    "boot": [
+     0.722,
+     0.703,
+     0.694
+    ]
+   },
+   "baker": {
+    "height": 1.7,
+    "views": {
+     "side": {
+      "top": 0.013201320132013201,
+      "sole": 0.9851485148514851,
+      "hem": 0.7508250825082509,
+      "mid": 0.5919540229885057,
+      "part": 0.5919540229885057,
+      "trunk": 0.5057471264367817,
+      "stand": 0.47988505747126436
+     },
+     "q": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.743801652892562,
+      "mid": 0.6086956521739131,
+      "part": 0.6086956521739131,
+      "trunk": 0.5120772946859904,
+      "stand": 0.533816425120773
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.986863711001642,
+      "hem": 0.7471264367816092,
+      "mid": 0.485,
+      "part": 0.495,
+      "trunk": 0.495,
+      "stand": 0.5025
+     },
+     "back": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.7586776859504132,
+      "mid": 0.5150753768844221,
+      "part": 0.5125628140703518,
+      "trunk": 0.5100502512562815,
+      "stand": 0.5175879396984925
+     }
+    },
+    "arm": {
+     "x": 53,
+     "y": 130,
+     "px": 82,
+     "py": 136,
+     "elbow": 226
+    },
+    "leg": 0,
+    "trousers": [
+     1.121,
+     1.261,
+     1.09
+    ],
+    "boot": [
+     0.92,
+     0.942,
+     0.842
+    ]
+   },
+   "miner": {
+    "height": 1.89,
+    "views": {
+     "side": {
+      "top": 0.013888888888888888,
+      "sole": 0.984375,
+      "hem": 0.6597222222222222,
+      "mid": 0.569364161849711,
+      "part": 0.569364161849711,
+      "trunk": 0.5086705202312138,
+      "stand": 0.5260115606936416
+     },
+     "q": {
+      "top": 0.013986013986013986,
+      "sole": 0.9842657342657343,
+      "hem": 0.6573426573426573,
+      "mid": 0.6178010471204188,
+      "part": 0.6178010471204188,
+      "trunk": 0.5104712041884817,
+      "stand": 0.5602094240837696
+     },
+     "front": {
+      "top": 0.013986013986013986,
+      "sole": 0.9842657342657343,
+      "hem": 0.6695804195804196,
+      "mid": 0.5120192307692307,
+      "part": 0.49038461538461536,
+      "trunk": 0.49759615384615385,
+      "stand": 0.5192307692307693
+     },
+     "back": {
+      "top": 0.01391304347826087,
+      "sole": 0.9843478260869565,
+      "hem": 0.6678260869565218,
+      "mid": 0.5120772946859904,
+      "part": 0.4782608695652174,
+      "trunk": 0.5024154589371981,
+      "stand": 0.5048309178743962
+     }
+    },
+    "arm": {
+     "x": 43,
+     "y": 126,
+     "px": 76,
+     "py": 132,
+     "elbow": 218
+    },
+    "leg": 2,
+    "trousers": [
+     0.389,
+     0.403,
+     0.402
+    ],
+    "boot": [
+     1.017,
+     1.031,
+     0.872
+    ]
+   },
+   "sami": {
+    "height": 1.74,
+    "views": {
+     "side": {
+      "top": 0.013114754098360656,
+      "sole": 0.9852459016393442,
+      "hem": 0.5311475409836065,
+      "mid": 0.617816091954023,
+      "part": 0.617816091954023,
+      "trunk": 0.4885057471264368,
+      "stand": 0.6408045977011494
+     },
+     "q": {
+      "top": 0.01309328968903437,
+      "sole": 0.9852700490998363,
+      "hem": 0.530278232405892,
+      "mid": 0.6242937853107344,
+      "part": 0.6242937853107344,
+      "trunk": 0.4858757062146893,
+      "stand": 0.635593220338983
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5697865353037767,
+      "mid": 0.509478672985782,
+      "part": 0.4786729857819905,
+      "trunk": 0.4976303317535545,
+      "stand": 0.5
+     },
+     "back": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5714285714285714,
+      "mid": 0.5023364485981309,
+      "part": 0.45794392523364486,
+      "trunk": 0.4929906542056075,
+      "stand": 0.5046728971962616
+     }
+    },
+    "arm": {
+     "x": 63,
+     "y": 132,
+     "px": 95,
+     "py": 138,
+     "elbow": 226
+    },
+    "leg": 8,
+    "trousers": [
+     0.601,
+     0.531,
+     0.477
+    ],
+    "boot": [
+     0.722,
+     0.703,
+     0.694
+    ]
+   },
+   "soldier": {
+    "height": 1.78,
+    "views": {
+     "side": {
+      "top": 0.013201320132013201,
+      "sole": 0.9851485148514851,
+      "hem": 0.7508250825082509,
+      "mid": 0.5919540229885057,
+      "part": 0.5919540229885057,
+      "trunk": 0.5057471264367817,
+      "stand": 0.47988505747126436
+     },
+     "q": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.743801652892562,
+      "mid": 0.6086956521739131,
+      "part": 0.6086956521739131,
+      "trunk": 0.5120772946859904,
+      "stand": 0.533816425120773
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.986863711001642,
+      "hem": 0.7471264367816092,
+      "mid": 0.485,
+      "part": 0.495,
+      "trunk": 0.495,
+      "stand": 0.5025
+     },
+     "back": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.7586776859504132,
+      "mid": 0.5150753768844221,
+      "part": 0.5125628140703518,
+      "trunk": 0.5100502512562815,
+      "stand": 0.5175879396984925
+     }
+    },
+    "arm": {
+     "x": 53,
+     "y": 130,
+     "px": 82,
+     "py": 136,
+     "elbow": 226
+    },
+    "leg": 0,
+    "trousers": [
+     1.121,
+     1.261,
+     1.09
+    ],
+    "boot": [
+     0.92,
+     0.942,
+     0.842
+    ]
+   },
+   "skier": {
+    "height": 1.88,
+    "views": {
+     "side": {
+      "top": 0.013114754098360656,
+      "sole": 0.9852459016393442,
+      "hem": 0.5311475409836065,
+      "mid": 0.617816091954023,
+      "part": 0.617816091954023,
+      "trunk": 0.4885057471264368,
+      "stand": 0.6408045977011494
+     },
+     "q": {
+      "top": 0.01309328968903437,
+      "sole": 0.9852700490998363,
+      "hem": 0.530278232405892,
+      "mid": 0.6242937853107344,
+      "part": 0.6242937853107344,
+      "trunk": 0.4858757062146893,
+      "stand": 0.635593220338983
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5697865353037767,
+      "mid": 0.509478672985782,
+      "part": 0.4786729857819905,
+      "trunk": 0.4976303317535545,
+      "stand": 0.5
+     },
+     "back": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5714285714285714,
+      "mid": 0.5023364485981309,
+      "part": 0.45794392523364486,
+      "trunk": 0.4929906542056075,
+      "stand": 0.5046728971962616
+     }
+    },
+    "arm": {
+     "x": 63,
+     "y": 132,
+     "px": 95,
+     "py": 138,
+     "elbow": 226
+    },
+    "leg": 8,
+    "trousers": [
+     0.428,
+     0.444,
+     0.507
+    ],
+    "boot": [
+     0.722,
+     0.703,
+     0.694
+    ]
+   },
+   "nomad": {
+    "height": 1.76,
+    "views": {
+     "side": {
+      "top": 0.013769363166953529,
+      "sole": 0.9845094664371773,
+      "hem": 0.6110154905335629,
+      "mid": 0.6191860465116279,
+      "part": 0.6191860465116279,
+      "trunk": 0.49127906976744184,
+      "stand": 0.5755813953488372
+     },
+     "q": {
+      "top": 0.013745704467353952,
+      "sole": 0.9862542955326461,
+      "hem": 0.6116838487972509,
+      "mid": 0.5760869565217391,
+      "part": 0.5760869565217391,
+      "trunk": 0.48097826086956524,
+      "stand": 0.5570652173913043
+     },
+     "front": {
+      "top": 0.0136986301369863,
+      "sole": 0.9845890410958904,
+      "hem": 0.6198630136986302,
+      "mid": 0.5,
+      "part": 0.4696969696969697,
+      "trunk": 0.494949494949495,
+      "stand": 0.494949494949495
+     },
+     "back": {
+      "top": 0.013582342954159592,
+      "sole": 0.9847198641765704,
+      "hem": 0.6230899830220713,
+      "mid": 0.5099009900990099,
+      "part": 0.4801980198019802,
+      "trunk": 0.4975247524752475,
+      "stand": 0.5074257425742574
+     }
+    },
+    "arm": {
+     "x": 39,
+     "y": 126,
+     "px": 66,
+     "py": 132,
+     "elbow": 216
+    },
+    "leg": 1,
+    "trousers": [
+     0.897,
+     0.961,
+     0.921
+    ],
+    "boot": [
+     0.616,
+     0.825,
+     0.91
+    ]
+   },
+   "reindeer": {
+    "height": 1.67,
+    "views": {
+     "side": {
+      "top": 0.013201320132013201,
+      "sole": 0.9851485148514851,
+      "hem": 0.7508250825082509,
+      "mid": 0.5919540229885057,
+      "part": 0.5919540229885057,
+      "trunk": 0.5057471264367817,
+      "stand": 0.47988505747126436
+     },
+     "q": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.743801652892562,
+      "mid": 0.6086956521739131,
+      "part": 0.6086956521739131,
+      "trunk": 0.5120772946859904,
+      "stand": 0.533816425120773
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.986863711001642,
+      "hem": 0.7471264367816092,
+      "mid": 0.485,
+      "part": 0.495,
+      "trunk": 0.495,
+      "stand": 0.5025
+     },
+     "back": {
+      "top": 0.013223140495867768,
+      "sole": 0.9851239669421488,
+      "hem": 0.7586776859504132,
+      "mid": 0.5150753768844221,
+      "part": 0.5125628140703518,
+      "trunk": 0.5100502512562815,
+      "stand": 0.5175879396984925
+     }
+    },
+    "arm": {
+     "x": 53,
+     "y": 130,
+     "px": 82,
+     "py": 136,
+     "elbow": 226
+    },
+    "leg": 0,
+    "trousers": [
+     1.121,
+     1.261,
+     1.09
+    ],
+    "boot": [
+     0.92,
+     0.942,
+     0.842
+    ]
+   },
+   "guide": {
+    "height": 1.78,
+    "views": {
+     "side": {
+      "top": 0.013114754098360656,
+      "sole": 0.9852459016393442,
+      "hem": 0.5311475409836065,
+      "mid": 0.617816091954023,
+      "part": 0.617816091954023,
+      "trunk": 0.4885057471264368,
+      "stand": 0.6408045977011494
+     },
+     "q": {
+      "top": 0.01309328968903437,
+      "sole": 0.9852700490998363,
+      "hem": 0.530278232405892,
+      "mid": 0.6242937853107344,
+      "part": 0.6242937853107344,
+      "trunk": 0.4858757062146893,
+      "stand": 0.635593220338983
+     },
+     "front": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5697865353037767,
+      "mid": 0.509478672985782,
+      "part": 0.4786729857819905,
+      "trunk": 0.4976303317535545,
+      "stand": 0.5
+     },
+     "back": {
+      "top": 0.013136288998357963,
+      "sole": 0.9852216748768473,
+      "hem": 0.5714285714285714,
+      "mid": 0.5023364485981309,
+      "part": 0.45794392523364486,
+      "trunk": 0.4929906542056075,
+      "stand": 0.5046728971962616
+     }
+    },
+    "arm": {
+     "x": 63,
+     "y": 132,
+     "px": 95,
+     "py": 138,
+     "elbow": 226
+    },
+    "leg": 8,
+    "trousers": [
+     0.393,
+     0.409,
+     0.472
+    ],
+    "boot": [
+     0.722,
+     0.703,
+     0.694
+    ]
+   },
+   "forester": {
+    "height": 1.75,
+    "views": {
+     "side": {
+      "top": 0.013769363166953529,
+      "sole": 0.9845094664371773,
+      "hem": 0.6110154905335629,
+      "mid": 0.6191860465116279,
+      "part": 0.6191860465116279,
+      "trunk": 0.49127906976744184,
+      "stand": 0.5755813953488372
+     },
+     "q": {
+      "top": 0.013745704467353952,
+      "sole": 0.9862542955326461,
+      "hem": 0.6116838487972509,
+      "mid": 0.5760869565217391,
+      "part": 0.5760869565217391,
+      "trunk": 0.48097826086956524,
+      "stand": 0.5570652173913043
+     },
+     "front": {
+      "top": 0.0136986301369863,
+      "sole": 0.9845890410958904,
+      "hem": 0.6198630136986302,
+      "mid": 0.5,
+      "part": 0.4696969696969697,
+      "trunk": 0.494949494949495,
+      "stand": 0.494949494949495
+     },
+     "back": {
+      "top": 0.013582342954159592,
+      "sole": 0.9847198641765704,
+      "hem": 0.6230899830220713,
+      "mid": 0.5099009900990099,
+      "part": 0.4801980198019802,
+      "trunk": 0.4975247524752475,
+      "stand": 0.5074257425742574
+     }
+    },
+    "arm": {
+     "x": 39,
+     "y": 126,
+     "px": 66,
+     "py": 132,
+     "elbow": 216
+    },
+    "leg": 1,
+    "trousers": [
+     0.897,
+     0.961,
+     0.921
+    ],
+    "boot": [
+     0.616,
+     0.825,
+     0.91
+    ]
+   },
+   "engineer": {
+    "height": 1.83,
+    "views": {
+     "side": {
+      "top": 0.013888888888888888,
+      "sole": 0.984375,
+      "hem": 0.6597222222222222,
+      "mid": 0.569364161849711,
+      "part": 0.569364161849711,
+      "trunk": 0.5086705202312138,
+      "stand": 0.5260115606936416
+     },
+     "q": {
+      "top": 0.013986013986013986,
+      "sole": 0.9842657342657343,
+      "hem": 0.6573426573426573,
+      "mid": 0.6178010471204188,
+      "part": 0.6178010471204188,
+      "trunk": 0.5104712041884817,
+      "stand": 0.5602094240837696
+     },
+     "front": {
+      "top": 0.013986013986013986,
+      "sole": 0.9842657342657343,
+      "hem": 0.6695804195804196,
+      "mid": 0.5120192307692307,
+      "part": 0.49038461538461536,
+      "trunk": 0.49759615384615385,
+      "stand": 0.5192307692307693
+     },
+     "back": {
+      "top": 0.01391304347826087,
+      "sole": 0.9843478260869565,
+      "hem": 0.6678260869565218,
+      "mid": 0.5120772946859904,
+      "part": 0.4782608695652174,
+      "trunk": 0.5024154589371981,
+      "stand": 0.5048309178743962
+     }
+    },
+    "arm": {
+     "x": 43,
+     "y": 126,
+     "px": 76,
+     "py": 132,
+     "elbow": 218
+    },
+    "leg": 2,
+    "trousers": [
+     0.389,
+     0.403,
+     0.402
+    ],
+    "boot": [
+     1.017,
+     1.031,
+     0.872
+    ]
+   }
+  },
+  "legs": [
+   {
+    "id": "leg-0",
+    "hip": [
+     0.4327731092436975,
+     0.13
+    ],
+    "knee": [
+     0.4327731092436975,
+     0.49
+    ],
+    "ankle": [
+     0.33613445378151263,
+     0.895
+    ]
+   },
+   {
+    "id": "leg-1",
+    "hip": [
+     0.41595441595441596,
+     0.13
+    ],
+    "knee": [
+     0.46153846153846156,
+     0.49
+    ],
+    "ankle": [
+     0.3433048433048433,
+     0.895
+    ]
+   },
+   {
+    "id": "leg-2",
+    "hip": [
+     0.4192634560906516,
+     0.13
+    ],
+    "knee": [
+     0.4447592067988669,
+     0.49
+    ],
+    "ankle": [
+     0.32577903682719545,
+     0.895
+    ]
+   },
+   {
+    "id": "leg-3",
+    "hip": [
+     0.410958904109589,
+     0.13
+    ],
+    "knee": [
+     0.4452054794520548,
+     0.49
+    ],
+    "ankle": [
+     0.34383561643835614,
+     0.895
+    ]
+   },
+   {
+    "id": "leg-4",
+    "hip": [
+     0.38368580060422963,
+     0.13
+    ],
+    "knee": [
+     0.46827794561933533,
+     0.49
+    ],
+    "ankle": [
+     0.3851963746223565,
+     0.895
+    ]
+   },
+   {
+    "id": "leg-5",
+    "hip": [
+     0.4005235602094241,
+     0.13
+    ],
+    "knee": [
+     0.4738219895287958,
+     0.49
+    ],
+    "ankle": [
+     0.362565445026178,
+     0.895
+    ]
+   },
+   {
+    "id": "leg-6",
+    "hip": [
+     0.39295039164490864,
+     0.13
+    ],
+    "knee": [
+     0.46866840731070497,
+     0.49
+    ],
+    "ankle": [
+     0.37467362924281983,
+     0.895
+    ]
+   },
+   {
+    "id": "leg-7",
+    "hip": [
+     0.3838120104438642,
+     0.13
+    ],
+    "knee": [
+     0.4595300261096606,
+     0.49
+    ],
+    "ankle": [
+     0.3537859007832898,
+     0.895
+    ]
+   },
+   {
+    "id": "leg-8",
+    "hip": [
+     0.410958904109589,
+     0.13
+    ],
+    "knee": [
+     0.4452054794520548,
+     0.49
+    ],
+    "ankle": [
+     0.34383561643835614,
+     0.895
+    ]
+   }
+  ]
+ }
+}

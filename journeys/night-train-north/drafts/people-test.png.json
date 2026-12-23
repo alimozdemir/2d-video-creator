@@ -1,0 +1,13 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-23T10:14:37.286Z",
+  "prompt": "Image 1 shows only the painting style to match: painterly realism, soft visible brushwork, believable adults with real human proportions (about seven and a half heads tall), nothing toy-like or cartoonish. Paint a character reference sheet: two different winter travellers, each shown four times, full figure from hat to boots, standing upright and relaxed, all eight figures the same height, standing in one row on the same ground level with wide empty space between them, nothing overlapping.\nFigures 1 to 4 are the same man: about 65, short grey beard, dark flat cap, long dark brown wool overcoat to the knee, grey scarf, dark trousers, black winter boots, a brown leather shoulder bag. Figures 5 to 8 are the same woman: about 30, brown hair under a mustard yellow knitted beanie, mid-thigh dark green parka, cream scarf, dark jeans, brown winter boots, a grey backpack on her back.\nFor each person in this order: exact side profile facing right with both legs straight and together; three-quarter view from the front turned right; straight from the front; straight from behind. Arms hang down relaxed close to the body. Soft neutral even light, no cast shadows on the ground, no text. The background is one flat, even, pure chroma green (#00FF00).",
+  "refs": [
+    "../../../plates/night-train-3/painting-2k.png"
+  ],
+  "aspect": "21:9",
+  "resolution": "1K",
+  "quality": "low",
+  "raw": "gen/people-test.png",
+  "cost": 0.01125
+}

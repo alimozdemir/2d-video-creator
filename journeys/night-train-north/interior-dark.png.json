@@ -1,0 +1,13 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-23T10:14:02.138Z",
+  "prompt": "Image 1 is a painting of a night train lounge. Repaint exactly the same picture, every object, edge and line in exactly the same place, but with every lamp switched off and the candle out: the two table lamps, the wall lamp and the lantern give no light at all, their shades are just pale unlit cloth and glass. The room is lit only by soft, even, cool blue moonlight that comes in through the window and the door glass from the snow outside: it falls on the table tops, the tops of the chairs, the sill and the front table's edge; everything is still clearly readable, in muted blue-tinted wood brown and dark red. No warm light anywhere, no glow, no warm reflections on the wood.",
+  "refs": [
+    "interior-lit.png"
+  ],
+  "aspect": "16:9",
+  "resolution": "2K",
+  "quality": "high",
+  "raw": "gen/interior-dark.png",
+  "cost": 0.045
+}
