@@ -1,0 +1,11 @@
+{
+  "model": "black-forest-labs/flux-3-1-image",
+  "created": "2026-12-23T22:35:36.590Z",
+  "prompt": "Displacement height map from a photogrammetry scan of a natural snow surface, seen exactly from above, orthographic, 2.5 metres across. Grayscale only: white is high, black is low, mid gray is the average level, no lighting, no shadows. Powder snow a day after it fell: soft uneven lumps and shallow dimples, small clumps and crumbs fallen from the wind, faint wind ripples, tiny pits, grainy crystalline roughness everywhere. Irregular, natural, highly detailed, evenly spread over the whole picture, no footprints, no text.",
+  "refs": [],
+  "aspect": "1:1",
+  "resolution": "2K",
+  "quality": "high",
+  "raw": "gen/crust.png",
+  "cost": 0.045
+}

@@ -66,11 +66,16 @@ Big things (mountains, houses, stations, bridges, the train) are shapes made in 
 
 | File in `engine/flight/fine/` | What it makes |
 | --- | --- |
-| `relief.ts` | Mountains: height maps with gullies and ridges worked out on the graphics card, a dense net, moon shadows, rock, snow and forest by steepness and height |
+| `relief.ts` | Mountains: height maps with gullies and ridges worked out on the graphics card, a dense net, rock, snow and forest by steepness and height. Moon shadow, wood and open sky change slowly, so they are kept in sheets beside the heights and worked out again piece by piece |
 | `forest.ts` | Trees on the slopes |
 | `clay.ts` | The tool the bodies are built with: walls, boxes, round shapes, sheets, windows, snow |
 | `houses.ts`, `bridges.ts`, `coach.ts` | Houses, stations, churches, lighthouse and mine; bridges; coaches and engine. Each in up to three degrees of detail by distance |
-| `solid.ts`, `town.ts` | Draws the bodies, their lamps and rooms, the moon shadows, and the wind-blown snow |
+| `solid.ts`, `town.ts` | Draws the bodies, their lamps and rooms, and the moon shadows |
+| `snow.ts`, `ground.ts` | The valley floor: snow lit by the moon and, in shadow, only by the sky; wind drifts, crumbs, swept ice, the track and the platform |
+
+Single trees reach 2.6 km along the line (`NEAR_FINE` in `world.ts`) and dissolve into groups there; nothing grows or shrinks. What is near is drawn first and the sky last, so hidden ground costs nothing.
+
+The snow uses two sheets in `art/`: `snow-field.webp` (drifts, worked out) and `snow-powder.webp` (the fine surface, from the generated picture `art/gen/crust.png`). `node journeys/night-train-north-flight/draw/snow.ts` makes both again. The colours of moonlight and sky on snow stand at the top of `snow.ts`; `natural` in `engine/flight/shaders.ts` takes the violet out of the drawings so they match.
 
 Measures and colours of the bodies are in `~bodies` of `svg/kit.json`, written by `draw/bodies.py`, which `draw/main.py` runs.
 

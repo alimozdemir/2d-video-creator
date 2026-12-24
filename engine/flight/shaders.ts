@@ -1,13 +1,22 @@
 /** Shaders of the flight: everything is measured in m from the camera, x and y on the map, z up; premultiplied sRGB as everywhere here. */
 import { dither } from '../../fx/shared.ts';
 import { FOLLOW, NODE } from './path.ts';
-import { FLOOR, NEAR, SINGLE, TILE } from './world.ts';
+import { FLOOR, NEAR, NEAR_FINE, SINGLE, TILE } from './world.ts';
 
 export const f = (x: number) => (Number.isInteger(x) ? `${x}.0` : String(x));
 export const noise = `
   float h21(vec2 p) { uvec2 q = uvec2(ivec2(p) + 1048576); uint n = q.x * 1597334677u ^ q.y * 3812015801u; n = (n ^ (n >> 15)) * 2246822519u; n ^= n >> 13; return float(n & 0xffffffu) / 16777215.0; }
   float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
   float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 17.3; a *= 0.5; } return s; }`;
+
+/** The drawings were painted in blue moonlight. In fine detail (FINE) what is blue in them loses most of it, as real things do at night; red, yellow and green stay. */
+export const natural = `
+  vec3 natural(vec3 c) {
+    #ifdef FINE
+      float l = dot(c, vec3(0.30, 0.52, 0.18)), blue = smoothstep(0.02, 0.30, (c.b - max(c.r, c.g * 0.92)) / (c.b + 0.02)); blue *= 1.0 - smoothstep(0.70, 0.80, 1.0 - c.r / (c.b + 0.001)); // what is painted blue stays blue
+      c = mix(c, l * vec3(0.92, 1.0, 1.17), 0.84 * blue);
+    #endif
+    return c; }`;
 
 /** How the line bends (first row), and what the land is like along it (second row), around the camera. */
 export const bent = `
@@ -173,18 +182,27 @@ export const thingVertex = `
       Y = a.y; up = a.z; vec4 line = row(dx, 0); o = vec3(onMap(line, Y), up - mine.y); float s = sin(line.z), k = cos(line.z);
       if (abs(Y) > ${f(FLOOR)}) { vec4 l = row(dx, 1); float h = mount(vec2(lineX + dx, Y), l.x, l.y, 5); o.z += h - 2.5; fade *= smoothstep(1.0, 0.75, h / (60.0 + l.x * 0.24)); }
       float z = length(o), r = g.w * 0.7 + 0.3 * h21(vec2(a.x * 7.0, Y));
-      // near things end where groups of trees begin: one grows while the other shrinks
-      if (reach == 1.0) fade *= 1.0 - smoothstep(${f(NEAR - 260)} + 200.0 * r, ${f(NEAR - 200)} + 200.0 * r, abs(dx));
+      // near things end where groups of trees begin: one comes while the other goes
+      #ifdef FINE
+        const float END = ${f(NEAR_FINE)}, SOFT = 220.0;
+      #else
+        const float END = ${f(NEAR)}, SOFT = 60.0;
+      #endif
+      float gone = smoothstep(END - 200.0 - SOFT + 200.0 * r, END - 200.0 + 200.0 * r, abs(dx)); if (reach == 1.0) fade *= 1.0 - gone;
       // lamps that keep their light come up softly; what is large does so in the haze
       if (reach == 0.0) fade *= kind == 0 ? 1.0 - smoothstep(5000.0, 5900.0, abs(dx)) : 1.0 - smoothstep(740.0, 890.0, abs(dx));
-      if (reach == 2.0 && abs(Y) < ${f(SINGLE)}) fade *= smoothstep(${f(NEAR - 260)} + 200.0 * r, ${f(NEAR - 200)} + 200.0 * r, abs(dx));
+      if (reach == 2.0 && abs(Y) < ${f(SINGLE)}) fade *= gone;
       if (hold == 0.0) { U = vec3(U.x * k - U.y * s, U.x * s + U.y * k, U.z); V = vec3(V.x * k - V.y * s, V.x * s + V.y * k, V.z); }
       if (fade <= 0.001) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
     #else
       o = a.xyz; dx = a.w; Y = 0.0; float z = length(o);
     #endif
     vec2 flatTo = normalize(o.xy + vec2(1e-4, 0.0));
-    if (hold == 1.0) { U = vec3(flatTo.y, -flatTo.x, 0.0) * b.x; float down = clamp(-o.z / max(z, 1.0), 0.0, 0.8); V = normalize(vec3(flatTo * down * 0.55, 1.0)) * c.z; if (reach > 0.0) { U *= mix(0.4, 1.0, fade); V *= fade; } }
+    if (hold == 1.0) { U = vec3(flatTo.y, -flatTo.x, 0.0) * b.x; float down = clamp(-o.z / max(z, 1.0), 0.0, 0.8); V = normalize(vec3(flatTo * down * 0.55, 1.0)) * c.z; 
+      #ifndef FINE
+        if (reach > 0.0) { U *= mix(0.4, 1.0, fade); V *= fade; }
+      #endif
+    }
     if (hold == 2.0) { U = eyeRight * b.x; V = eyeUp * c.z; if (kind == 1) { float s = clamp(z / 260.0, 0.75, 2.6); U *= s; V *= s; } }
     if (hold == 3.0) { vec2 m = -normalize(moon.xy); U = vec3(m.y, -m.x, 0.0) * b.x * fade; V = vec3(m, 0.0) * c.z * fade * min(length(moon.xy) / moon.z, 2.1); }
     if (kind == 5) { vec3 t = normalize(b.xyz), side = normalize(cross(t, normalize(o + t * c.x * 0.3))); U = t * c.x; V = side * c.x * 0.24; facing = abs(dot(normalize(o), t)); }
@@ -196,16 +214,16 @@ export const thingVertex = `
 export const thingFragment = `
   precision highp sampler2DArray;
   varying vec2 q; varying vec4 rect; varying vec4 tint; varying vec4 more; varying vec3 rel; varying vec3 place; varying float facing;
-  uniform sampler2DArray map; uniform vec3 night; uniform vec3 snow; uniform float sight; uniform float time; uniform float moonlight; ${noise} ${air} ${fromTrain}
+  uniform sampler2DArray map; uniform vec3 night; uniform vec3 snow; uniform float sight; uniform float time; uniform float moonlight; uniform vec3 board; ${noise} ${air} ${fromTrain} ${natural} // board: the page and the corner of the one drawing that is really blue, the stations' name boards
   void main() {
     int kind = int(more.y + 0.5); vec2 u = (q - 0.5) * 2.0; float z = length(rel); vec3 d = rel / z, haze = airOf(normalize(vec3(d.xy, max(d.z, 0.0) + 0.015))); float fog = 1.0 - exp(-z / sight), fade = more.w;
     if (kind == 1) { float r = length(u), f = exp(-r * r * 42.0) * 1.1 + 0.30 * exp(-r * 6.5) + 0.05 * (1.0 - r); f *= 1.0 - smoothstep(0.75, 1.0, r); if (more.z > 9.5) f *= smoothstep(0.35, 0.65, 0.5 + 0.5 * sin(6.2832 * (time * 0.8 + (more.z - 10.0) * 0.5))); gl_FragColor = vec4(tint.rgb * max(f, 0.0) * fade * tint.a * (1.0 - 0.6 * fog) * smoothstep(0.5, 6.0, z), 0.0); return; }
     if (kind == 9) { float g = dot(u, u) * 4.8, f = (1.0 / (1.0 + 7.0 * g) - 0.03) * smoothstep(4.6, 1.0, g) * fade; float speck = 0.80 + 0.5 * vn(q * 23.0); gl_FragColor = vec4(tint.rgb * f * speck * (1.0 - 1.4 * blush.r) * (0.32 + 0.85 * snow) * (1.0 - fog), 0.0); return; }
     if (kind == 3) { float f = (1.0 - smoothstep(0.1, 1.0, length(u))) * tint.a; gl_FragColor = vec4(tint.rgb * f, f); return; }
     if (kind == 5) { float x = q.x, y = u.y / (0.05 + 0.95 * x), f = exp(-y * y * 3.6) * exp(-x * 3.4) * smoothstep(1.0, 0.7, x) * smoothstep(0.0, 0.03, x); f *= 0.75 + 0.5 * fbm(vec2(more.z + x * 9.0, u.y * 3.0)); gl_FragColor = vec4(tint.rgb * f * tint.a * (1.0 - smoothstep(0.80, 0.99, facing)) * (1.0 - fog), 0.0); return; }
-    if (kind == 6) { float r = length(u), f = fbm(q * 2.6 + more.z * 71.0 + vec2(0.0, time * 0.10)); f = smoothstep(0.22 + 0.42 * r, 0.75 + 0.30 * r, f + 0.16) * (1.0 - smoothstep(0.45, 1.0, r)) * tint.a * smoothstep(1.5, 9.0, z); gl_FragColor = vec4(mix(tint.rgb, haze, fog) * f, f); return; }
+    if (kind == 6) { float r = length(u), f = fbm(q * 2.6 + more.z * 71.0 + vec2(0.0, time * 0.10)); f = smoothstep(0.22 + 0.42 * r, 0.75 + 0.30 * r, f + 0.16) * (1.0 - smoothstep(0.45, 1.0, r)) * tint.a * smoothstep(1.5, 9.0, z); gl_FragColor = vec4(mix(natural(tint.rgb), haze, fog) * f, f); return; }
     vec4 c = texture(map, vec3(mix(rect.xy, rect.zw, q), more.x));
-    if (kind == 10) { float a = c.a * 0.34 * moonlight * fade * (1.0 - fog) * (1.0 - 0.55 * (1.0 - q.y)); gl_FragColor = vec4(vec3(0.045, 0.065, 0.16) * a, a); return; }
+    if (kind == 10) { float a = c.a * 0.34 * moonlight * fade * (1.0 - fog) * (1.0 - 0.55 * (1.0 - q.y)); gl_FragColor = vec4(natural(vec3(0.045, 0.065, 0.16)) * a, a); return; }
     float a = c.a * tint.a * smoothstep(2.2, 7.0, z + (kind == 0 ? 0.0 : 9.0)); if (a < 0.02) discard; vec3 col = c.rgb / max(c.a, 0.001);
     #ifdef STILL
       a *= fade > 0.999 ? 1.0 : smoothstep(0.0, 0.7, fade);
@@ -216,10 +234,13 @@ export const thingFragment = `
     float own = kind == 8 ? 0.0 : smoothstep(0.30, 0.55, col.r - col.b) * smoothstep(0.42, 0.62, col.g);
     vec3 light = night * (0.80 + 0.42 * moonlight * clamp(facing, -0.35, 1.0));
     vec3 shown = col * mix(light, vec3(1.0), own) * mix(tint.rgb, vec3(1.0), own);
+    #ifdef FINE
+      if (kind == 11) { float crown = vn(vec2(q.x * 34.0 + more.z * 90.0, q.y * 13.0)); shown = shown * 1.25 + snow * (0.10 + 0.30 * smoothstep(0.35, 0.8, crown)) * smoothstep(0.05, 0.45, 1.0 - q.y); } // as much snow on the groups as on single trees
+    #endif
     #ifdef STILL
       shown += trainLight(place.x, place.y) * 0.75 * (col + 0.05) * (1.0 - own) * (1.0 - 0.55 * (1.0 - q.y));
     #endif
-    gl_FragColor = vec4(mix(shown, haze, fog * (1.0 - 0.55 * own)), a);
+    gl_FragColor = vec4(mix(mix(natural(shown), shown, max(own, abs(more.x - board.x) < 0.5 && distance(vec2(min(rect.x, rect.z), min(rect.y, rect.w)), board.yz) < 0.002 ? 1.0 : 0.0)), haze, fog * (1.0 - 0.55 * own)), a);
   }`;
 
 /** Falling snow: a box of air round the camera, the same flakes again wherever it goes, each drawn as the way it goes while the shutter is open. */

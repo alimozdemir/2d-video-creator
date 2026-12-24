@@ -166,18 +166,20 @@ function drawingsOf({ journey, folder }: { journey: JourneyScene; folder: string
 function fail(message: string): never { throw new Error(message); }
 
 // Playback only moves the time slider. Scenes never see a clock.
-let last = 0;
+let last = 0, next = 0;
 function tick(now: number) {
   if (!playing) return;
   show(time + (last ? (now - last) / 1000 : 0) * Number($<HTMLSelectElement>('speed').value));
   last = now;
-  requestAnimationFrame(tick);
+  next = requestAnimationFrame(tick);
 }
 function setPlaying(on: boolean) {
   playing = on;
   last = 0;
   play.textContent = on ? 'Pause' : 'Play';
-  if (on) requestAnimationFrame(tick);
+  // one loop only, however quickly it is stopped and started
+  cancelAnimationFrame(next);
+  if (on) next = requestAnimationFrame(tick);
   listen();
 }
 

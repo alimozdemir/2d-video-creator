@@ -29,6 +29,8 @@ export interface Thing {
 export const FLOOR = 700;
 /** Single trees stand this far from the line, and are drawn this far from the camera; beyond, groups of them. */
 export const SINGLE = 420, NEAR = 960, FAR = 6200;
+/** In fine detail single trees reach so far that nobody sees where they give way to groups. */
+export const NEAR_FINE = 2624;
 export const TILE = 64, WIDE = 256;
 /** Numbers for each thing on the graphics card. */
 export const PER = 24;

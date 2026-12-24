@@ -73,23 +73,3 @@ export function createTown(make: Make, atlas: Atlas, bodies: Bodies, way: Bend, 
   };
 }
 export type Town = ReturnType<typeof createTown>;
-
-/** What the wind leaves in the snow: long low ridges across it, finer ones on them, and dents; how steep they are. `px`: m in one point of the picture. */
-const windblown = `
-  vec3 vd(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f); float a = h21(i), b = h21(i + vec2(1, 0)), c = h21(i + vec2(0, 1)), d = h21(i + vec2(1, 1)); return vec3(a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y, du * (vec2(b - a, c - a) + (a - b - c + d) * u.yx)); }
-  vec2 drifts(vec2 P, float px) {
-    vec2 g = vec2(0.0); mat2 m = mat2(0.94, 0.34, -0.34, 0.94); vec2 w = m * P + 3.0 * (vec2(vn(P / 17.0), vn(P / 17.0 + 40.0)) - 0.5), way = vec2(1.0, 3.4);
-    float size = 9.0, high = 0.35, some = 0.45 + 0.9 * smoothstep(0.35, 0.65, vn(P / 47.0 + 9.0)); for (int i = 0; i < 5; i++) { float see = clamp(size / (px * 5.0) - 0.4, 0.0, 1.0); if (see <= 0.0) break; vec3 n = vd(w * way / size + float(i) * 19.0); g += see * some * high / size * 2.0 * n.x * n.yz * way; size *= 0.43; high *= 0.46; w = mat2(0.97, 0.24, -0.24, 0.97) * w; void_; }
-    return transpose(m) * g;
-  }`.replace(' void_;', '');
-/** The valley floor with the shadows of what stands on it, and the shape the wind gave it. */
-export const shadedGround = (code: string, moonOn: string) => {
-  const put = (a: string, b: string) => { if (!code.includes(a)) throw new Error(`the ground has no "${a}"`); code = code.replace(a, b); };
-  put('void main() {', `${moonOn} ${windblown}\n  void main() {`);
-  put('float sun = dot(slope, moon) - moon.z;', 'float loose = (1.0 - smoothstep(0.0, 0.05, v.x)) * step(-0.5, v.x) * smoothstep(1.6, 4.5, away); vec2 waves = loose > 0.0 ? drifts(P, px) * loose : vec2(0.0); vec3 form = normalize(vec3(slope.xy - waves * slope.z, slope.z)); float sun = (dot(form, moon) - moon.z) * 0.62 + 0.10 * (form.z - slope.z);');
-  put('vec3 lamp = trainLight(w.z, Y) *', `if (moonlight > 0.02) { float dark = (1.0 - moonOn(rel + slope * 0.12)) * moonlight * (1.0 - clamp(v.x, 0.0, 1.0) * (1.0 - v.y)) * smoothstep(-0.02, 0.8, dot(slope, moon) / max(moon.z, 0.1)); c *= mix(vec3(1.0), vec3(0.47, 0.52, 0.64), dark);
-      // single crystals that throw the moon back
-      vec2 q = P * 21.0, i = floor(q); float r = h21(i + 0.5), near = clamp(26.0 / z - 0.3, 0.0, 1.0); if (near > 0.0 && r > 0.988 && loose > 0.5) { vec3 n = normalize(vec3(h21(i + 3.0) - 0.5, h21(i + 7.0) - 0.5, 0.9)); c += moonTone * (1.0 - dark) * near * smoothstep(0.42, 0.1, length(fract(q) - 0.5)) * (0.5 + 1.1 * h21(i + 11.0)) * pow(max(dot(reflect(d, n), moon), 0.0), 18.0); } }
-    vec3 lamp = trainLight(w.z, Y) * (1.0 + 0.9 * dot(waves, vec2(0.0, -sign(Y)))) *`);
-  return code;
-};

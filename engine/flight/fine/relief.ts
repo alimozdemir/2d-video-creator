@@ -9,7 +9,7 @@
 import { BufferAttribute, BufferGeometry, DataTexture, FloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, NearestFilter, RepeatWrapping, RGBAFormat, Scene, WebGLRenderTarget, type Camera, type IUniform, type ShaderMaterial, type WebGLRenderer } from 'three';
 import { dither } from '../../../fx/shared.ts';
 import type { Bend, V3 } from '../path.ts';
-import { air, bent, f, noise } from '../shaders.ts';
+import { air, bent, f, noise, natural } from '../shaders.ts';
 import { FLOOR } from '../world.ts';
 
 /** Points of a height map along the line and across it; how far apart they are along it, m, near and far; where the map begins and ends. */
@@ -60,6 +60,16 @@ const bakeFragment = `
     vec2 h = relief(P); gl_FragColor = vec4(h.x, (relief(P + vec2(e.x, 0.0)).x - relief(P - vec2(e.x, 0.0)).x) / (2.0 * e.x), (relief(P + vec2(0.0, e.y)).x - relief(P - vec2(0.0, e.y)).x) / (2.0 * e.y), h.y);
   }`;
 
+/** What changes slowly or not at all, kept beside the heights at half their fineness: x: how much of the moon a place sees, y: how much a tree there sees, z: wood, w: how open the sky is. */
+const COVER = 2, STEP = 192, WAIT = 16;
+const coverFragment = (read: string, woods: string) => `
+  ${noise} ${heights} ${read} ${woods} uniform vec4 spot; uniform vec2 turns; uniform vec3 there; uniform float seenFrom; // spot: as place; turns: how the line lies at both ends; there: the moon; seenFrom: the camera along the line
+  void main() {
+    vec2 c = gl_FragCoord.xy; float v = c.y / ${f(ACROSS / COVER)}, along = (c.x - spot.x) / ${f(BLOCK / COVER)}, turn = mix(turns.x, turns.y, along); vec2 P = vec2(spot.y + (c.x - spot.x) * spot.z, spot.w * ${f(Y0)} * exp(v * ${SPAN.toFixed(6)})), at = vec2(P.x - seenFrom, P.y);
+    vec4 land = landAt(at, 0.7); float h = land.x, near = landAt(at, 3.5).x, wide = landAt(at, 5.5).x, vast = landAt(at, 7.0).x; vec2 g = vec2(land.y / cos(turn) - land.z * tan(turn), land.z);
+    gl_FragColor = vec4(moonSeen(at, h, there, turn, 40, 0.0), moonSeen(at, h + 8.0, there, turn, 24, 0.0), woodAt(P, h, length(g), land.w, character(P.x, 0).x), clamp(1.0 - 0.030 * (near - h) - 0.0095 * (wide - h) - 0.0024 * (vast - h), 0.22, 1.12) / 1.12);
+  }`;
+
 /** Reads the height maps: height, how it changes along and beside the line, ridge or gully. `at`: m along the line from the camera, and beside it. */
 export const readRelief = `
   uniform sampler2D fineMap; uniform sampler2D coarseMap; uniform vec2 rolled; // the camera's place on the two maps
@@ -67,6 +77,8 @@ export const readRelief = `
   vec2 onCoarse(vec2 at) { return vec2(at.x / ${f(ALONG * COARSE)} + rolled.y, log(max(abs(at.y), ${f(Y0)}) / ${f(Y0)}) / ${SPAN.toFixed(6)}); }
   float farOut(float dx) { return smoothstep(${f(ALONG * FINE * 0.5 - 620)}, ${f(ALONG * FINE * 0.5 - 260)}, abs(dx)); }
   vec4 landAt(vec2 at, float lod) { float k = farOut(at.x); if (k <= 0.0) return textureLod(fineMap, onFine(at), lod); vec4 b = textureLod(coarseMap, onCoarse(at), max(lod - 2.0, 0.0)); return k >= 1.0 ? b : mix(textureLod(fineMap, onFine(at), lod), b, k); }
+  uniform sampler2D fineCover; uniform sampler2D coarseCover;
+  vec4 coverAt(vec2 at) { float k = farOut(at.x); if (k <= 0.0) return textureLod(fineCover, onFine(at), 0.0); vec4 b = textureLod(coarseCover, onCoarse(at), 0.0); return k >= 1.0 ? b : mix(textureLod(fineCover, onFine(at), 0.0), b, k); }
   // the moon over the ridges: how much of it is seen from here. \`turn\`: how the line lies on the map
   float moonSeen(vec2 at, float h, vec3 moon, float turn, int n, float jitter) {
     vec2 go = vec2(moon.x / cos(turn), moon.y - tan(turn) * moon.x) / length(moon.xy); float rise = moon.z / length(moon.xy), open = 1.0, s = 14.0 * (1.0 + 0.3 * jitter), grow = pow(4600.0 / 14.0, 1.0 / float(n));
@@ -88,17 +100,17 @@ export const woods = `
   }`;
 
 const reliefFragment = `
-  varying vec3 rel; varying vec3 at; varying float turn; uniform float lineX; uniform vec3 snow; uniform vec3 shade; uniform float sight; uniform float moonlight; ${noise} ${heights} ${readRelief} ${woods} ${air} ${dither}
+  varying vec3 rel; varying vec3 at; varying float turn; uniform float lineX; uniform vec3 snow; uniform vec3 shade; uniform float sight; uniform float moonlight; ${noise} ${heights} ${readRelief} ${woods} ${air} ${natural} ${dither}
   float crumbs(vec2 p, float px) { return (vn(p / 7.0) - 0.5) * clamp(2.0 - px / 2.2, 0.0, 1.0) * 1.0 + (vn(p / 2.9 + 40.0) - 0.5) * clamp(2.0 - px / 0.9, 0.0, 1.0) * 0.45; }
   // a pattern on a wall: along it whichever way it looks
   float onWall(vec2 p, float up, float wide, float turned) { return mix(vn(vec2(p.x / wide, up)), vn(vec2(p.y / wide + 77.0, up)), turned); }
   void main() {
     float z = length(rel), px = z / 1300.0; vec3 d = rel / z; vec2 P = vec2(lineX + at.x, at.y);
-    float k = farOut(at.x); vec4 a = texture(fineMap, onFine(at.xy)), b = texture(coarseMap, onCoarse(at.xy)); vec4 land = mix(a, b, k); float h = at.z, gully = land.w, tn = tan(turn);
+    float k = farOut(at.x); vec2 ua = onFine(at.xy), ub = onCoarse(at.xy), ax = dFdx(ua), ay = dFdy(ua), bx = dFdx(ub), by = dFdy(ub); vec4 land = k >= 1.0 ? textureGrad(coarseMap, ub, bx, by) : textureGrad(fineMap, ua, ax, ay); if (k > 0.0 && k < 1.0) land = mix(land, textureGrad(coarseMap, ub, bx, by), k); vec4 kept = coverAt(at.xy); float h = at.z, gully = land.w, tn = tan(turn);
     // from the frame of the line onto the map
     vec2 g = vec2(land.y / cos(turn) - land.z * tn, land.z); float steep = length(g);
     // how deep a place lies between its neighbours: the sky does not reach into it
-    float near = landAt(at.xy, 3.5).x, wide = landAt(at.xy, 5.5).x, vast = landAt(at.xy, 7.0).x, open = clamp(1.0 - 0.030 * (near - h) - 0.0095 * (wide - h) - 0.0024 * (vast - h), 0.22, 1.12) * mix(0.80, 1.06, 0.5 + 0.5 * gully);
+    float open = kept.w * 1.12 * mix(0.80, 1.06, 0.5 + 0.5 * gully);
     // rock where snow cannot hold: on what is steep, on ribs, in ledges one above the other
     float n1 = vn(P / 46.0) - 0.5, n2 = fbm(P / 17.0) - 0.47, dab = crumbs(P, px); vec2 fall = g / max(steep, 1e-3); float turned = smoothstep(0.35, 0.65, fall.x * fall.x);
     float bed = h + 0.12 * P.x + 14.0 * n1 + 2.5 * n2, ledge = (onWall(P, bed / 27.0, 210.0, turned) - 0.5) * 0.9 + 0.8 * (onWall(P + 500.0, bed / 11.0, 90.0, turned) - 0.5) * clamp(2.0 - px / 4.5, 0.0, 1.0) + 0.6 * (onWall(P + 900.0, bed / 4.4, 46.0, turned) - 0.5) * clamp(2.0 - px / 1.8, 0.0, 1.0);
@@ -106,7 +118,7 @@ const reliefFragment = `
     float bare = smoothstep(0.90, 1.16, steep + 0.24 * gully + 0.34 * n1 + 0.12 * n2 + 0.42 * ledge + 0.24 * streak + 0.10 * dab) * smoothstep(20.0, 90.0, h);
     // the finest shape, only in the light
     float amount = 0.55 * bare + 0.10; vec2 fine = vec2(crumbs(P + vec2(1.1, 0.0), px) - dab, crumbs(P + vec2(0.0, 1.1), px) - dab) * 1.5; fine += (-fall * ledge * 1.5 + vec2(-fall.y, fall.x) * streak * 1.6) * bare; vec3 N = normalize(vec3(-(g + fine * amount), 1.0));
-    float face = dot(N, moon), seenMoon = moonSeen(at.xy, h, moon, turn, 26, h21(gl_FragCoord.xy) - 0.5), lit = max(face, 0.0) * seenMoon * moonlight;
+    float face = dot(N, moon), seenMoon = kept.x, lit = max(face, 0.0) * seenMoon * moonlight;
     float sky = (0.42 + 0.58 * N.z) * open, back = max(dot(N, normalize(vec3(-moon.xy, 0.55))), 0.0);
     vec3 dark = shade * (0.50 + 0.62 * sky + 0.16 * back) , bright = snow * 1.22; vec3 white = dark * (0.62 + 0.40 * open) + (bright - shade * 0.55) * (lit * 1.38) + (snow - shade) * (1.0 - moonlight) * 0.42 * sky * N.z;
     // the crust of the snow shines towards the moon
@@ -114,9 +126,9 @@ const reliefFragment = `
     float tone = 0.55 + 0.9 * ledge + 0.4 * n2 + 0.25 * dab + 0.5 * streak; vec3 stone = mix(vec3(0.130, 0.135, 0.170), vec3(0.400, 0.385, 0.400), clamp(tone, 0.0, 1.0)), rock = stone * (shade * 1.9 * sky + snow * 1.55 * lit + snow * (1.0 - moonlight) * 0.35 * sky);
     vec3 c = mix(white, rock, bare);
     // the forest, seen from too far for single trees
-    float amp = character(P.x, 0).x, wood = woodAt(P, h, steep, gully, amp); if (wood > 0.01) {
+    float wood = kept.z; if (wood > 0.01) {
       float crowns = vn(P / 6.5) * 0.55 + 0.45 * vn(P / 14.0 + 30.0), see = clamp(2.2 - px / 3.2, 0.0, 1.0); crowns = mix(0.5, crowns, see); float white2 = smoothstep(0.52, 0.86, crowns + 0.10 * n1 + 0.10 * N.z);
-      vec3 tree = mix(vec3(0.085, 0.105, 0.120), vec3(0.42, 0.46, 0.55), white2 * 0.55 + 0.10), leaf = tree * (shade * 1.5 * open * (0.55 + 0.5 * crowns) + snow * 1.25 * seenMoon * moonlight * clamp(0.30 + face, 0.0, 1.0) + snow * (1.0 - moonlight) * 0.30); c = mix(c, leaf, wood * mix(0.72, 0.94, smoothstep(900.0, 2200.0, z)));
+      vec3 tree = mix(vec3(0.085, 0.105, 0.120), vec3(0.42, 0.46, 0.55), white2 * 0.55 + 0.10), leaf = tree * (shade * 1.5 * open * (0.55 + 0.5 * crowns) + snow * 1.25 * seenMoon * moonlight * clamp(0.30 + face, 0.0, 1.0) + snow * (1.0 - moonlight) * 0.30); c = mix(c, natural(leaf), wood * mix(0.72, 0.94, smoothstep(900.0, 2200.0, z)));
     }
     c += auroraTone * (0.12 * N.z * open + 0.02) * (0.35 + 0.65 * (1.0 - bare));
     vec3 haze = airOf(normalize(vec3(d.xy, max(d.z, 0.0) + 0.02)));
@@ -141,27 +153,29 @@ export function createRelief(o: ReliefOptions) {
   const who = { about: { value: about }, aboutFrom: { value: from } }, rolled = { value: [0, 0] as number[] }, first = { value: 0 };
   const bakeU = { ...who, place: { value: [0, 0, 1, 1] as number[] } }, bakeScene = o.alone(o.make(o.screenVertex, bakeFragment, bakeU, 'screen'));
   const page = () => { const r = new WebGLRenderTarget(ALONG, ACROSS, { type: FloatType, depthBuffer: false, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, wrapS: RepeatWrapping, anisotropy: 4 }); r.scissorTest = true; return r; };
-  const sides = [1, -1].map((side) => ({ side, maps: [FINE, COARSE].map((step) => ({ step, target: page(), held: new Int32Array(ALONG / BLOCK).fill(-(2 ** 31)) })) }));
+  const sheet = () => { const r = new WebGLRenderTarget(ALONG / COVER, ACROSS / COVER, { depthBuffer: false, magFilter: LinearFilter, minFilter: LinearFilter, wrapS: RepeatWrapping }); r.scissorTest = true; return r; };
+  const sides = [1, -1].map((side) => ({ side, maps: [FINE, COARSE].map((step) => ({ step, target: page(), cover: sheet(), held: new Int32Array(ALONG / BLOCK).fill(-(2 ** 31)), kept: new Array<string>(ALONG / BLOCK).fill('') })) }));
+  const coverU = { ...who, fineMap: { value: sides[0].maps[0].target.texture }, coarseMap: { value: sides[0].maps[1].target.texture }, fineCover: { value: null }, coarseCover: { value: null }, rolled: { value: [0, 0] as number[] }, spot: { value: [0, 0, 1, 1] as number[] }, turns: { value: [0, 0] as number[] }, there: { value: [0, 0, 1] as number[] }, seenFrom: { value: 0 } }, coverScene = o.alone(o.make(o.screenVertex, coverFragment(readRelief, woods), coverU, 'screen'));
 
   // ---- the net: rows ever farther apart, columns at fixed places along the line
-  const rows: number[] = []; for (let y = FLOOR - 30; y < 17000; y += Math.max(2.6, y * 0.0028)) rows.push(y);
-  const columns = [0]; { let x = 0; for (const [d, end] of [[6, 1536], [12, 3072], [24, 6144], [48, 12000]]) while (x < end) { x += d; columns.push(x, -x); } columns.sort((a, b) => a - b); }
+  const rows: number[] = []; for (let y = FLOOR - 30; y < 17000; y += Math.max(3.6, y * 0.0040)) rows.push(y);
+  const columns = [0]; { let x = 0; for (const [d, end] of [[8, 1536], [16, 3072], [24, 6144], [48, 11328]]) while (x < end) { x += d; columns.push(x, -x); } columns.sort((a, b) => a - b); }
   const R = rows.length, C = columns.length, WIDE = 48, index = new Uint32Array(WIDE * (R - 1) * 6); { let n = 0; for (let c = 0; c < WIDE; c++) for (let r = 0; r < R - 1; r++) { const i = c * R + r; index.set([i, i + R, i + 1, i + 1, i + R, i + R + 1], n); n += 6; } }
   const shared = new BufferAttribute(index, 1), geometries: BufferGeometry[] = [], pieces: { mesh: Mesh; x0: number; x1: number; side: number }[] = [];
   for (const { side, maps } of sides) {
-    const material = o.make(reliefVertex, reliefFragment, { ...who, fineMap: { value: maps[0].target.texture }, coarseMap: { value: maps[1].target.texture }, rolled, ridgeFirst: first }, 'solid');
+    const material = o.make(reliefVertex, reliefFragment, { ...who, fineMap: { value: maps[0].target.texture }, coarseMap: { value: maps[1].target.texture }, fineCover: { value: maps[0].cover.texture }, coarseCover: { value: maps[1].cover.texture }, rolled, ridgeFirst: first }, 'solid');
     for (let c = 0; c < C - 1; c += WIDE) {
       const n = Math.min(WIDE, C - 1 - c), a = new Float32Array((n + 1) * R * 2), g = new BufferGeometry(); for (let i = 0; i <= n; i++) for (let r = 0; r < R; r++) { a[(i * R + r) * 2] = columns[c + i]; a[(i * R + r) * 2 + 1] = rows[r] * side; }
-      g.setAttribute('cell', new BufferAttribute(a, 2)); g.setAttribute('position', new BufferAttribute(new Float32Array((n + 1) * R * 3), 3)); g.setIndex(shared); g.setDrawRange(0, n * (R - 1) * 6); geometries.push(g); const mesh = new Mesh(g, material); mesh.frustumCulled = false; mesh.renderOrder = 2; pieces.push({ mesh, x0: columns[c], x1: columns[c + n], side });
+      g.setAttribute('cell', new BufferAttribute(a, 2)); g.setAttribute('position', new BufferAttribute(new Float32Array((n + 1) * R * 3), 3)); g.setIndex(shared); g.setDrawRange(0, n * (R - 1) * 6); geometries.push(g); const mesh = new Mesh(g, material); mesh.frustumCulled = false; mesh.renderOrder = 2 + Math.abs(columns[c] + columns[c + n]) * 1e-6; pieces.push({ mesh, x0: columns[c], x1: columns[c + n], side });
     }
   }
   const mod = (a: number, n: number) => ((a % n) + n) % n;
   return {
     pieces, triangles: (C - 1) * (R - 1) * 4,
     /** What a shader needs to ask for heights on a side. */
-    asks: (side: number) => { const s = sides.find((q) => q.side === side)!; return { ...who, fineMap: { value: s.maps[0].target.texture }, coarseMap: { value: s.maps[1].target.texture }, rolled }; },
+    asks: (side: number) => { const s = sides.find((q) => q.side === side)!; return { ...who, fineMap: { value: s.maps[0].target.texture }, coarseMap: { value: s.maps[1].target.texture }, fineCover: { value: s.maps[0].cover.texture }, coarseCover: { value: s.maps[1].cover.texture }, rolled }; },
     /** Works out what has come near, and moves the net. */
-    follow(renderer: WebGLRenderer, camera: Camera, X: number) {
+    follow(renderer: WebGLRenderer, camera: Camera, X: number, t: number, moonAt: (t: number) => V3) {
       first.value = Math.round(X / 48) * 48 - X; rolled.value = [mod(X, ALONG * FINE) / (ALONG * FINE), mod(X, ALONG * COARSE) / (ALONG * COARSE)];
       for (const { side, maps } of sides) for (const m of maps) {
         const wide = BLOCK * m.step, k0 = Math.floor(X / wide) - m.held.length / 2 + 1, slots = m.held.length;
@@ -171,11 +185,19 @@ export function createRelief(o: ReliefOptions) {
           if (!n) continue; m.target.viewport.set(at * BLOCK, 0, n * BLOCK, ACROSS); m.target.scissor.copy(m.target.viewport); bakeU.place.value = [at * BLOCK, k * wide, m.step, side]; renderer.setRenderTarget(m.target); renderer.render(bakeScene, camera); k += n - 1;
         }
       }
+      // light and wood: a piece is worked out anew when the camera has come nearer by a step or the moon has moved on, always as if from the same place and time, so a picture never depends on the pictures before it
+      for (const { side, maps } of sides) { coverU.fineMap.value = maps[0].target.texture; coverU.coarseMap.value = maps[1].target.texture; for (const m of maps) {
+        const wide = BLOCK * m.step, slots = m.kept.length, k0 = Math.floor(X / wide) - slots / 2 + 1, own = BLOCK / COVER; for (let k = k0; k < k0 + slots; k++) {
+          const at = mod(k, slots), late = mod(k * 0.618 + side * 0.31, 1), from = Math.floor((X - k * wide) / STEP + late), when = Math.floor(t / WAIT + late), key = `${k} ${from} ${when}`; if (m.kept[at] === key) continue; m.kept[at] = key;
+          const seenFrom = k * wide + (from - late + 0.5) * STEP; coverU.seenFrom.value = seenFrom; coverU.rolled.value = [mod(seenFrom, ALONG * FINE) / (ALONG * FINE), mod(seenFrom, ALONG * COARSE) / (ALONG * COARSE)]; coverU.there.value = moonAt((when - late + 0.5) * WAIT); coverU.turns.value = [o.way.heading(k * wide), o.way.heading((k + 1) * wide)]; coverU.spot.value = [at * own, k * wide, m.step * COVER, side];
+          m.cover.viewport.set(at * own, 0, own, ACROSS / COVER); m.cover.scissor.copy(m.cover.viewport); renderer.setRenderTarget(m.cover); renderer.render(coverScene, camera);
+        }
+      } }
       renderer.setRenderTarget(null);
     },
     /** Leaves out what the camera cannot see. */
     show(on: boolean, X: number, seen: (from: number, to: number, y0: number, y1: number, low: number, high: number) => boolean) { for (const p of pieces) p.mesh.visible = on && seen(X + first.value + p.x0, X + first.value + p.x1, p.side * (FLOOR - 30), p.side * 17000, 0, 1900); },
-    dispose() { about.dispose(); for (const g of geometries) g.dispose(); for (const s of sides) for (const m of s.maps) m.target.dispose(); },
+    dispose() { about.dispose(); for (const g of geometries) g.dispose(); for (const s of sides) for (const m of s.maps) { m.target.dispose(); m.cover.dispose(); } },
   };
 }
 export type Relief = ReturnType<typeof createRelief>;

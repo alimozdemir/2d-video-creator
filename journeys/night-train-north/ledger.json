@@ -1,7 +1,7 @@
 {
   "limit": 3,
   "stopAt": 2.7,
-  "spent": 0.4912,
+  "spent": 0.6712,
   "entries": [
     {
       "at": "2026-12-23T10:12:45.882Z",
@@ -336,9 +336,53 @@
       "estimate": 0.03,
       "cost": 0,
       "note": "OpenRouter 403: {\"error\":{\"message\":\"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/687853dd11b1689984e374a055b9fa29698713b6655e1bdb9bd22ff2221665e6 $1"
+    },
+    {
+      "at": "2026-12-23T22:35:15.322Z",
+      "what": "journeys/night-train-north-flight/art/gen/gen/sastrugi.png",
+      "aspect": "1:1",
+      "resolution": "2K",
+      "quality": "high",
+      "refs": 0,
+      "status": "ok",
+      "estimate": 0.06,
+      "cost": 0.045
+    },
+    {
+      "at": "2026-12-23T22:35:26.353Z",
+      "what": "journeys/night-train-north-flight/art/gen/gen/crust.png",
+      "aspect": "1:1",
+      "resolution": "2K",
+      "quality": "high",
+      "refs": 0,
+      "status": "ok",
+      "estimate": 0.06,
+      "cost": 0.045
+    },
+    {
+      "at": "2026-12-23T22:35:57.215Z",
+      "what": "journeys/night-train-north-flight/art/gen/gen/field.png",
+      "aspect": "1:1",
+      "resolution": "2K",
+      "quality": "high",
+      "refs": 0,
+      "status": "ok",
+      "estimate": 0.06,
+      "cost": 0.045
+    },
+    {
+      "at": "2026-12-23T22:36:06.404Z",
+      "what": "journeys/night-train-north-flight/art/gen/gen/powder.png",
+      "aspect": "1:1",
+      "resolution": "2K",
+      "quality": "high",
+      "refs": 0,
+      "status": "ok",
+      "estimate": 0.06,
+      "cost": 0.045
     }
   ],
   "busy": null,
   "keyUsageAtStart": 11.444755373,
-  "keyUsageNow": 11.936005373
+  "keyUsageNow": 12.026005373
 }

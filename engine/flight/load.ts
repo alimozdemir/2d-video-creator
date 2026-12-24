@@ -15,11 +15,13 @@ import { bend, cameraOf, NODE, NOSE, type Camera, type V3 } from './path.ts';
 import { createForest } from './fine/forest.ts';
 import type { Bodies } from './fine/houses.ts';
 import { createRelief } from './fine/relief.ts';
-import { moonOn, type Make } from './fine/solid.ts';
-import { createTown, shadedGround } from './fine/town.ts';
+import { fineGround } from './fine/ground.ts';
+import { createSnow } from './fine/snow.ts';
+import type { Make } from './fine/solid.ts';
+import { createTown } from './fine/town.ts';
 import * as code from './shaders.ts';
 import { card, createBody, type Card } from './train.ts';
-import { createLand, FAR, FLOOR, KIND, NEAR, PER, TILE, WIDE } from './world.ts';
+import { createLand, FAR, FLOOR, KIND, NEAR, NEAR_FINE, PER, TILE, WIDE } from './world.ts';
 
 const W = 1920, H = 1080, NEAREST = 0.7, FARTHEST = 40000, NODES = 3072, SHINE = 1024, FLAKES = 9000, STRIDE = 128;
 /** Half the time the shutter is open, s. */
@@ -41,11 +43,12 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
   shineMap.magFilter = LinearFilter; shineMap.minFilter = LinearMipmapLinearFilter; shineMap.generateMipmaps = true;
   const share = {
     curve: { value: curve }, mine: v3(), into: num(), lineX: num(), viewProjection: { value: new Matrix4() }, low: v3(), high: v3(), moon: v3(), moonTone: v3(), cityGlow: v3(), blush: { value: new Vector4() }, auroraTone: v3(), snow: v3(), shade: v3(), sight: num(1000), time: num(), moonlight: num(),
-    train: { value: new Vector4() }, windows: { value: shineMap }, map: { value: map }, night: v3(), eyeRight: v3(), eyeUp: v3(), rayAhead: v3(), rayRight: v3(), rayUp: v3(), pixels,
+    train: { value: new Vector4() }, windows: { value: shineMap }, map: { value: map }, night: v3(), board: v3(), eyeRight: v3(), eyeUp: v3(), rayAhead: v3(), rayRight: v3(), rayUp: v3(), pixels,
   };
+  if (atlas.sign) share.board.value.set(atlas.sign.page, atlas.sign.x / PAGE, atlas.sign.y / PAGE);
   const all: { dispose(): void }[] = [curve, shineMap, map];
   const shader = (vertexShader: string, fragmentShader: string, more: Record<string, IUniform>, how: 'solid' | 'soft' | 'cut' | 'screen', defines?: Record<string, number>) => {
-    const m = new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { ...share, ...more }, defines, side: DoubleSide, depthTest: how !== 'screen', depthWrite: how === 'solid' || how === 'cut', transparent: how === 'soft', alphaToCoverage: how === 'cut', blending: how === 'soft' ? CustomBlending : NoBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
+    const m = new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { ...share, ...more }, defines: { ...defines, ...(j.detail === 'fine' && { FINE: 1 }) }, side: DoubleSide, depthTest: how !== 'screen' || vertexShader === code.screenVertex, depthWrite: how === 'solid' || how === 'cut', transparent: how === 'soft', alphaToCoverage: how === 'cut', blending: how === 'soft' ? CustomBlending : NoBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
     all.push(m); return m;
   };
   const scene = new Scene(), camera = new ThreeCamera(), add = <T extends Object3D>(m: T, order: number): T => { m.frustumCulled = false; m.renderOrder = order; scene.add(m); return m; };
@@ -62,9 +65,11 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
   const finishScene = alone(shader(code.screenVertex, code.finishFragment, { picture: { value: target.texture }, moves: { value: moves.texture }, glow: { value: smallA.texture } }, 'screen'));
 
   const skyU = { stars: num(1), clouds: num(), cloudLit: v3(), cloudDark: v3(), aurora: { value: lights.texture }, at: { value: new Vector4() }, moonUp: num(1) };
-  const skyMesh = add(new Mesh(screen, shader(code.screenVertex, code.skyFragment, skyU, 'screen')), 0);
+  const skyMesh = add(new Mesh(screen, shader(code.screenVertex, code.skyFragment, skyU, 'screen')), 4); // what is near is drawn first, so what it hides costs nothing
 
   const fine = j.detail === 'fine', town = fine ? createTown(shader as Make, atlas, bodies, way, land) : undefined; const body = createBody(train, atlas, way, town); if (town) all.push(town);
+
+  const white = fine ? await createSnow(shader, alone, url, renderer) : undefined; if (white) all.push(white);
 
   // ---- the valley floor: rows at fixed distances from the rails, columns at fixed places along them, finest near the camera
   const rows: number[] = [];
@@ -77,7 +82,7 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
   cols.forEach((x, c) => rows.forEach((y, r) => { cells.set([c, r, x, y], (c * R + r) * 4); gaps.set([(cols[c + 1] ?? x) - (cols[c - 1] ?? x), (rows[r + 1] ?? y) - (rows[r - 1] ?? y), 0, 0], (c * R + r) * 4); }));
   const floor = net(cells, 4, C, R); floor.setAttribute('gap', new BufferAttribute(gaps, 4));
   const ups = new Float32Array(R * C * 4), upMap = new DataTexture(ups, R, C, RGBAFormat, FloatType); all.push(upMap);
-  const floorU = { ups: { value: upMap }, first: num(), second: num(), road: num(), aurora: { value: lights.texture }, ...town?.solids.shadow }, floorMesh = add(new Mesh(floor, shader(code.groundVertex, town ? shadedGround(code.groundFragment, moonOn) : code.groundFragment, floorU, 'solid')), 1);
+  const floorU = { ups: { value: upMap }, first: num(), second: num(), road: num(), aurora: { value: lights.texture }, ...town?.solids.shadow, ...white?.uniforms }, floorMesh = add(new Mesh(floor, shader(code.groundVertex, town ? fineGround : code.groundFragment, floorU, 'solid')), 1);
   const strips = new Map<number, Float32Array>();
   const strip = (X: number) => {
     let s = strips.get(X); if (s) return s; s = new Float32Array(R * 4);
@@ -101,10 +106,10 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
   const tiles = [new Map<number, Tile>(), new Map<number, Tile>()];
   const tile = (kind: 0 | 1, k: number) => {
     const m = tiles[kind]; let v = m.get(k); if (v) return v; const { solid, soft: s } = kind ? land.far(k) : land.near(k), long = kind ? WIDE : TILE, over = kind ? land.over(k) : 0;
-    v = { solid: add(new Mesh(batch(solid).g, stillCut), 3 + kind), soft: add(new Mesh(batch(s).g, stillSoft), 6 + kind), from: k * long - over, to: (k + 1) * long + over, side: kind ? 2800 : 700, high: kind ? 700 : 70 }; m.set(k, v); return v;
+    v = { solid: add(new Mesh(batch(solid).g, stillCut), 0.7 + kind * 0.1), soft: add(new Mesh(batch(s).g, stillSoft), 6 + kind), from: k * long - over, to: (k + 1) * long + over, side: kind ? 2800 : 700, high: kind ? 700 : 70 }; m.set(k, v); return v;
   };
   const drop = (m: Map<number, Tile>, k: number) => { const v = m.get(k)!; for (const x of [v.solid, v.soft]) { scene.remove(x); x.geometry.dispose(); } m.delete(k); };
-  const MANY = 6000, FEW = 3000, moving = batch(new Float32Array(MANY * PER), true), glowing = batch(new Float32Array(FEW * PER), true), movingMesh = add(new Mesh(moving.g, cut), 5), glowMesh = add(new Mesh(glowing.g, soft), 9);
+  const MANY = 6000, FEW = 3000, moving = batch(new Float32Array(MANY * PER), true), glowing = batch(new Float32Array(FEW * PER), true), movingMesh = add(new Mesh(moving.g, cut), 0.6), glowMesh = add(new Mesh(glowing.g, soft), 9);
   const write = (b: { g: InstancedBufferGeometry; b: InstancedInterleavedBuffer }, cards: Card[], room: number) => {
     const a = b.b.array as Float32Array, n = Math.min(cards.length, room);
     for (let i = 0; i < n; i++) { const c = cards[i], s = c.s, o = i * PER, u0 = s ? (s.x + 0.5) / PAGE : 0, u1 = s ? (s.x + s.w - 0.5) / PAGE : 1; a.set([...c.o, 0, ...c.U, c.at[0], ...c.V, c.at[1], c.flip ? u1 : u0, s ? (s.y + 0.5) / PAGE : 0, c.flip ? u0 : u1, s ? (s.y + s.h - 0.5) / PAGE : 1, ...c.tint, c.alpha ?? 1, s?.page ?? 0, c.kind, c.kind === KIND.glow || c.kind === KIND.puff ? 2 : 0, c.own ?? 0], o); }
@@ -130,16 +135,22 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
     const out = [0, 0, 0, 0, 0], e = m.elements; for (const X of [from, to]) for (const Y of [y0, y1]) { const p = way.at(X, Y); for (const up of [low, high]) { const x = p[0] - eye[0], y = p[1] - eye[1], z = up - eye[2], a = e[0] * x + e[4] * y + e[8] * z + e[12], b = e[1] * x + e[5] * y + e[9] * z + e[13], w = e[3] * x + e[7] * y + e[11] * z + e[15]; if (a < -w) out[0]++; if (a > w) out[1]++; if (b < -w) out[2]++; if (b > w) out[3]++; if (w < 0) out[4]++; } }
     return !out.some((k) => k === 8);
   };
+  const near = fine ? NEAR_FINE : NEAR;
+  const moonAt = (t: number): V3 => { const a = 0.86 - 0.62 * (t / j.seconds), rise = 0.37 + 0.10 * Math.sin((Math.PI * t) / j.seconds); return [Math.cos(a) * Math.cos(rise), Math.sin(a) * Math.cos(rise), Math.sin(rise)]; };
   const known = new Int32Array(NODES).fill(-(2 ** 31)), knew = new Float32Array(NODES * 4);
   let snowing = true, drawn = 0;
 
   function draw(t: number) {
     const s = line.way(t), v = line.speed(t), c = flight.at(t), sees = weather(j, line, t, s), { dawn, clouds, aurora, place } = sees, front = s + NOSE;
     // ---- light
-    const moonAt = 0.86 - 0.62 * (t / j.seconds), rise = 0.37 + 0.10 * Math.sin((Math.PI * t) / j.seconds), light: Rgb = [sees.light[0], sees.light[1] + 0.06 * aurora, sees.light[2]], open = 1 - 0.82 * smooth(0.3, 0.95, clouds);
-    share.moon.value.set(Math.cos(moonAt) * Math.cos(rise), Math.sin(moonAt) * Math.cos(rise), Math.sin(rise)); share.moonlight.value = open * (1 - 0.75 * dawn); set(share.moonTone, [0.50, 0.58, 0.78], open * (1 - 0.8 * dawn));
+    const light: Rgb = [sees.light[0], sees.light[1] + 0.06 * aurora, sees.light[2]], open = 1 - 0.82 * smooth(0.3, 0.95, clouds);
+    set(share.moon, moonAt(t)); share.moonlight.value = open * (1 - 0.75 * dawn); set(share.moonTone, j.detail === 'fine' ? [0.53, 0.60, 0.72] : [0.50, 0.58, 0.78], open * (1 - 0.8 * dawn));
     set(share.low, sees.low); set(share.high, sees.high); set(share.cityGlow, [0.24, 0.155, 0.085], sees.glow * (0.45 + 0.55 * clouds)); set(share.auroraTone, [0.03, 0.34, 0.19], aurora * open); share.blush.value.set(0.42 * dawn, 0.185 * dawn, 0.10 * dawn, -0.75);
-    set(share.snow, lerp3([0.49 * light[0], 0.565 * light[1] + 0.05 * aurora, 0.79 * light[2]], [0.74, 0.80, 0.93], dawn)); set(share.shade, lerp3([0.150, 0.195 + 0.03 * aurora, 0.365], [0.38, 0.46, 0.66], dawn)); set(share.night, light); share.sight.value = sees.sight * 1.8; share.time.value = t;
+    set(share.snow, lerp3([0.49 * light[0], 0.565 * light[1] + 0.05 * aurora, 0.79 * light[2]], [0.74, 0.80, 0.93], dawn)); set(share.shade, lerp3([0.150, 0.195 + 0.03 * aurora, 0.365], [0.38, 0.46, 0.66], dawn)); if (white) { // all snow in the picture takes its colours from the same light
+      white.light(camera, c.X, share.moon.value, way.heading(c.X), share.moonlight.value, dawn, aurora * open, sees.glow * (0.45 + 0.55 * clouds), clamp(sees.snow)); const { moonOnSnow: m, skyOnSnow: q } = white.uniforms, up = (x: number) => Math.max(0, x) ** 0.4545;
+      set(share.snow, m.value.map((x, i) => up(x * 0.95 + q.value[i] * 1.15)) as Rgb); set(share.shade, q.value.map((x) => up(x * (0.62 + 0.38 * share.moonlight.value))) as Rgb);
+    }
+    set(share.night, light); share.sight.value = sees.sight * 1.8; share.time.value = t;
     skyU.stars.value = (1 - 0.35 * sees.glow) * (1 - smooth(0.2, 0.75, dawn)); skyU.clouds.value = clouds; skyU.moonUp.value = 1 - 0.55 * dawn; set(skyU.cloudLit, lerp3([0.27, 0.305, 0.44], [0.66, 0.62, 0.72], dawn)); set(skyU.cloudDark, lerp3([0.080, 0.095, 0.170], [0.29, 0.33, 0.48], dawn));
     skyU.at.value.set(t * 0.0011, t * 0.0005 + 31, t * 0.0017 + 7, 12); auroraU.power.value = aurora * (1 - 0.8 * dawn) * 1.25;
     // ---- where the camera is, and where the land is from there
@@ -155,8 +166,8 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
     const middle = Math.round(c.X / STRIDE) * STRIDE; if (middle !== centre) { cols.forEach((x, i) => ups.set(strip(middle + x), i * R * 4)); upMap.needsUpdate = true; centre = middle; }
     // a little of what comes next is worked out beforehand, so playing it does not halt
     else { let n = 0; for (const x of cols) { if (n >= 7) break; if (!strips.has(middle + STRIDE + x)) { strip(middle + STRIDE + x); n++; } } }
-    floorU.first.value = mountU.first.value = middle - c.X; floorU.second.value = land.second(c.X) ? 1 : 0; if (relief) { relief.follow(renderer, camera, c.X); const sees = inSight(M, c.eye); relief.show(parts.mountains, c.X, sees); forest!.follow(parts.things, c.X, sees); } floorU.road.value = land.crossing(c.X) - c.X;
-    const want: [number, number, 0 | 1][] = [[Math.floor((c.X - NEAR) / TILE), Math.floor((c.X + NEAR) / TILE), 0], [Math.floor((c.X - FAR) / WIDE), Math.floor((c.X + FAR) / WIDE), 1]];
+    floorU.first.value = mountU.first.value = middle - c.X; floorU.second.value = land.second(c.X) ? 1 : 0; if (relief) { relief.follow(renderer, camera, c.X, t, moonAt); const sees = inSight(M, c.eye); relief.show(parts.mountains, c.X, sees); forest!.follow(parts.things, c.X, sees); } floorU.road.value = land.crossing(c.X) - c.X;
+    const want: [number, number, 0 | 1][] = [[Math.floor((c.X - near) / TILE), Math.floor((c.X + near) / TILE), 0], [Math.floor((c.X - FAR) / WIDE), Math.floor((c.X + FAR) / WIDE), 1]];
     for (const [a, b, kind] of want) { for (let k = a; k <= b; k++) { const q = tile(kind, k), on = seen(M, c.eye, q); q.solid.visible = on && parts.things; q.soft.visible = on && parts.things; } for (const k of [...tiles[kind].keys()]) if (k < a - 1 || k > b + 2) drop(tiles[kind], k); }
 
     // ---- the train and the people

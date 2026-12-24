@@ -5,7 +5,7 @@
 import { BufferAttribute, BufferGeometry, DepthTexture, DynamicDrawUsage, InstancedBufferGeometry, InstancedInterleavedBuffer, InterleavedBufferAttribute, Matrix4, Mesh, NearestFilter, UnsignedIntType, Vector4, WebGLRenderTarget, type IUniform, type ShaderMaterial } from 'three';
 import { PAGE, type Atlas } from '../../outside/atlas.ts';
 import type { V3 } from '../path.ts';
-import { air, bent, f, fromTrain, noise } from '../shaders.ts';
+import { air, bent, f, fromTrain, noise, natural } from '../shaders.ts';
 
 /** Half the width of the ground that knows shadows, m, and the points of the picture that keeps them. */
 const HALF = 190, SHADOW = 4096, DEEP = 900;
@@ -38,7 +38,7 @@ const vertex = `
 
 const fragment = `
   precision highp sampler2DArray; uniform sampler2DArray map; uniform float only; uniform vec3 night; uniform vec3 snow; uniform vec3 shade; uniform float sight; uniform float moonlight; uniform vec4 panes[8]; uniform float panePage; uniform vec4 lamps[${LAMPS}]; uniform vec3 lampTone; uniform float lampOn;
-  varying vec3 rel; varying vec3 N; varying vec4 color; varying vec4 what; varying vec3 place; varying vec2 own; ${noise} ${air} ${fromTrain} ${moonOn}
+  varying vec3 rel; varying vec3 N; varying vec4 color; varying vec4 what; varying vec3 place; varying vec2 own; ${noise} ${air} ${natural} ${fromTrain} ${moonOn}
   float line(float x, float wide) { float w = fwidth(x) + 1e-4, d = abs(fract(x) - 0.5); return (1.0 - smoothstep(wide, wide + w, 0.5 - d)) * clamp(0.35 / w, 0.0, 1.0); }
   // the room behind a window, w by h m: walls, a ceiling lamp, a picture, and what stands at the glass
   vec3 room(vec2 p, vec2 size, vec3 go, float r, float cosy, out float shine) {
@@ -88,7 +88,7 @@ const fragment = `
       // snow blown against the foot of a wall
       if (place.z < 0.5 && (kind == 1 || kind == 2 || kind == 10) && abs(n.z) < 0.5) { float k = smoothstep(0.10, -0.12, m.y - 0.34 - 0.30 * vn(vec2(m.x * 1.1, seed * 30.0)) + 0.10 * vn(m * 9.0)); shown = mix(shown, mix(shade * 0.9, snow, 0.35 + 0.4 * face * seen * moonlight) * 0.9 + warm * 0.5, k * 0.85); }
     }
-    vec3 haze = airOf(normalize(vec3(d.xy, max(d.z, 0.0) + 0.015))); float fog = 1.0 - exp(-z / sight); gl_FragColor = vec4(mix(shown, haze, fog * (1.0 - own2)), alpha);
+    vec3 haze = airOf(normalize(vec3(d.xy, max(d.z, 0.0) + 0.015))); float fog = 1.0 - exp(-z / sight); gl_FragColor = vec4(mix(mix(natural(shown), shown, own2), haze, fog * (1.0 - own2)), alpha);
   }`;
 
 export type Make = (vertex: string, fragment: string, more: Record<string, IUniform>, how: 'cut' | 'soft', defines?: Record<string, number>) => ShaderMaterial;
@@ -105,7 +105,7 @@ export function createSolids(make: Make, atlas: Atlas) {
     shadow, uniforms, target, shapes, lamps,
     shape(g: BufferGeometry, room: number, how: 'stiff' | 'bent' | 'glass' = 'stiff'): Shape {
       const geometry = new InstancedBufferGeometry(), data = new Float32Array(room * PLACE), buffer = new InstancedInterleavedBuffer(data, PLACE, 1); buffer.setUsage(DynamicDrawUsage); geometry.index = g.index; for (const n of ['position', 'normal', 'paint', 'more']) geometry.setAttribute(n, g.getAttribute(n) as BufferAttribute); ['i0', 'i1', 'i2'].forEach((n, i) => geometry.setAttribute(n, new InterleavedBufferAttribute(buffer, 4, i * 4))); geometry.instanceCount = 0;
-      const mesh = new Mesh(geometry, how === 'bent' ? bends : how === 'glass' ? panesOf : stiff); mesh.frustumCulled = false; mesh.renderOrder = how === 'glass' ? 8 : 2.5; if (how !== 'glass') mesh.layers.enable(1); const s = { mesh, data, buffer, count: 0, geometry }; shapes.push(s); return s;
+      const mesh = new Mesh(geometry, how === 'bent' ? bends : how === 'glass' ? panesOf : stiff); mesh.frustumCulled = false; mesh.renderOrder = how === 'glass' ? 8 : 0.5; if (how !== 'glass') mesh.layers.enable(1); const s = { mesh, data, buffer, count: 0, geometry }; shapes.push(s); return s;
     },
     clear() { for (const s of shapes) s.count = 0; },
     put(s: Shape, o: V3, turn: number, size: number, own: number, bright: number, along: number, beside: number, way: number, ofTrain: number) { const n = s.count * PLACE; if (n >= s.data.length) return; s.data.set([o[0], o[1], o[2], Math.cos(turn), Math.sin(turn), size, own, bright, along, beside, way, ofTrain], n); s.count++; },
