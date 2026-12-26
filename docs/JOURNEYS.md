@@ -79,6 +79,19 @@ The snow uses two sheets in `art/`: `snow-field.webp` (drifts, worked out) and `
 
 Measures and colours of the bodies are in `~bodies` of `svg/kit.json`, written by `draw/bodies.py`, which `draw/main.py` runs.
 
+## From outside, realistic: `night-train-north-outside-real`
+
+The outside ride with its own stops, camera, weather and passengers, in the solid land of the flight. The drawn ride stays as it is.
+
+`python3 journeys/night-train-north-outside-real/build-journey.py` writes `journey.json` again from the drawn ride's.
+
+- `view: "flight"` with `camera` (and no `flight`): the camera runs along beside the train and looks straight across the line (`beside` in `engine/flight/path.ts`), with the numbers of the drawn ride. Its lens is shifted (`row`), so posts stay upright. The line is straight, so the train stays level.
+- No houses stand on the camera's side, and nothing grows in the half of the ground next to it (`built`, `before` in `world.ts`).
+- The moon is in the picture for about the first 25 minutes, then moves to the right and lights the faces of the mountains (`moonAt` in `load.ts`).
+- `base` may point at a ride that has a `base` itself: drawings and `art/` are looked for in all of them.
+
+The track of every fine ride is solid (`makeTrack` in `fine/bridges.ts`): sleepers and rails the wheels stand on, up to 480 m from the camera; farther away it is painted on the ground.
+
 ## The data: `journey.json`
 
 | Field | What it says |

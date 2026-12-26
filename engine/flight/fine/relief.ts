@@ -113,8 +113,10 @@ const reliefFragment = `
     float open = kept.w * 1.12 * mix(0.80, 1.06, 0.5 + 0.5 * gully);
     // rock where snow cannot hold: on what is steep, on ribs, in ledges one above the other
     float n1 = vn(P / 46.0) - 0.5, n2 = fbm(P / 17.0) - 0.47, dab = crumbs(P, px); vec2 fall = g / max(steep, 1e-3); float turned = smoothstep(0.35, 0.65, fall.x * fall.x);
-    float bed = h + 0.12 * P.x + 14.0 * n1 + 2.5 * n2, ledge = (onWall(P, bed / 27.0, 210.0, turned) - 0.5) * 0.9 + 0.8 * (onWall(P + 500.0, bed / 11.0, 90.0, turned) - 0.5) * clamp(2.0 - px / 4.5, 0.0, 1.0) + 0.6 * (onWall(P + 900.0, bed / 4.4, 46.0, turned) - 0.5) * clamp(2.0 - px / 1.8, 0.0, 1.0);
-    float streak = (onWall(P, (h + 9.0 * n1) / 80.0, 9.0, turned) - 0.5) * clamp(2.0 - px / 3.6, 0.0, 1.0) + 0.8 * (onWall(P + 300.0, (h + 14.0 * n1) / 170.0, 27.0, turned) - 0.5);
+    // folds and faults: neither the beds nor the gullies run straight
+    vec2 bent = vec2(0.0); if (steep > 0.55) bent = vec2(onWall(P + 33.0, h / 52.0, 70.0, turned) - 0.5 + 0.5 * (onWall(P + 811.0, h / 21.0, 31.0, turned) - 0.5), onWall(P + 1370.0, h / 64.0, 58.0, turned) - 0.5 + 0.5 * (onWall(P + 270.0, h / 25.0, 24.0, turned) - 0.5)); vec2 S = P + 52.0 * bent.x;
+    float bed = h + 0.12 * P.x + 0.22 * P.y + 14.0 * n1 + 2.5 * n2 + 34.0 * bent.y, ledge = (onWall(P, bed / 27.0, 130.0, turned) - 0.5) * 0.9 + 0.8 * (onWall(P + 500.0, bed / 11.0, 52.0, turned) - 0.5) * clamp(2.0 - px / 4.5, 0.0, 1.0) + 0.6 * (onWall(P + 900.0, bed / 4.4, 21.0, turned) - 0.5) * clamp(2.0 - px / 1.8, 0.0, 1.0);
+    float streak = (onWall(S, (h + 9.0 * n1) / 46.0, 9.0, turned) - 0.5) * clamp(2.0 - px / 3.6, 0.0, 1.0) + 0.8 * (onWall(S + 300.0, (h + 14.0 * n1) / 95.0, 27.0, turned) - 0.5);
     float bare = smoothstep(0.90, 1.16, steep + 0.24 * gully + 0.34 * n1 + 0.12 * n2 + 0.42 * ledge + 0.24 * streak + 0.10 * dab) * smoothstep(20.0, 90.0, h);
     // the finest shape, only in the light
     float amount = 0.55 * bare + 0.10; vec2 fine = vec2(crumbs(P + vec2(1.1, 0.0), px) - dab, crumbs(P + vec2(0.0, 1.1), px) - dab) * 1.5; fine += (-fall * ledge * 1.5 + vec2(-fall.y, fall.x) * streak * 1.6) * bare; vec3 N = normalize(vec3(-(g + fine * amount), 1.0));

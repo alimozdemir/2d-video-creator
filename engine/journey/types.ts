@@ -126,8 +126,9 @@ export interface JourneyScene {
   view?: 'outside' | 'flight';
   /** 'flight': the camera flies round the train through a land with depth (engine/flight), made of the same drawings. */
   flight?: FlightKey[];
+  /** 'outside', and 'flight' too: then the camera does not fly but runs along beside the train as in 'outside'. */
   camera?: CameraKey[];
-  /** Another ride whose drawings (svg/) serve here too; those of its own come first. */
+  /** Another ride whose drawings (svg/, art/) serve here too, and those of the ride it borrows from; its own come first. */
   base?: string;
   /** 'fine': mountains cut by water, and houses, bridges and the train as solid bodies (engine/flight/fine). */
   detail?: 'fine';

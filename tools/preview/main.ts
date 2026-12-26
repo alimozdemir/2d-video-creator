@@ -158,9 +158,9 @@ async function open(source: SceneConfig) {
   }
 }
 
-/** A ride's own files, and those of the ride it borrows from. */
+/** A ride's own files, and those of the rides it borrows from. */
 function drawingsOf({ journey, folder }: { journey: JourneyScene; folder: string }) {
-  const folders = [folder, ...(journey.base ? [folder.replace(/[^/]+\/$/, `${journey.base}/`)] : [])], find = (file: string) => folders.map((f) => journeyArt[f + file]).find(Boolean);
+  const folders = [folder]; for (let b = journey.base; b; b = journeys.get(b)?.journey.base) folders.push(folder.replace(/[^/]+\/$/, `${b}/`)); const find = (file: string) => folders.map((f) => journeyArt[f + file]).find(Boolean);
   return { url: (file: string) => find(file) ?? fail(`${journey.name}: there is no file ${file}`), painted: (name: string) => find(`art/${name}.webp`), kits: [...folders].reverse().map((f) => journeyArt[`${f}svg/kit.json`]).filter(Boolean) };
 }
 function fail(message: string): never { throw new Error(message); }

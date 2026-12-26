@@ -15,6 +15,15 @@ export function rail(c: Clay, x0: number, x1: number, y: number, steel: Paint, b
   for (let x = x0; x < x1; x += step) { const e = Math.min(x1, x + step); c.box(x, e, y - 0.07, y + 0.07, -0.17, -0.15, steel, 0.8, 'lru'); c.box(x, e, y - 0.012, y + 0.012, -0.15, -0.04, steel, 0.7, 'lrut'); c.box(x, e, y - 0.036, y + 0.036, -0.04, 0, steel, 0.95, 'lrt'); c.quad([x, y - 0.036, 0.001], [e, y - 0.036, 0.001], [e, y + 0.036, 0.001], [x, y + 0.036, 0.001], bright, 1); }
 }
 
+/** A piece of the track on land: sleepers in the snow and the two rails the wheels stand on. The rails reach a little into the next piece. */
+export function makeTrack(p: Paints, lod: number): Clay {
+  const c = new Clay(), H = BAY / 2, wood = paint(p.wood), snow = paint(p.snow, STUFF.snow); c.at(0, 0);
+  if (lod < 2) for (let x = -H + 0.325; x < H; x += 0.65) c.box(x - 0.13, x + 0.13, -1.3, 1.3, -0.36, -0.17, wood, 0.85, lod ? 'ub' : 'ublr');
+  c.sheet(lod ? 8 : 32, 4, (u, v) => [-H + u * BAY, (v - 0.5) * 1.1, -0.21 + 0.05 * Math.sin(v * Math.PI) + 0.012 * Math.sin(u * 47)], snow, () => 0.95, (u, v) => [u * BAY, v]);
+  for (const q of [-1, 1]) rail(c, -H, H + 0.65, q * 0.72, paint(p.iron, STUFF.iron), paint(p.bright, STUFF.steel), lod ? 10 : 5);
+  return c;
+}
+
 export function makeSpan(double: boolean, p: Paints, lod: number): Clay {
   const c = new Clay(), steel = paint(p.steel, STUFF.iron), dark = paint(p.iron, STUFF.iron), bright = paint(p.bright, STUFF.steel), stone = paint(p.concrete, STUFF.stone), snow = paint(p.snow, STUFF.snow), wood = paint(p.wood), H = BAY / 2, tracks = double ? [0, 4.6] : [0], y0 = -2.75, y1 = double ? 7.35 : 2.75, TOP = -0.78, LOW = -4.3, n = 8, w = BAY / n; c.at(0, 0);
   for (const [i, T] of tracks.entries()) {

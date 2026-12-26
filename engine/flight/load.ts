@@ -67,7 +67,7 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
   const skyU = { stars: num(1), clouds: num(), cloudLit: v3(), cloudDark: v3(), aurora: { value: lights.texture }, at: { value: new Vector4() }, moonUp: num(1) };
   const skyMesh = add(new Mesh(screen, shader(code.screenVertex, code.skyFragment, skyU, 'screen')), 4); // what is near is drawn first, so what it hides costs nothing
 
-  const fine = j.detail === 'fine', town = fine ? createTown(shader as Make, atlas, bodies, way, land) : undefined; const body = createBody(train, atlas, way, town); if (town) all.push(town);
+  const fine = j.detail === 'fine', town = fine ? createTown(shader as Make, atlas, bodies, way, land, j.camera ? 240 : 95) : undefined; const body = createBody(train, atlas, way, town); if (town) all.push(town);
 
   const white = fine ? await createSnow(shader, alone, url, renderer) : undefined; if (white) all.push(white);
 
@@ -121,8 +121,8 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
   // ---- the camera as matrices
   const look = new Vector3(W / 2, H / 2, 1), set = (u: { value: Vector3 }, c: ArrayLike<number>, k = 1) => u.value.set(c[0] * k, c[1] * k, c[2] * k);
   const matrix = (m: Matrix4, c: Camera, from: V3) => {
-    const z = look.z, ox = (look.x / W) * 2 - 1, oy = 1 - (look.y / H) * 2, sx = (c.F / (W / 2)) * z, sy = (c.F / (H / 2)) * z, { right: r, above: u, ahead: a } = c, p = [from[0] - c.eye[0], from[1] - c.eye[1], from[2] - c.eye[2]], A = (FARTHEST + NEAREST) / (FARTHEST - NEAREST), B = (-2 * FARTHEST * NEAREST) / (FARTHEST - NEAREST);
-    const X = [0, 1, 2].map((i) => sx * r[i] - ox * z * a[i]), Y = [0, 1, 2].map((i) => sy * u[i] - oy * z * a[i]), dot = (v: number[]) => v[0] * p[0] + v[1] * p[1] + v[2] * p[2], Z = a.map((v) => v * A);
+    const z = look.z, ox = (look.x / W) * 2 - 1, oy = 1 - (look.y / H) * 2, sx = (c.F / (W / 2)) * z, sy = (c.F / (H / 2)) * z, { right: r, above: u, ahead: a } = c, p = [from[0] - c.eye[0], from[1] - c.eye[1], from[2] - c.eye[2]], A = (FARTHEST + NEAREST) / (FARTHEST - NEAREST), B = (-2 * FARTHEST * NEAREST) / (FARTHEST - NEAREST), shift = 1 - c.row / (H / 2);
+    const X = [0, 1, 2].map((i) => sx * r[i] - ox * z * a[i]), Y = [0, 1, 2].map((i) => sy * u[i] + (shift - oy) * z * a[i]), dot = (v: number[]) => v[0] * p[0] + v[1] * p[1] + v[2] * p[2], Z = a.map((v) => v * A);
     return m.set(X[0], X[1], X[2], dot(X), Y[0], Y[1], Y[2], dot(Y), Z[0], Z[1], Z[2], dot(Z) + B, a[0], a[1], a[2], dot(a));
   };
   const seen = (m: Matrix4, eye: V3, t: Tile) => {
@@ -136,7 +136,10 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
     return !out.some((k) => k === 8);
   };
   const near = fine ? NEAR_FINE : NEAR;
-  const moonAt = (t: number): V3 => { const a = 0.86 - 0.62 * (t / j.seconds), rise = 0.37 + 0.10 * Math.sin((Math.PI * t) / j.seconds); return [Math.cos(a) * Math.cos(rise), Math.sin(a) * Math.cos(rise), Math.sin(rise)]; };
+  const moonAt = (t: number): V3 => {
+    // seen from beside the train it stands over the towns at first; before the mountains come it has gone round to the right, and its light falls on their faces
+    if (j.camera) { const h = t / 3600, a = 1.19 - 0.21 * smooth(0, 0.42, h) - 0.84 * smooth(0.36, 0.95, h) - 0.62 * smooth(0.9, 3, h), up = 0.29 + 0.10 * smooth(0.4, 1.4, h); return [Math.cos(a) * Math.cos(up), Math.sin(a) * Math.cos(up), Math.sin(up)]; }
+    const a = 0.86 - 0.62 * (t / j.seconds), rise = 0.37 + 0.10 * Math.sin((Math.PI * t) / j.seconds); return [Math.cos(a) * Math.cos(rise), Math.sin(a) * Math.cos(rise), Math.sin(rise)]; };
   const known = new Int32Array(NODES).fill(-(2 ** 31)), knew = new Float32Array(NODES * 4);
   let snowing = true, drawn = 0;
 
@@ -155,7 +158,7 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
     skyU.at.value.set(t * 0.0011, t * 0.0005 + 31, t * 0.0017 + 7, 12); auroraU.power.value = aurora * (1 - 0.8 * dawn) * 1.25;
     // ---- where the camera is, and where the land is from there
     const M = matrix(share.viewProjection.value, c, c.eye), z = look.z, ox = (look.x / W) * 2 - 1, oy = 1 - (look.y / H) * 2, kx = W / 2 / c.F, ky = H / 2 / c.F;
-    set(share.eyeRight, c.right); set(share.eyeUp, c.above); set(share.rayRight, c.right, kx / z); set(share.rayUp, c.above, ky / z); share.rayAhead.value.set(...([0, 1, 2].map((i) => c.ahead[i] + c.right[i] * ox * kx + c.above[i] * oy * ky) as V3));
+    set(share.eyeRight, c.right); set(share.eyeUp, c.above); set(share.rayRight, c.right, kx / z); set(share.rayUp, c.above, ky / z); share.rayAhead.value.set(...([0, 1, 2].map((i) => c.ahead[i] + c.right[i] * ox * kx + c.above[i] * (oy - (1 - c.row / (H / 2))) * ky) as V3));
     const node = Math.floor(c.X / NODE), K = Math.floor(c.X / TILE); share.mine.value.set(c.X - node * NODE, c.eye[2], K); share.into.value = c.X - K * TILE; share.lineX.value = c.X;
     for (let i = 0; i < NODES; i++) {
       const n = node + i - NODES / 2, [x, y, turn] = way.node(n), slot = ((n % NODES) + NODES) % NODES; curveData[i * 4] = x - c.eye[0]; curveData[i * 4 + 1] = y - c.eye[1]; curveData[i * 4 + 2] = turn;

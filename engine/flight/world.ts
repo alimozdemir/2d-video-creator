@@ -86,15 +86,17 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
     return { deep, frozen, level };
   };
   const height = (X: number, Y: number, w = wet(X, Y)) => {
-    const away = Math.abs(Y), o = Y < 0 ? 900 : 0, far = smooth(26, 150, away);
+    const away = Math.abs(Y), o = Y < 0 ? 900 : 0, far = j.camera && Y < 0 ? 0 : smooth(26, 150, away); // a camera beside the train stands on level ground
     let h = -1.5 - 0.75 * noise(X / 390, seed + 1) - 0.35 * noise(X / 120, seed + 2) + 0.16 * noise2(X / 11, Y / 9, seed + 6) + 0.5 * noise2(X / 37, Y / 24, seed + 15) * smooth(8, 20, away);
     if (far > 0) h += far * (away * (0.007 + 0.016 * noise2(X / 230, away / 190 + o, seed + 3)) + 1.6 * noise2(X / 75, away / 55 + o, seed + 4) + 6 * smooth(60, 260, away) * noise2(X / 310, away / 240 + o, seed + 16));
     h = mix(h, -0.40, 1 - smooth(second(X) && Y > 0 ? 7 : 2.9, second(X) && Y > 0 ? 13 : 8.8, away));
+    // the track lies on a bed of gravel
+    if (j.detail === 'fine') h = mix(h, -0.27, 1 - smooth(1.5, 2.3, Y > 0 && second(X) ? Math.min(away, Math.abs(Y - 2.3) < 2.3 ? 0 : Math.abs(Y - 4.6)) : away));
     // the edge of the valley floor lies level: there the mountains begin
     h = mix(h, 2, smooth(520, FLOOR - 10, away));
     h = mix(h, w.level, w.deep);
     const s = near(X), off = Math.abs(X - s.x), flat = (1 - smooth(HALF, HALF + 80, off)) * (1 - smooth(s.stop.stationAt! + 16, s.stop.stationAt! + 60, away));
-    if (flat > 0 && away > 2) h = mix(h, -0.45, flat);
+    if (flat > 0 && away > 2 && !(j.detail === 'fine' && Y > 0 && Y < (second(X) ? 7 : 2.4))) h = mix(h, -0.45, flat);
     if (off < HALF && Y < EDGE + 0.01 && Y > BACK - 0.01) h = HIGH;
     for (const c of crossings) { const k = 1 - smooth(4, 14, Math.abs(X - c.X)); if (k > 0) h = mix(h, -0.15, k * (1 - smooth(50, 120, away))); }
     return h;
@@ -118,10 +120,13 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
     for (let k = Math.floor(X / 16) - 1; k <= Math.floor(X / 16) + 1; k++) for (const c of lanes.get(k) ?? []) {
       if (c.up > top + 2.5) continue;
       if (Math.abs(Y - c.Y) < wide + 5) return true;
-      if (Y * c.Y > 0 && Math.abs(Y) < Math.abs(c.Y) && r > 0.10) return true;
+      if (Y * c.Y > 0 && Math.abs(Y) < Math.abs(c.Y) && r > (j.camera ? 0.02 : 0.10)) return true;
     }
     return false;
   };
+
+  /** Right before a camera that runs along beside the train nothing stands: it would fly past as a blur. */
+  const before = (X: number, Y: number) => { if (!j.camera || Y > 0) return false; for (let k = Math.floor(X / 16) - 2; k <= Math.floor(X / 16) + 2; k++) for (const c of lanes.get(k) ?? []) if (Y < 0.5 * c.Y) return true; return false; };
 
   const push = (out: Thing[], X: number, Y: number, s: Drawing, k: number, more: Partial<Thing> = {}) => { out.push({ X, Y, up: height(X, Y) - 0.06, U: [s.wide * k, 0, 0], V: [0, 0, s.high * k], s, kind: KIND.cut, hold: HOLD.turned, reach: REACH.near, tint: [1, 1, 1], ...more }); };
   const lamp = (out: Thing[], X: number, Y: number, up: number, color: Rgb, power: number, pool: number, more: Partial<Thing> = {}) => {
@@ -138,9 +143,11 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
     out.push({ X, Y, up: up + 3, U: [5, 0, 0], V: [0, 0, 5], at: [0.5, 0.5], kind: KIND.glow, hold: HOLD.facing, reach: REACH.far, tint: name.startsWith('barn') ? [0, 0, 0] : [0.5, 0.36, 0.2] });
   };
 
+  /** On which sides of the line people live: not between the train and a camera that runs along beside it. */
+  const built = j.camera ? [1] : [1, -1];
   const homes = new Stretch<{ X: number; Y: number; name: string }[]>(260, 80, (k) => {
     const out: { X: number; Y: number; name: string }[] = [], X0 = k * 260, l = land(X0 + 130);
-    for (const side of [1, -1]) {
+    for (const side of built) {
       const r = (n: number) => hash(k, side, seed, 20, n), count = Math.floor(l.houses * 0.30 * (0.5 + 1.2 * hash(k, side, seed, 21)) + r(0));
       for (let i = 0; i < count; i++) {
         const X = X0 + 260 * r(10 + i), Y = side * clamp(mix(34, Math.min(edge(X, side, l) * 0.92, 300), r(30 + i)), 32, 320);
@@ -155,7 +162,7 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
 
   const streets = new Stretch<Thing[]>(34, 420, (k) => {
     const out: Thing[] = [], X0 = k * 34, v = town(X0 + 17); if (v < 0.05) return out;
-    for (const side of [1, -1]) {
+    for (const side of built) {
       const r = (n: number) => hash(k, side, seed, 61, n), first = side > 0 ? by(X0) : 62;
       for (let row = 0; row < 8; row++) {
         const X = X0 + 34 * (0.3 + 0.4 * r(row)), Y = side * (first + row * 40 + 10 * r(10 + row)); if (r(20 + row) > v * 1.25 - 0.05 * row || clearing(X, Y) || inTheWay(X, Y, 14, 16, 1)) continue;
@@ -168,7 +175,7 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
 
   const tree = (out: Thing[], X: number, Y: number, l: Land, r: (n: number) => number, inside: number) => {
     const kind = pick(l.trees, r(4)), s = some(kind, r(5)), tall = l.tall * (0.62 + 0.55 * r(6)) * (inside < 5 && r(7) < 0.4 ? 0.45 : 1) * (kind === 'birch' ? 0.86 : 1), wide = (tall * s.wide) / s.high;
-    if (inTheWay(X, Y, tall, wide / 2, r(14))) return;
+    if (before(X, Y) || inTheWay(X, Y, tall, wide / 2, r(14))) return;
     const shade = (0.84 + 0.20 * r(8)) * mix(1, 0.86, smooth(4, 40, inside)), up = height(X, Y) - 0.25;
     out.push({ X, Y, up, U: [wide, 0, 0], V: [0, 0, tall], s, flip: r(9) < 0.5, kind: KIND.cut, hold: HOLD.turned, reach: REACH.near, tint: [shade * (0.97 + 0.06 * r(10)), shade, shade * (0.98 + 0.05 * r(11))], own: r(12) });
     if (inside < 7 && Math.abs(Y) < 230) out.push({ X, Y, up: up + 0.34, U: [wide, 0, 0], V: [0, 0, tall], s, kind: KIND.shade, hold: HOLD.shadow, reach: REACH.near, tint: [0, 0, 0] });
@@ -229,8 +236,9 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
         }
       }
       for (let i = 0; i < Math.floor(l.shrubs * 5 * hash(k, side, seed, 76) * (1 + noise(k / 3, seed + 33))); i++) {
-        const r = (m: number) => hash(k, i * side, seed, 74, m), X = X0 + TILE * r(0), Y = side * ((side > 0 && second(X) ? 13 : 9) + 46 * r(2)); if (clearing(X, Y)) continue;
-        const s = some('shrub', r(3)); if (s.wide === 2.6 && r(7) < 0.75) continue; const m = 0.55 + 0.6 * r(4); push(out, X, Y, s, m, { flip: r(5) < 0.5, tint: [0.9, 0.9, 0.93] });
+        const r = (m: number) => hash(k, i * side, seed, 74, m), X = X0 + TILE * r(0), Y = side * ((side > 0 && second(X) ? 13 : 9) + 46 * r(2)); if (clearing(X, Y) || before(X, Y)) continue;
+        const s = some('shrub', r(3)); if (s.wide === 2.6 && r(7) < 0.75) continue; const m = 0.55 + 0.6 * r(4); push(out, X, Y, s, m, { flip: r(5) < 0.5, tint: [0.9, 0.9, 0.93], own: 0.01 + 0.98 * r(6) });
+        if (j.camera) out.push({ X, Y, up: height(X, Y) + 0.09, U: [s.wide * m, 0, 0], V: [0, 0, s.high * m], s, kind: KIND.shade, hold: HOLD.shadow, reach: REACH.near, tint: [0, 0, 0] });
       }
       if (l.forest < 0.5 && hash(Math.floor(k / 3), side, seed, 75) < 0.4) for (let i = 0; i < 7; i++) { const X = X0 + 9.14 * (i + 0.5), Y = side * 16; if (!clearing(X, Y) && v < 0.1) push(out, X, Y, art.fence, 1, { hold: HOLD.fixed, U: [9.16, 0, 0], tint: [0.92, 0.92, 0.95] }); }
     }

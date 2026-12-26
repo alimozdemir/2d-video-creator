@@ -6,7 +6,7 @@ import type { JourneyScene } from '../../engine/journey/types.ts';
 import type { Atlas } from '../../engine/outside/atlas.ts';
 import { createPeople } from '../../engine/outside/people.ts';
 import { drawMoments } from './draw.ts';
-import { readJourney } from './film.ts';
+import { lenders, readJourney } from './film.ts';
 
 const two = (x: number) => String(Math.floor(x)).padStart(2, '0'), clock = (t: number) => `${Math.floor(t / 3600)}:${two((t / 60) % 60)}:${two(t % 60)}`;
 
@@ -92,7 +92,7 @@ function carriage(j: JourneyScene, line: Timeline, say: Say) {
 
 /** People on the platforms, seen from outside. */
 function platforms(name: string, j: JourneyScene, line: Timeline, say: Say) {
-  const kits = [j.base, name].filter((n) => n && existsSync(new URL(`../../journeys/${n}/svg/kit.json`, import.meta.url))).map((n) => JSON.parse(readFileSync(new URL(`../../journeys/${n}/svg/kit.json`, import.meta.url), 'utf8')) as Atlas);
+  const kits = lenders(name).reverse().filter((n) => existsSync(new URL(`../../journeys/${n}/svg/kit.json`, import.meta.url))).map((n) => JSON.parse(readFileSync(new URL(`../../journeys/${n}/svg/kit.json`, import.meta.url), 'utf8')) as Atlas);
   const people = createPeople(j, line, Object.assign({}, ...kits) as Atlas), dt = 1 / 30;
   const seats = new Map<string, number[]>(); let twice = '';
   for (const p of j.trips.filter((q) => j.consist![q.coach!] !== 'sleep')) { const k = `${p.coach}/${p.window}`, had = seats.get(k) ?? []; if (had.some((q) => p.on <= j.trips[q].off && j.trips[q].on <= p.off)) twice = `window ${k}`; had.push(j.trips.indexOf(p)); seats.set(k, had); }

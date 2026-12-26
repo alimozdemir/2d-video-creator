@@ -48,9 +48,9 @@ export const fineGround = `
       c = mix(stone, trod, clamp(0.70 + worn * 2.2 + grit * 0.5 * fine, 0.0, 1.0)); c = mix(c, vec3(0.80, 0.82, 0.86) * lit, smoothstep(-2.42, -2.36, Y) * smoothstep(-2.18, -2.24, Y) * 0.6);
       if (Y < -6.37) c = vec3(0.27, 0.285, 0.33) * (0.80 + 0.5 * fbm(vec2(X * 1.8, v.w * 3.0))) * lit;
     } else if (away < 9.0 && v.x < 0.3) {
-      float raised = smoothstep(-1.3, -0.6, v.w), t = second > 0.5 ? min(away, abs(Y - 4.6)) : away, bed = raised * (1.0 - smoothstep(1.25, 1.75, t)), sleeper = smoothstep(0.30, 0.42, abs(fract(X / 0.65) - 0.5)) * clamp(24.0 / z, 0.0, 1.0);
-      c = mix(c, mix(vec3(0.13, 0.14, 0.175) * lit, c, clamp(0.52 + (fbm(P * vec2(1.7, 2.6)) - 0.47) * fine * 1.7 + 0.16 * sleeper, 0.0, 1.0)), bed * 0.72);
-      float rails = raised * max(rail(Y, px * 0.7), second > 0.5 ? rail(Y - 4.6, px * 0.7) : 0.0) * clamp(0.09 / px, 0.0, 1.0); c = mix(c, vec3(0.46, 0.50, 0.60) * lit + moonTone * 0.5 * moonlight * pow(max(dot(reflect(d, vec3(0.0, 0.0, 1.0)), moon), 0.0), 14.0), rails * 0.82);
+      float raised = smoothstep(-1.3, -0.6, v.w), t = second > 0.5 ? min(away, abs(Y - 4.6)) : away, bed = raised * (1.0 - smoothstep(1.25, 1.75, t)), grown = smoothstep(380.0, 460.0, z);
+      c = mix(c, mix(vec3(0.13, 0.14, 0.175) * lit, c, clamp(0.52 + (fbm(P * vec2(1.7, 2.6)) - 0.47) * fine * 1.7, 0.0, 1.0)), bed * 0.72);
+      float rails = raised * max(rail(Y, px * 0.7), second > 0.5 ? rail(Y - 4.6, px * 0.7) : 0.0) * clamp(0.09 / px, 0.0, 1.0) * grown; c = mix(c, vec3(0.46, 0.50, 0.60) * lit + moonTone * 0.5 * moonlight * pow(max(dot(reflect(d, vec3(0.0, 0.0, 1.0)), moon), 0.0), 14.0), rails * 0.82);
       float under = step(w.z, train.x) * smoothstep(train.x - train.y - 1.0, train.x - train.y, w.z); c *= 1.0 - 0.66 * under * raised * (1.0 - smoothstep(1.1, 2.4, away));
     }
     // light from the train grazes the snow: from the windows across the line, from the lamp along it

@@ -230,6 +230,10 @@ export const thingFragment = `
     #endif
     // a wood seen from afar has no straight foot
     if (kind == 11) a *= smoothstep(0.02, 0.34, 1.0 - q.y - 0.16 * vn(vec2(q.x * 9.0 + more.z * 50.0, 1.0)));
+    #if defined(FINE) && defined(STILL)
+      // trees and bushes stand in the snow, not on it
+      if (kind == 0 && more.z > 0.0) { float foot = 1.0 - q.y; a *= smoothstep(0.0, 0.035, foot - 0.045 * vn(vec2(q.x * 7.0 + more.z * 50.0, 1.0)) - 0.10 * abs(q.x - 0.5)); }
+    #endif
     if (kind == 7) { col *= 1.0 + 0.7 * smoothstep(50.0, 220.0, z); gl_FragColor = vec4(mix(col * tint.rgb, haze, fog * 0.6), a); return; }
     float own = kind == 8 ? 0.0 : smoothstep(0.30, 0.55, col.r - col.b) * smoothstep(0.42, 0.62, col.g);
     vec3 light = night * (0.80 + 0.42 * moonlight * clamp(facing, -0.35, 1.0));
