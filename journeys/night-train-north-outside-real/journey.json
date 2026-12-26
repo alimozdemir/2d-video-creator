@@ -25,20 +25,296 @@
    "value": 23
   },
   {
+   "at": 2.2687832422586522,
+   "value": 22.932804189435338
+  },
+  {
+   "at": 2.3307140255009107,
+   "value": 15
+  },
+  {
+   "at": 2.3452859744990895,
+   "value": 15
+  },
+  {
+   "at": 2.407216757741348,
+   "value": 22.898195810564662
+  },
+  {
+   "at": 3.5312419627749576,
+   "value": 22.61718950930626
+  },
+  {
+   "at": 3.588771573604061,
+   "value": 9.5
+  },
+  {
+   "at": 3.619228426395939,
+   "value": 9.5
+  },
+  {
+   "at": 3.6767580372250426,
+   "value": 22.58081049069374
+  },
+  {
+   "at": 5.5557021996615905,
+   "value": 22.1110744500846
+  },
+  {
+   "at": 5.613231810490694,
+   "value": 15
+  },
+  {
+   "at": 5.626768189509306,
+   "value": 15
+  },
+  {
+   "at": 5.68429780033841,
+   "value": 22.078925549915397
+  },
+  {
    "at": 6,
    "value": 22
+  },
+  {
+   "at": 7.1461261829652996,
+   "value": 22.0
+  },
+  {
+   "at": 7.253381703470032,
+   "value": 15
+  },
+  {
+   "at": 7.278618296529968,
+   "value": 15
+  },
+  {
+   "at": 7.3858738170347005,
+   "value": 22.0
   },
   {
    "at": 8,
    "value": 22
   },
   {
+   "at": 8.677560606060606,
+   "value": 22.338780303030305
+  },
+  {
+   "at": 8.741954545454545,
+   "value": 9.5
+  },
+  {
+   "at": 8.776045454545455,
+   "value": 9.5
+  },
+  {
+   "at": 8.840439393939395,
+   "value": 22.420219696969696
+  },
+  {
    "at": 10,
    "value": 23
   },
   {
+   "at": 10.325473684210527,
+   "value": 22.934905263157894
+  },
+  {
+   "at": 10.397052631578948,
+   "value": 6
+  },
+  {
+   "at": 10.434947368421053,
+   "value": 6
+  },
+  {
+   "at": 10.506526315789474,
+   "value": 22.898694736842106
+  },
+  {
+   "at": 11.065030303030303,
+   "value": 22.786993939393938
+  },
+  {
+   "at": 11.129424242424243,
+   "value": 15
+  },
+  {
+   "at": 11.144575757575758,
+   "value": 15
+  },
+  {
+   "at": 11.208969696969698,
+   "value": 22.75820606060606
+  },
+  {
+   "at": 11.609560606060606,
+   "value": 22.678087878787878
+  },
+  {
+   "at": 11.673954545454546,
+   "value": 6
+  },
+  {
+   "at": 11.708045454545456,
+   "value": 6
+  },
+  {
+   "at": 11.772439393939395,
+   "value": 22.64551212121212
+  },
+  {
+   "at": 12.260045267489712,
+   "value": 22.547990946502058
+  },
+  {
+   "at": 12.399962962962963,
+   "value": 9.5
+  },
+  {
+   "at": 12.474037037037036,
+   "value": 9.5
+  },
+  {
+   "at": 12.613954732510287,
+   "value": 22.477209053497944
+  },
+  {
+   "at": 13.248390532544379,
+   "value": 22.350321893491124
+  },
+  {
+   "at": 13.298686390532543,
+   "value": 6
+  },
+  {
+   "at": 13.325313609467456,
+   "value": 6
+  },
+  {
+   "at": 13.37560946745562,
+   "value": 22.324878106508876
+  },
+  {
+   "at": 13.61978698224852,
+   "value": 22.276042603550295
+  },
+  {
+   "at": 13.670082840236686,
+   "value": 15
+  },
+  {
+   "at": 13.681917159763314,
+   "value": 15
+  },
+  {
+   "at": 13.73221301775148,
+   "value": 22.253557396449704
+  },
+  {
+   "at": 14.23835331230284,
+   "value": 22.15232933753943
+  },
+  {
+   "at": 14.34560883280757,
+   "value": 9.5
+  },
+  {
+   "at": 14.40239116719243,
+   "value": 9.5
+  },
+  {
+   "at": 14.509646687697161,
+   "value": 22.098070662460568
+  },
+  {
    "at": 15,
    "value": 22
+  },
+  {
+   "at": 15.518214285714286,
+   "value": 21.20274725274725
+  },
+  {
+   "at": 15.578928571428571,
+   "value": 6
+  },
+  {
+   "at": 15.61107142857143,
+   "value": 6
+  },
+  {
+   "at": 15.671785714285715,
+   "value": 20.966483516483517
+  },
+  {
+   "at": 16.3,
+   "value": 20
+  },
+  {
+   "at": 16.44,
+   "value": 4.6
+  },
+  {
+   "at": 16.7,
+   "value": 4.6
+  },
+  {
+   "at": 16.82,
+   "value": 15
+  },
+  {
+   "at": 17.1,
+   "value": 20
+  },
+  {
+   "at": 17.127934537246052,
+   "value": 20.0
+  },
+  {
+   "at": 17.204683972911965,
+   "value": 6
+  },
+  {
+   "at": 17.245316027088037,
+   "value": 6
+  },
+  {
+   "at": 17.32206546275395,
+   "value": 20.0
+  },
+  {
+   "at": 17.660221218961624,
+   "value": 20.0
+  },
+  {
+   "at": 17.736970654627537,
+   "value": 15
+  },
+  {
+   "at": 17.75502934537246,
+   "value": 15
+  },
+  {
+   "at": 17.831778781038373,
+   "value": 20.0
+  },
+  {
+   "at": 18.33831778425656,
+   "value": 20.0
+  },
+  {
+   "at": 18.387880466472303,
+   "value": 6
+  },
+  {
+   "at": 18.414119533527696,
+   "value": 6
+  },
+  {
+   "at": 18.46368221574344,
+   "value": 20.0
   },
   {
    "at": 19,
@@ -773,41 +1049,73 @@
  "sky": [
   {
    "at": 0,
-   "clouds": 0.55,
-   "snow": 0.35,
-   "sight": 1500,
+   "clouds": 1,
+   "snow": 0.95,
+   "sight": 900,
    "aurora": 0,
    "dawn": 0
   },
   {
-   "at": 0.6,
-   "clouds": 0.5,
-   "snow": 0.25,
-   "sight": 1700,
+   "at": 0.45,
+   "clouds": 1,
+   "snow": 0.9,
+   "sight": 950,
    "aurora": 0,
    "dawn": 0
   },
   {
-   "at": 1.2,
-   "clouds": 0.3,
-   "snow": 0,
-   "sight": 2800,
+   "at": 0.95,
+   "clouds": 0.7,
+   "snow": 0.45,
+   "sight": 1600,
    "aurora": 0,
    "dawn": 0
   },
   {
-   "at": 2.3,
-   "clouds": 0.15,
+   "at": 1.35,
+   "clouds": 0.22,
+   "snow": 0.06,
+   "sight": 3000,
+   "aurora": 0.08,
+   "dawn": 0
+  },
+  {
+   "at": 1.75,
+   "clouds": 0.1,
    "snow": 0,
    "sight": 3600,
-   "aurora": 0,
+   "aurora": 0.22,
    "dawn": 0
   },
   {
-   "at": 3.1,
-   "clouds": 0.3,
-   "snow": 0.05,
-   "sight": 2600,
+   "at": 2.15,
+   "clouds": 0.06,
+   "snow": 0,
+   "sight": 3900,
+   "aurora": 0.36,
+   "dawn": 0
+  },
+  {
+   "at": 2.55,
+   "clouds": 0.08,
+   "snow": 0,
+   "sight": 3900,
+   "aurora": 0.34,
+   "dawn": 0
+  },
+  {
+   "at": 2.9,
+   "clouds": 0.2,
+   "snow": 0,
+   "sight": 3200,
+   "aurora": 0.16,
+   "dawn": 0
+  },
+  {
+   "at": 3.3,
+   "clouds": 0.45,
+   "snow": 0.15,
+   "sight": 2000,
    "aurora": 0,
    "dawn": 0
   },
@@ -1076,10 +1384,28 @@
    "candle": 0.85
   },
   {
-   "at": 17,
+   "at": 16.25,
+   "table": 0.74,
+   "wall": 0.16,
+   "candle": 0.85
+  },
+  {
+   "at": 16.44,
+   "table": 0.3,
+   "wall": 0.16,
+   "candle": 0.85
+  },
+  {
+   "at": 16.7,
+   "table": 0.3,
+   "wall": 0.16,
+   "candle": 0.85
+  },
+  {
+   "at": 16.92,
    "table": 0.76,
-   "wall": 0.22,
-   "candle": 0.9
+   "wall": 0.16,
+   "candle": 0.85
   },
   {
    "at": 18.2,
@@ -1286,11 +1612,11 @@
    "frozen": true
   },
   {
-   "at": 16.62,
-   "length": 1900,
-   "near": 45,
-   "far": 1700,
-   "frozen": true
+   "at": 16.66,
+   "length": 290,
+   "near": 34,
+   "far": 430,
+   "frozen": false
   },
   {
    "at": 17.32,
@@ -1468,13 +1794,6 @@
   }
  ],
  "trips": [
-  {
-   "who": "p0",
-   "on": 0,
-   "off": 19,
-   "coach": 1,
-   "window": 4
-  },
   {
    "who": "p1",
    "on": 0,
@@ -1911,7 +2230,8 @@
   }
  ],
  "thumbnail": {
-  "at": 16.62
+  "at": 16.565,
+  "offset": -2
  },
  "samples": {
   "stockholm-departure": {
@@ -1940,6 +2260,11 @@
    "stop": 19,
    "offset": -60,
    "seconds": 150
+  },
+  "arctic-circle": {
+   "at": 16.565,
+   "offset": -30,
+   "seconds": 75
   }
  },
  "view": "flight",
@@ -1975,6 +2300,20 @@
    "lead": 26
   },
   {
+   "at": 0.78,
+   "far": 26,
+   "eye": 2.7,
+   "horizon": 768,
+   "lead": -6
+  },
+  {
+   "at": 1.03,
+   "far": 26,
+   "eye": 2.7,
+   "horizon": 768,
+   "lead": -14
+  },
+  {
    "at": 1.3,
    "far": 62,
    "eye": 9,
@@ -1989,18 +2328,25 @@
    "lead": -20
   },
   {
-   "at": 2.25,
-   "far": 78,
-   "eye": 11,
-   "horizon": 673,
+   "at": 2.3146,
+   "far": 44,
+   "eye": 13.4,
+   "horizon": 606,
    "lead": 4
   },
   {
    "at": 2.72,
-   "far": 88,
-   "eye": 9,
-   "horizon": 655,
-   "lead": 10
+   "far": 26,
+   "eye": 2.7,
+   "horizon": 768,
+   "lead": -39
+  },
+  {
+   "at": 2.86,
+   "far": 26,
+   "eye": 2.7,
+   "horizon": 768,
+   "lead": -40
   },
   {
    "at": 3.25,
@@ -2010,18 +2356,25 @@
    "lead": 24
   },
   {
-   "at": 3.6,
-   "far": 66,
-   "eye": 10,
-   "horizon": 660,
-   "lead": -10
+   "at": 3.6276,
+   "far": 44,
+   "eye": 13.4,
+   "horizon": 606,
+   "lead": 4
   },
   {
-   "at": 4.3,
-   "far": 40,
-   "eye": 7,
-   "horizon": 630,
-   "lead": 20
+   "at": 4.12,
+   "far": 26,
+   "eye": 2.7,
+   "horizon": 768,
+   "lead": -59
+  },
+  {
+   "at": 4.42,
+   "far": 26,
+   "eye": 2.7,
+   "horizon": 768,
+   "lead": -63
   },
   {
    "at": 4.66,
@@ -2036,6 +2389,13 @@
    "eye": 12,
    "horizon": 678,
    "lead": 0
+  },
+  {
+   "at": 5.6229,
+   "far": 44,
+   "eye": 13.4,
+   "horizon": 606,
+   "lead": 4
   },
   {
    "at": 5.86,
@@ -2059,11 +2419,11 @@
    "lead": 22
   },
   {
-   "at": 7.3,
-   "far": 100,
-   "eye": 13,
-   "horizon": 740,
-   "lead": -8
+   "at": 7.2055,
+   "far": 44,
+   "eye": 13.4,
+   "horizon": 606,
+   "lead": 4
   },
   {
    "at": 7.6,
@@ -2087,6 +2447,13 @@
    "lead": -36
   },
   {
+   "at": 8.8197,
+   "far": 44,
+   "eye": 13.4,
+   "horizon": 606,
+   "lead": 4
+  },
+  {
    "at": 9.4,
    "far": 44,
    "eye": 7.2,
@@ -2101,11 +2468,11 @@
    "lead": 8
   },
   {
-   "at": 10.4,
-   "far": 46,
-   "eye": 7.5,
-   "horizon": 637,
-   "lead": -14
+   "at": 10.4086,
+   "far": 52,
+   "eye": 6.4,
+   "horizon": 652,
+   "lead": 6
   },
   {
    "at": 10.9,
@@ -2115,11 +2482,25 @@
    "lead": 24
   },
   {
+   "at": 11.0941,
+   "far": 44,
+   "eye": 13.4,
+   "horizon": 606,
+   "lead": 4
+  },
+  {
    "at": 11.5,
    "far": 92,
    "eye": 12,
    "horizon": 720,
    "lead": 0
+  },
+  {
+   "at": 11.7302,
+   "far": 52,
+   "eye": 6.4,
+   "horizon": 652,
+   "lead": 6
   },
   {
    "at": 12.0,
@@ -2129,11 +2510,11 @@
    "lead": -14
   },
   {
-   "at": 12.5,
-   "far": 58,
-   "eye": 9,
-   "horizon": 655,
-   "lead": 20
+   "at": 12.4036,
+   "far": 44,
+   "eye": 13.4,
+   "horizon": 606,
+   "lead": 4
   },
   {
    "at": 13.05,
@@ -2143,6 +2524,13 @@
    "lead": 22
   },
   {
+   "at": 13.293,
+   "far": 52,
+   "eye": 6.4,
+   "horizon": 652,
+   "lead": 6
+  },
+  {
    "at": 13.45,
    "far": 42,
    "eye": 7,
@@ -2150,11 +2538,25 @@
    "lead": -24
   },
   {
+   "at": 13.685,
+   "far": 44,
+   "eye": 13.4,
+   "horizon": 606,
+   "lead": 4
+  },
+  {
    "at": 13.88,
    "far": 84,
    "eye": 9,
    "horizon": 660,
    "lead": 6
+  },
+  {
+   "at": 14.3304,
+   "far": 44,
+   "eye": 13.4,
+   "horizon": 606,
+   "lead": 4
   },
   {
    "at": 14.5,
@@ -2171,11 +2573,11 @@
    "lead": 0
   },
   {
-   "at": 15.5,
-   "far": 60,
-   "eye": 9,
-   "horizon": 668,
-   "lead": -30
+   "at": 15.6282,
+   "far": 52,
+   "eye": 6.4,
+   "horizon": 652,
+   "lead": 6
   },
   {
    "at": 16.12,
@@ -2185,18 +2587,53 @@
    "lead": 18
   },
   {
-   "at": 16.62,
-   "far": 106,
-   "eye": 14,
-   "horizon": 765,
+   "at": 16.4,
+   "far": 47,
+   "eye": 8.0,
+   "horizon": 720,
+   "lead": 10
+  },
+  {
+   "at": 16.52,
+   "far": 45,
+   "eye": 7.6,
+   "horizon": 730,
    "lead": 2
   },
   {
-   "at": 17.3,
-   "far": 90,
-   "eye": 10,
-   "horizon": 700,
-   "lead": 10
+   "at": 16.572,
+   "far": 45,
+   "eye": 7.6,
+   "horizon": 730,
+   "lead": -6
+  },
+  {
+   "at": 16.61,
+   "far": 46,
+   "eye": 8.2,
+   "horizon": 735,
+   "lead": -42
+  },
+  {
+   "at": 16.67,
+   "far": 66,
+   "eye": 10.5,
+   "horizon": 745,
+   "lead": -30
+  },
+  {
+   "at": 16.95,
+   "far": 100,
+   "eye": 14,
+   "horizon": 760,
+   "lead": 0
+  },
+  {
+   "at": 17.1726,
+   "far": 52,
+   "eye": 6.4,
+   "horizon": 652,
+   "lead": 6
   },
   {
    "at": 17.62,
@@ -2206,6 +2643,13 @@
    "lead": -16
   },
   {
+   "at": 17.7646,
+   "far": 44,
+   "eye": 13.4,
+   "horizon": 606,
+   "lead": 4
+  },
+  {
    "at": 18.22,
    "far": 96,
    "eye": 13,
@@ -2213,10 +2657,10 @@
    "lead": 12
   },
   {
-   "at": 18.52,
-   "far": 88,
-   "eye": 9,
-   "horizon": 664,
+   "at": 18.3924,
+   "far": 52,
+   "eye": 6.4,
+   "horizon": 652,
    "lead": 6
   },
   {
@@ -2235,5 +2679,210 @@
   }
  ],
  "base": "night-train-north-flight",
- "detail": "fine"
+ "detail": "fine",
+ "cards": true,
+ "flakes": 26000,
+ "circle": {
+  "at": 16.565,
+  "sign": -10,
+  "row": 330,
+  "card": [
+   "Arctic Circle",
+   "66° 33′ N"
+  ]
+ },
+ "life": [
+  {
+   "kind": "home",
+   "Y": 38,
+   "house": 1,
+   "at": 2.3146
+  },
+  {
+   "kind": "home",
+   "Y": 36,
+   "house": 0,
+   "greets": true,
+   "at": 3.6276
+  },
+  {
+   "kind": "home",
+   "Y": 40,
+   "house": 2,
+   "at": 5.6229
+  },
+  {
+   "kind": "home",
+   "Y": 38,
+   "house": 1,
+   "at": 7.2055
+  },
+  {
+   "kind": "home",
+   "Y": 36,
+   "house": 0,
+   "greets": true,
+   "at": 8.8197
+  },
+  {
+   "kind": "herd",
+   "Y": -17,
+   "many": 7,
+   "at": 10.4086
+  },
+  {
+   "kind": "home",
+   "Y": 38,
+   "house": 2,
+   "at": 11.0941
+  },
+  {
+   "kind": "herd",
+   "Y": -18,
+   "many": 9,
+   "at": 11.7302
+  },
+  {
+   "kind": "home",
+   "Y": 36,
+   "house": 0,
+   "greets": true,
+   "at": 12.4036
+  },
+  {
+   "kind": "herd",
+   "Y": -18,
+   "many": 6,
+   "at": 13.293
+  },
+  {
+   "kind": "home",
+   "Y": 38,
+   "house": 1,
+   "at": 13.685
+  },
+  {
+   "kind": "home",
+   "Y": 37,
+   "house": 2,
+   "greets": true,
+   "at": 14.3304
+  },
+  {
+   "kind": "herd",
+   "Y": -18,
+   "many": 10,
+   "at": 15.6282
+  },
+  {
+   "kind": "herd",
+   "Y": -17,
+   "many": 8,
+   "at": 17.1726
+  },
+  {
+   "kind": "home",
+   "Y": 37,
+   "house": 0,
+   "at": 17.7646
+  },
+  {
+   "kind": "herd",
+   "Y": -18,
+   "many": 9,
+   "at": 18.3924
+  }
+ ],
+ "stories": [
+  {
+   "kind": "child",
+   "coach": 3,
+   "window": 5,
+   "awake": [
+    [
+     0,
+     4.55
+    ],
+    [
+     16.36,
+     16.95
+    ],
+    [
+     17.95,
+     19
+    ]
+   ]
+  },
+  {
+   "kind": "reader",
+   "coach": 1,
+   "window": 4
+  },
+  {
+   "kind": "diners",
+   "coach": 2,
+   "table": 12.38,
+   "to": 5.6
+  },
+  {
+   "kind": "rounds",
+   "night": [
+    6.5,
+    17.5
+   ]
+  },
+  {
+   "kind": "gather",
+   "from": 16.33,
+   "to": 16.72
+  }
+ ],
+ "upload": {
+  "title": "Night Train to the Arctic | Snow & Northern Lights | 3 Hours",
+  "lines": [
+   "Watch the night train travel from snowy Stockholm to Kiruna, far above the Arctic Circle: lit windows, sleeping forests, mountains and northern lights. One ride from beginning to end, for sleeping, studying, reading or simply watching.",
+   "Look closely: somebody reads all night, a child waves from the sleeping car, and lanterns are held up to the train. Which ones did you find?"
+  ],
+  "chapters": [
+   {
+    "at": 1.45,
+    "name": "The first northern lights"
+   },
+   {
+    "at": 4.2,
+    "name": "Snowfall in the forest"
+   },
+   {
+    "at": 7.4,
+    "name": "Mountains under the northern lights"
+   },
+   {
+    "at": 11.7302,
+    "name": "Reindeer at the edge of the forest"
+   },
+   {
+    "at": 16.565,
+    "name": "Crossing the Arctic Circle"
+   },
+   {
+    "at": 18.3924,
+    "name": "First light over Lapland"
+   }
+  ],
+  "note": "The scene is animated by us, not filmed, and follows the timetable of the real night train; the ride is shortened. An AI image tool helped to paint the surface of the snow.",
+  "tags": [
+   "night train",
+   "northern lights",
+   "train ambience",
+   "snow ambience",
+   "sleep ambience",
+   "study ambience",
+   "Arctic Circle",
+   "Lapland",
+   "Sweden",
+   "cozy winter",
+   "slow tv",
+   "Kiruna"
+  ]
+ }
 }

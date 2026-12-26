@@ -116,6 +116,22 @@ export interface Person { /** m. */ height: number; /** Leg sprite and its trous
 /** How bright the lamps are, by clock-independent place on the line. */
 export interface Lamps { at: Place; table: number; wall: number; candle: number }
 
+/** What lives beside the line, each once ('flight' in fine detail only): a lone house with smoke over its chimney, `greets` with somebody who holds a lantern up to the train, or a herd of reindeer. `Y`: m from the rails. */
+export interface Life { at: Place; kind: 'home' | 'herd'; Y: number; /** Which house, `home-…` in `~bodies`. */ house?: number; greets?: boolean; /** How many reindeer. */ many?: number }
+/** What can be seen in the windows. `coach` and `window` as in a trip; `from` and `to` are places on the line. */
+export type Story =
+  | { kind: 'child'; coach: number; window: number; /** When the child is up and at the glass, and the lamp in the cabin burns. */ awake: [Place, Place][] }
+  | { kind: 'reader'; coach: number; window: number }
+  | { kind: 'diners'; coach: number; /** m along the inside of the carriage where the table stands. */ table: number; to: Place }
+  /** The conductor goes through the seats between the stops. By night they stop at nobody. */
+  | { kind: 'rounds'; night: [Place, Place] }
+  /** People come to the free windows of the seats and look out. */
+  | { kind: 'gather'; from: Place; to: Place };
+/** The line crosses the Arctic Circle: a sign on the camera's side, and a row of snow lanterns out into the land. */
+export interface ArcticCircle { at: Place; /** Where the sign stands, m beside the rails (negative: on the camera's side). */ sign: number; /** How far the row of lanterns reaches, m. */ row: number; /** What the card says. */ card: [string, string] }
+/** What is written when the video is uploaded: `description.txt` begins with it. */
+export interface Upload { title: string; lines: string[]; tags: string[]; /** Chapters between the stops. */ chapters: { at: Place; name: string }[]; note: string }
+
 export interface JourneyScene {
   kind: 'journey';
   name: string;
@@ -155,6 +171,14 @@ export interface JourneyScene {
   crossings: Crossing[];
   trains: Train[];
   trips: Trip[];
+  /** How many snowflakes hang in the air round the camera in the thickest snow ('flight' only); 9000 if not given, and larger ones if given. */
+  flakes?: number;
+  life?: Life[];
+  stories?: Story[];
+  circle?: ArcticCircle;
+  /** Small cards at the top left: the name of each stop and the time of day. */
+  cards?: boolean;
+  upload?: Upload;
   /** The moment on the thumbnail. */
   thumbnail?: { stop?: number; at?: Place; offset?: number };
   /** The clips `npm run journey -- samples` makes: from a stop's arrival or a place, `offset` seconds later, and how long. */

@@ -15,7 +15,11 @@ export function createTrain(j: JourneyScene, line: Timeline, art: Atlas, year?: 
   /** When the light in a sleeping cabin goes out and on again, and when its blind comes down, as places on the line. */
   const cabin = (coach: number, i: number) => { const r = (n: number) => hash(coach, i, n, 701); return { out: line.time(5.2 + 5.2 * r(1) ** 0.8), on: line.time(17.6 + 1.0 * r(2)), blind: r(3) < 0.62 ? line.time(3.2 + 5.6 * r(4)) : 1e9, raise: line.time(17.9 + 0.9 * r(5)), cell: Math.floor(r(6) * 5.999), night: r(7) < 0.12 }; };
   const cabins = consist.map((kind, c) => (kind === 'sleep' ? art['coach-sleep'].windows!.map((_, i) => cabin(c, i)) : []));
-  const lightIn = (c: number, i: number, t: number) => { const k = cabins[c][i], on = t < k.out ? 1 : smooth(k.on, k.on + 0.4, t); return k.night ? Math.max(0.42, on) : t < k.out ? 1 : t < k.out + 0.3 ? 1 - (t - k.out) / 0.3 : on; };
+  const up = (j.stories ?? []).flatMap((s) => (s.kind === 'child' ? [{ c: s.coach, i: s.window, spans: s.awake.map(([a, b]) => [a <= 0 ? -9 : line.time(a), b >= j.stops.length - 1 ? 1e9 : line.time(b)]) }] : []));
+  /** 0..1: how far a child is up in a cabin; -1: there is none. */
+  const awake = (c: number, i: number, t: number) => { const k = up.find((u) => u.c === c && u.i === i); return k ? k.spans.reduce((v, [a, b]) => Math.max(v, smooth(a, a + 0.5, t) * (1 - smooth(b - 0.4, b, t))), 0) : -1; };
+  for (const u of up) Object.assign(cabins[u.c][u.i], { cell: 0, blind: 1e9, night: false });
+  const lightIn = (c: number, i: number, t: number) => { const a = awake(c, i, t); if (a >= 0) return a; const k = cabins[c][i], on = t < k.out ? 1 : smooth(k.on, k.on + 0.4, t); return k.night ? Math.max(0.42, on) : t < k.out ? 1 : t < k.out + 0.3 ? 1 - (t - k.out) / 0.3 : on; };
   const drawn = (c: number, i: number, t: number) => { const k = cabins[c][i]; return smooth(k.blind, k.blind + 2.2, t) * (1 - smooth(k.raise, k.raise + 1.8, t)); };
 
   /** The outside of a carriage or the engine; the snow it has gathered lies over it. */
@@ -70,7 +74,9 @@ export function createTrain(j: JourneyScene, line: Timeline, art: Atlas, year?: 
   }
 
   return {
-    long,
+    long, awake,
+    /** The light over the seats, and in the bistro. */
+    seats: (place: number) => clamp(lamp(place, 'table') * 1.05), bistro: (place: number) => Math.max(0.12, place < 5.4 || place > 17.9 ? 1 : 1 - 0.75 * smooth(5.4, 5.6, place) * (1 - smooth(17.6, 17.9, place))),
     /** Every carriage with what belongs to it, one side of it, for a view from any side: `x` is its middle, `track` 0 or 4.6. */
     cars(t: number, s: number, v: number, place: number, door: number) {
       const out: { x: number; track: number; engine: boolean; dir: number; speed: number; last: boolean; items: Item[] }[] = [], night: Rgb = [1, 1, 1], front = s + FRONT;

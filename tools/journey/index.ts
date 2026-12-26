@@ -6,6 +6,7 @@
  *   npm run journey -- samples <name> [--only northern-lights]              the short clips named in `samples`, with sound
  *   npm run journey -- overview <name> [--seconds 90]                       the whole ride in a minute and a half
  *   npm run journey -- check <name>                                         timetable, speed, who is on board, and whether any view comes back
+ *   npm run journey -- words <name>                                         title, text and chapters for the upload
  *   npm run journey -- render <name> [--no-sound] [--workers 2] [--fps 30] [--scale 1] [--again]   the film, thumbnail and description in videos/<name>/;
  *                                                                           stopped, the same command goes on where it was
  */
@@ -21,7 +22,7 @@ import { clip, film, pen, pieces } from './film.ts';
 import { drawMoments, type Shot } from './draw.ts';
 import { check } from './check.ts';
 
-const usage = 'npm run journey -- plan|look|samples|overview|check|render <name> [...]  (see the top of tools/journey/index.ts)';
+const usage = 'npm run journey -- plan|look|samples|overview|check|words|render <name> [...]  (see the top of tools/journey/index.ts)';
 const { values: args, positionals: [command, name] } = parseArgs({
   allowPositionals: true, allowNegative: true,
   options: { t: { type: 'string' }, view: { type: 'string' }, sheet: { type: 'string' }, width: { type: 'string', default: '640' }, out: { type: 'string' }, scale: { type: 'string', default: '1' }, fps: { type: 'string', default: '30' }, notes: { type: 'boolean', default: false }, only: { type: 'string' }, seconds: { type: 'string', default: '90' }, sound: { type: 'boolean', default: true }, workers: { type: 'string', default: '2' }, again: { type: 'boolean', default: false }, crf: { type: 'string', default: '18' }, thumbnail: { type: 'string' } },
@@ -124,11 +125,19 @@ async function render() {
 
 function describe(layers: string): string {
   const [first, last] = [j.stops[0], j.stops.at(-1)!];
+  if (j.upload) {
+    // every stop and every great moment is a chapter: the first at 0:00:00, none shorter than YouTube's 10 s
+    const u = j.upload, marks = [...j.stops.map((s, i) => ({ t: i ? line.stops[i].arrive : 0, name: `${s.name} · ${s.arrive ?? s.depart}` })), ...u.chapters.map((c) => ({ t: line.time(c.at), name: c.name }))].sort((a, b) => a.t - b.t).filter((c, i, all) => !i || c.t - all[i - 1].t >= 10);
+    return [`TITLE: ${u.title}`, '', ...u.lines.flatMap((l) => [l, '']), `${clock(j.seconds)}, one ride from beginning to end: nothing is repeated.${layers ? ` Quiet sound: ${layers}.` : ''}`, '', 'CHAPTERS', ...marks.map((c) => `${clock(c.t)} ${c.name}`), '', u.note, '', u.tags.slice(0, 3).map((t) => `#${t.split(' ').map((w) => w[0].toUpperCase() + w.slice(1)).join('')}`).join(' '), '', `TAGS: ${u.tags.join(', ')}`, ''].join('\n');
+  }
   return [j.title, '', j.idea, '', `${clock(j.seconds)}, one ride from beginning to end: nothing is repeated.${layers ? ` Quiet sound: ${layers}.` : ''}`, '', 'Stops (time in the video, name, time by the timetable)',
     ...j.stops.map((s, i) => `${clock(i ? line.stops[i].arrive : 0)}  ${s.name}  ${s.arrive ?? s.depart}`), '', `After the timetable of the real night train, ${first.name} ${first.depart} to ${last.name} ${last.arrive}. The ride is shortened; the land ${j.view === 'outside' ? 'and the train are drawn' : 'outside is painted'}, not filmed.`, ''].join('\n');
 }
 
-const commands: Record<string, () => Promise<void> | void> = { look, plan, samples, overview, render, check: () => check(name!, args.sound) };
+/** Writes only what is said about the video, without a render. */
+function words() { console.log(describe('')); }
+
+const commands: Record<string, () => Promise<void> | void> = { words, look, plan, samples, overview, render, check: () => check(name!, args.sound) };
 if (!commands[command!]) fail(usage);
 try { await commands[command!](); } catch (e) { console.error(`\n${(e as Error).message}`); process.exitCode = 1; }
 setTimeout(() => process.exit(), 700);

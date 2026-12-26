@@ -249,14 +249,14 @@ export const thingFragment = `
 
 /** Falling snow: a box of air round the camera, the same flakes again wherever it goes, each drawn as the way it goes while the shutter is open. */
 export const flakeVertex = `
-  attribute vec4 seed; uniform vec3 shift; uniform vec3 was; uniform float time; uniform mat4 viewProjection; uniform float amount; uniform vec2 pixels; varying vec2 q; varying float strong; varying vec3 rel;
+  attribute vec4 seed; uniform vec3 shift; uniform vec3 was; uniform float time; uniform mat4 viewProjection; uniform float amount; uniform float big; uniform vec2 pixels; varying vec2 q; varying float strong; varying vec3 rel;
   const float BOX = 46.0;
   vec3 place(vec3 cam, float t) { vec3 drift = vec3(0.7 * t + 0.5 * sin(t * (0.5 + seed.w) + seed.x * 9.0), 0.4 * sin(t * (0.4 + seed.y) + seed.z * 9.0), -(0.8 + 0.5 * seed.w) * t); return seed.xyz * BOX + drift - cam; }
   void main() {
     if (seed.w > amount) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
     vec3 p = place(shift, time), cell = floor(p / BOX + 0.5) * BOX; p -= cell; vec3 o = place(was, time - 0.016) - cell; rel = p;
     vec4 a = viewProjection * vec4(p, 1.0), b = viewProjection * vec4(o, 1.0); float z = length(p); q = position.xy * 2.0; if (a.w < 0.6 || b.w < 0.6) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
-    vec2 A = a.xy / a.w * pixels * 0.5, B = b.xy / b.w * pixels * 0.5, m = A - B; float far = length(m), wide = max(1.1, (0.012 + 0.012 * fract(seed.w * 57.0)) * 1300.0 / z); vec2 t = far > 0.01 ? m / far : vec2(1.0, 0.0), n = vec2(-t.y, t.x);
+    vec2 A = a.xy / a.w * pixels * 0.5, B = b.xy / b.w * pixels * 0.5, m = A - B; float far = length(m), wide = max(1.1, (0.012 + 0.012 * fract(seed.w * 57.0)) * big * 1300.0 / z); vec2 t = far > 0.01 ? m / far : vec2(1.0, 0.0), n = vec2(-t.y, t.x);
     strong = clamp(pow(wide / (wide + far * 0.5), 0.72), 0.10, 1.0) * smoothstep(23.0, 14.0, z) * smoothstep(1.0, 3.5, z) * min(1.0, (0.018 * 1300.0 / z) / wide + 0.35);
     vec2 s = mix(A, B, 0.5) + t * q.x * (far * 0.5 + wide * 1.6) + n * q.y * wide * 1.6; gl_Position = vec4(s / pixels * 2.0 * a.w, a.z, a.w);
   }`;

@@ -4,7 +4,7 @@ import type { Rgb } from '../../journey/types.ts';
 import type { V3 } from '../path.ts';
 import { add, Clay, STUFF, type Paint } from './clay.ts';
 
-export interface Spec { make: string; w: number; d: number; wall: number; roof: number; c: Rgb; floors: number; cols: number; turned?: number; shed?: boolean; brick?: boolean; flat?: boolean; stuff: 'stone' | 'boards' | 'brick'; grand?: boolean; plain?: boolean; band: Rgb; gold: Rgb; walls: Rgb[] }
+export interface Spec { make: string; w: number; d: number; wall: number; roof: number; c: Rgb; floors: number; cols: number; turned?: number; shed?: boolean; brick?: boolean; flat?: boolean; stuff: 'stone' | 'boards' | 'brick'; grand?: boolean; plain?: boolean; /** A candle arch or a paper star in every window. */ arches?: boolean; band: Rgb; gold: Rgb; walls: Rgb[] }
 export type Paints = Record<string, Rgb>;
 export type Bodies = Record<string, Spec> & { paints: Paints };
 type V2 = [number, number];
@@ -69,7 +69,7 @@ function cottage(s: Spec, p: Paints, lod: number, seed: number): Clay {
   const at: Partial<Hall> = s.turned ? { x: s.w / 2, y: s.d / 2, turn: Math.PI / 2 } : { x: 0, y: 0 };
   const all = hall(c, b, { ...(at as { x: number; y: number }), long, deep, wall: s.wall, roof: s.roof, skin, seed, chimneys: s.shed ? [] : long > 11 ? [-long * 0.2, long * 0.25] : [long * 0.22] }, lod), floors = Array.from({ length: s.floors }, (_, f) => base + f * high + high * 0.28);
   const front = s.turned ? 'left' : 'front', n = (w: number) => Math.max(1, Math.round(w / 2.9)), counts: Record<string, number> = { front: s.turned ? n(long) : s.cols, back: s.turned ? n(long) : s.cols, left: Math.max(front === 'left' ? s.cols : 1, Math.round(deep / 3.2)), right: Math.max(1, Math.round(deep / 3.2)) };
-  for (const [name, q] of Object.entries(all)) windows(c, b, q, counts[name], floors, 1.0, H, lod, { lit: s.shed ? 0.8 : 0.62, skip: (i, f) => name === front && f === 0 && i === Math.floor(counts[name] / 2) });
+  for (const [name, q] of Object.entries(all)) windows(c, b, q, counts[name], floors, 1.0, H, lod, { lit: s.shed ? 0.8 : s.arches ? 0.94 : 0.62, cosy: s.arches ? 2 : 1, skip: (i, f) => name === front && f === 0 && i === Math.floor(counts[name] / 2) });
   if (s.roof > 2.3) for (const q of [all.left, all.right]) c.window(q.x + q.dir[0] * (deep / 2 - 0.4), q.y + q.dir[1] * (deep / 2 - 0.4), q.dir, s.wall + s.roof * 0.18, 0.8, Math.min(1, s.roof * 0.33), b.trim, b.snow, { lit: 0.5, fine: lod === 0 });
   // the door is in the wall that looks at the line
   const m = counts[front], x = ((Math.floor(m / 2) + 0.5) / m - 0.5) * (s.turned ? s.w : s.w); c.at(0, 0); entrance(c, b, x, base, Math.min(2.05, high * 0.78), 0.95, !s.shed && high > 2.5, skin, lod); return c;

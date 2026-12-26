@@ -9,7 +9,7 @@ import type { Town } from './fine/town.ts';
 import { KIND } from './world.ts';
 
 /** A drawing in the world, m from the camera's own zero point. */
-export interface Card { o: V3; U: V3; V: V3; at: [number, number]; s?: Drawing; flip?: boolean; kind: number; tint: Rgb; alpha?: number; lit?: number; own?: number }
+export interface Card { o: V3; U: V3; V: V3; at: [number, number]; s?: Drawing; flip?: boolean; kind: number; tint: Rgb; alpha?: number; lit?: number; own?: number; /** How it stands (HOLD), where it is not what its kind usually does. */ hold?: number }
 /** Half the width of a carriage, and the height where its roof begins. */
 export const HALF_WIDE = 1.45, SHOULDER = 3.70;
 type Frame = { c: V3; T: V3; N: V3 };

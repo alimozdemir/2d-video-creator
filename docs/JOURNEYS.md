@@ -92,6 +92,19 @@ The outside ride with its own stops, camera, weather and passengers, in the soli
 
 The track of every fine ride is solid (`makeTrack` in `fine/bridges.ts`): sleepers and rails the wheels stand on, up to 480 m from the camera; farther away it is painted on the ground.
 
+### What only this ride has
+
+Everything here is optional data in `journey.json`, written by `build-journey.py`; the other rides do not have it and look as before.
+
+- `sky`: thick snow over Stockholm (`flakes` sets how many hang in the air), clear by about 0:11 with the first northern lights.
+- `life`: lone houses with candles in every window and smoke, some with somebody who holds a lantern up to the train (`greets`), and herds of reindeer. In `build-journey.py` each has a `when` (stop + share of the time to the next one); the driver slows down there. Negative `Y` is the camera's side. Drawn by `engine/flight/life.ts`.
+- `stories`: a child in the sleeping car, somebody who reads all night, two in the bistro (`engine/flight/stories.ts`); the conductor's rounds and the crowd at the windows are walks (`engine/outside/people.ts`).
+- `circle`: the Arctic Circle at 2:32, with a sign, a row of snow lanterns, dimmed lamps, and open water that mirrors the lights.
+- `cards`: name and time at each stop, top left (`engine/flight/cards.ts`). `false` turns them off.
+- `upload`: title, text, chapters and tags. `npm run journey -- words night-train-north-outside-real` prints them; a render writes them to `description.txt`.
+
+`draw/main.py` draws its own pictures (`svg/`) again.
+
 ## The data: `journey.json`
 
 | Field | What it says |

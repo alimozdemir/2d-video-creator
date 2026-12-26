@@ -6,7 +6,7 @@ import { moonOn } from './solid.ts';
 
 export const fineGround = `
   varying vec3 w; varying vec4 v; varying vec3 rel; varying vec3 slope; varying vec2 about;
-  uniform vec3 snow; uniform vec3 shade; uniform float sight; uniform float time; uniform float second; uniform float road; uniform float moonlight; uniform sampler2D aurora; uniform vec3 eyeRight; uniform vec3 eyeUp; uniform vec3 rayAhead; uniform vec3 rayRight; uniform vec3 rayUp; ${noise} ${air} ${fromTrain} ${dither} ${moonOn} ${snowCode}
+  uniform vec3 snow; uniform vec3 shade; uniform float sight; uniform float time; uniform float second; uniform float road; uniform float moonlight; uniform sampler2D aurora; uniform float ruffled; uniform vec3 eyeRight; uniform vec3 eyeUp; uniform vec3 rayAhead; uniform vec3 rayRight; uniform vec3 rayUp; ${noise} ${air} ${fromTrain} ${dither} ${moonOn} ${snowCode}
   // the northern lights in the water: where the mirrored look meets the picture they are taken from it, beyond it only their glow is left
   vec3 lightsIn(vec3 m, vec3 glow) {
     float a = dot(m, cross(eyeUp, eyeRight)); if (a < 0.05) return glow; vec2 p = vec2((dot(m, eyeRight) / a - dot(rayAhead, eyeRight)) / dot(rayRight, eyeRight), (dot(m, eyeUp) / a - dot(rayAhead, eyeUp)) / dot(rayUp, eyeUp));
@@ -32,6 +32,8 @@ export const fineGround = `
     float near = clamp(34.0 / z - 0.3, 0.0, 1.0); if (near > 0.0 && moonlight > 0.02 && !platform) { vec2 q = P * 21.0, i = floor(q); float k = h21(i + 0.5); if (k > 0.982) { vec3 n = normalize(vec3(h21(i + 3.0) - 0.5, h21(i + 7.0) - 0.5, 0.9)); c += moonTone * seen * near * (1.0 - water) * smoothstep(0.42, 0.1, length(fract(q) - 0.5)) * (0.5 + 1.1 * h21(i + 11.0)) * pow(max(dot(reflect(d, n), moon), 0.0), 18.0); } }
     if (v.x > 0.01) {
       vec2 q = P * vec2(0.10, 0.10); float calm = clamp(140.0 / z, 0.05, 1.0); vec3 n = normalize(vec3((vec2(fbm(q + time * 0.11), fbm(q + 31.0 - time * 0.09)) - 0.47) * 0.13 * calm, 1.0)), m = reflect(d, n); m.z = abs(m.z);
+      // a light wind stretches what stands high in the sky down over open water, the way a lamp's gleam grows long
+      if (ruffled > 0.0) m = normalize(vec3(m.xy, m.z * (1.0 + ruffled * (1.0 - v.y))));
       float fresnel = 0.34 + 0.62 * pow(1.0 - clamp(-d.z, 0.0, 1.0), 3.0), hill = smoothstep(0.20, 0.03, m.z);
       vec3 deep = mix(vec3(0.022, 0.036, 0.075), airOf(m) * (1.0 - 0.45 * hill) + lightsIn(m, auroraTone * (0.55 + 1.5 * (n.x + n.y)) * 0.55) * (1.0 - hill), fresnel);
       deep += moonTone * moonlight * (0.9 * pow(max(dot(reflect(d, normalize(vec3(n.xy * 2.2, 1.0))), moon), 0.0), 220.0) + 0.30 * pow(max(dot(m, moon), 0.0), 26.0));

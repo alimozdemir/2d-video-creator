@@ -20,10 +20,13 @@ import { createSnow } from './fine/snow.ts';
 import type { Make } from './fine/solid.ts';
 import { createTown } from './fine/town.ts';
 import * as code from './shaders.ts';
+import { createCards } from './cards.ts';
+import { createLife } from './life.ts';
+import { createStories } from './stories.ts';
 import { card, createBody, type Card } from './train.ts';
 import { createLand, FAR, FLOOR, KIND, NEAR, NEAR_FINE, PER, TILE, WIDE } from './world.ts';
 
-const W = 1920, H = 1080, NEAREST = 0.7, FARTHEST = 40000, NODES = 3072, SHINE = 1024, FLAKES = 9000, STRIDE = 128;
+const W = 1920, H = 1080, NEAREST = 0.7, FARTHEST = 40000, NODES = 3072, SHINE = 1024, STRIDE = 128;
 /** Half the time the shutter is open, s. */
 const OPEN = 1 / 120;
 const lerp3 = (a: Rgb, b: Rgb, k: number): Rgb => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
@@ -35,7 +38,7 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
   let signs!: ReturnType<typeof writeSigns>;
   const { atlas, map } = await drawAtlas(kits, url, painted, 1, renderer.capabilities.getMaxAnisotropy(), (layer) => { signs = writeSigns(j, line, layer); return [signs.page]; });
   const lists = await Promise.all(kits.map(async (k) => (await fetch(k)).json())), solids = Object.assign({}, ...lists.map((k) => k['~solids'] ?? {})), bodies: Bodies = Object.assign({}, ...lists.map((k) => k['~bodies'] ?? {}));
-  const land = createLand(j, line, atlas, solids, flight.track, new Set(Object.keys(bodies))), people = createPeople(j, line, atlas), train = createTrain(j, line, atlas);
+  const land = createLand(j, line, atlas, solids, flight.track, new Set(Object.keys(bodies)), bodies), people = createPeople(j, line, atlas), train = createTrain(j, line, atlas);
 
   // ---- what the shaders share
   const v3 = () => ({ value: new Vector3() }), num = (value = 0) => ({ value }), wide = W * pixelRatio, high = H * pixelRatio, pixels = { value: new Vector2(wide, high) };
@@ -69,6 +72,8 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
 
   const fine = j.detail === 'fine', town = fine ? createTown(shader as Make, atlas, bodies, way, land, j.camera ? 240 : 95) : undefined; const body = createBody(train, atlas, way, town); if (town) all.push(town);
 
+  const life = j.life && createLife(j, line, atlas, way, land, people, train.long), stories = j.stories && createStories(j, line, atlas, way, train), notes = j.cards ? createCards(j, line, pixelRatio) : undefined; if (notes) all.push(notes);
+
   const white = fine ? await createSnow(shader, alone, url, renderer) : undefined; if (white) all.push(white);
 
   // ---- the valley floor: rows at fixed distances from the rails, columns at fixed places along them, finest near the camera
@@ -82,7 +87,7 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
   cols.forEach((x, c) => rows.forEach((y, r) => { cells.set([c, r, x, y], (c * R + r) * 4); gaps.set([(cols[c + 1] ?? x) - (cols[c - 1] ?? x), (rows[r + 1] ?? y) - (rows[r - 1] ?? y), 0, 0], (c * R + r) * 4); }));
   const floor = net(cells, 4, C, R); floor.setAttribute('gap', new BufferAttribute(gaps, 4));
   const ups = new Float32Array(R * C * 4), upMap = new DataTexture(ups, R, C, RGBAFormat, FloatType); all.push(upMap);
-  const floorU = { ups: { value: upMap }, first: num(), second: num(), road: num(), aurora: { value: lights.texture }, ...town?.solids.shadow, ...white?.uniforms }, floorMesh = add(new Mesh(floor, shader(code.groundVertex, town ? fineGround : code.groundFragment, floorU, 'solid')), 1);
+  const floorU = { ups: { value: upMap }, first: num(), second: num(), road: num(), aurora: { value: lights.texture }, ruffled: num(j.circle ? 4.6 : 0), ...town?.solids.shadow, ...white?.uniforms }, floorMesh = add(new Mesh(floor, shader(code.groundVertex, town ? fineGround : code.groundFragment, floorU, 'solid')), 1);
   const strips = new Map<number, Float32Array>();
   const strip = (X: number) => {
     let s = strips.get(X); if (s) return s; s = new Float32Array(R * 4);
@@ -112,11 +117,11 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
   const MANY = 6000, FEW = 3000, moving = batch(new Float32Array(MANY * PER), true), glowing = batch(new Float32Array(FEW * PER), true), movingMesh = add(new Mesh(moving.g, cut), 0.6), glowMesh = add(new Mesh(glowing.g, soft), 9);
   const write = (b: { g: InstancedBufferGeometry; b: InstancedInterleavedBuffer }, cards: Card[], room: number) => {
     const a = b.b.array as Float32Array, n = Math.min(cards.length, room);
-    for (let i = 0; i < n; i++) { const c = cards[i], s = c.s, o = i * PER, u0 = s ? (s.x + 0.5) / PAGE : 0, u1 = s ? (s.x + s.w - 0.5) / PAGE : 1; a.set([...c.o, 0, ...c.U, c.at[0], ...c.V, c.at[1], c.flip ? u1 : u0, s ? (s.y + 0.5) / PAGE : 0, c.flip ? u0 : u1, s ? (s.y + s.h - 0.5) / PAGE : 1, ...c.tint, c.alpha ?? 1, s?.page ?? 0, c.kind, c.kind === KIND.glow || c.kind === KIND.puff ? 2 : 0, c.own ?? 0], o); }
+    for (let i = 0; i < n; i++) { const c = cards[i], s = c.s, o = i * PER, u0 = s ? (s.x + 0.5) / PAGE : 0, u1 = s ? (s.x + s.w - 0.5) / PAGE : 1; a.set([...c.o, 0, ...c.U, c.at[0], ...c.V, c.at[1], c.flip ? u1 : u0, s ? (s.y + 0.5) / PAGE : 0, c.flip ? u0 : u1, s ? (s.y + s.h - 0.5) / PAGE : 1, ...c.tint, c.alpha ?? 1, s?.page ?? 0, c.kind, c.hold ?? (c.kind === KIND.glow || c.kind === KIND.puff ? 2 : 0), c.own ?? 0], o); }
     b.g.instanceCount = n; b.b.clearUpdateRanges(); b.b.addUpdateRange(0, n * PER); b.b.needsUpdate = true;
   };
-  const flakes = new InstancedBufferGeometry(); { const a = new Float32Array(FLAKES * 4); for (let i = 0; i < FLAKES; i++) a.set([hash(i, 1, 971), hash(i, 2, 971), hash(i, 3, 971), (i + 0.5) / FLAKES], i * 4); flakes.index = plane.index; flakes.setAttribute('position', plane.getAttribute('position')); flakes.setAttribute('seed', new InstancedBufferAttribute(a, 4)); flakes.instanceCount = FLAKES; all.push(flakes); }
-  const flakeU = { shift: v3(), was: v3(), amount: num() }, flakeMesh = add(new Mesh(flakes, shader(code.flakeVertex, code.flakeFragment, flakeU, 'soft')), 10);
+  const FLAKES = j.flakes ?? 9000, flakes = new InstancedBufferGeometry(); { const a = new Float32Array(FLAKES * 4); for (let i = 0; i < FLAKES; i++) a.set([hash(i, 1, 971), hash(i, 2, 971), hash(i, 3, 971), (i + 0.5) / FLAKES], i * 4); flakes.index = plane.index; flakes.setAttribute('position', plane.getAttribute('position')); flakes.setAttribute('seed', new InstancedBufferAttribute(a, 4)); flakes.instanceCount = FLAKES; all.push(flakes); }
+  const flakeU = { shift: v3(), was: v3(), amount: num(), big: num(j.flakes ? 1.5 : 1) }, flakeMesh = add(new Mesh(flakes, shader(code.flakeVertex, code.flakeFragment, flakeU, 'soft')), 10);
 
   // ---- the camera as matrices
   const look = new Vector3(W / 2, H / 2, 1), set = (u: { value: Vector3 }, c: ArrayLike<number>, k = 1) => u.value.set(c[0] * k, c[1] * k, c[2] * k);
@@ -175,10 +180,10 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
 
     // ---- the train and the people
     train.shine(t, place, shine); shineMap.needsUpdate = true; share.train.value.set(front - c.X, train.long, 1 - 0.6 * dawn, (1 - 0.6 * dawn) * (0.35 + 0.65 * smooth(0, 6, v)));
-    town?.begin(); const cards: Card[] = [], glows: Card[] = [], puffs: Card[] = [], boxes = body.put(cards, glows, c.eye, t, s, v, place, people.door(t), light);
+    town?.begin(); const cards: Card[] = [], glows: Card[] = [], puffs: Card[] = [], below: Card[] = [], boxes = body.put(cards, glows, c.eye, t, s, v, place, people.door(t), light);
     const bodies: Item[] = [], lamps = land.lamps(c.X);
     people.put(bodies, t, c.X, 130, s, v, (X, Y) => {
-      if (Y > 0.1) return [0.86, 0.70, 0.54]; let r = light[0] * 0.50, g = light[1] * 0.53, b = light[2] * 0.62;
+      if (Y > 0.1) { const k = j.stories ? 0.30 + 0.70 * smooth(0.1, 0.75, train.seats(place)) : 1; return [0.86 * k, 0.70 * k, 0.54 * k]; } let r = light[0] * 0.50, g = light[1] * 0.53, b = light[2] * 0.62;
       for (const i of lamps) { if (Math.abs(i.X - X) > 26) continue; const k = 0.80 / (1 + ((i.X - X) ** 2 + (i.Y - Y) ** 2) / 30); r += i.tint[0] * k; g += i.tint[1] * k; b += i.tint[2] * k; } return [r + 0.12, g + 0.08, b + 0.04];
     });
     // the drawings know a train that is flat: what is inside it moves in between its walls
@@ -191,8 +196,9 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
     for (const b of land.boards) write2(signs.name(b.stop), b.X, b.Y - 0.02, b.up + 2.27, 0.62);
     for (const k of land.clocks) if (Math.abs(k.X - c.X) < 260) write2(signs.hands(line.clock(t)), k.X, k.Y, k.up, k.tall);
     body.whirl(puffs, c.eye, front, v, smooth(5, 20, v), [mix(0.56, 0.80, dawn) * light[0], mix(0.64, 0.86, dawn) * light[1], mix(0.86, 0.95, dawn) * light[2]].map((x) => Math.min(1, x)) as Rgb);
+    life?.put(cards, below, puffs, glows, c.eye, c.X, t, light, share.snow.value.toArray() as Rgb); stories?.put(cards, glows, c.eye, c.X, t, s, place, aurora * open, land.life.filter((l) => l.greets).map((l) => l.X - 5.4));
     const away = (q: Card) => q.o[0] * c.ahead[0] + q.o[1] * c.ahead[1] + q.o[2] * c.ahead[2]; puffs.sort((p, q) => away(q) - away(p)); glows.sort((p, q) => q.kind - p.kind);
-    write(moving, cards, MANY); write(glowing, [...glows.filter((g) => g.kind === KIND.soft), ...puffs, ...glows.filter((g) => g.kind !== KIND.soft)], FEW); movingMesh.visible = parts.train; glowMesh.visible = parts.train; drawn = cards.length + puffs.length;
+    write(moving, cards, MANY); write(glowing, [...below, ...glows.filter((g) => g.kind === KIND.soft), ...puffs, ...glows.filter((g) => g.kind !== KIND.soft)], FEW); movingMesh.visible = parts.train; glowMesh.visible = parts.train; drawn = cards.length + puffs.length;
     // ---- what is solid, and the shadows it throws
     if (town) {
       const e = M.elements, sees = (p: V3, reach: number) => { const w = e[3] * p[0] + e[7] * p[1] + e[11] * p[2] + e[15]; if (w < -reach) return false; const room = Math.max(w, 0) + reach * 3.2 * look.z; return Math.abs(e[0] * p[0] + e[4] * p[1] + e[8] * p[2] + e[12]) < room && Math.abs(e[1] * p[0] + e[5] * p[1] + e[9] * p[2] + e[13]) < room + reach * look.z * 2; };
@@ -207,7 +213,7 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
     moveU.carC.value.forEach((q, i) => { const x = boxes[i]; if (!x) { q.set(0, 0, 0, 0); return; } q.set(x.c[0], x.c[1], 0, x.half); moveU.carT.value[i].set(x.T[0], x.T[1], 0, x.speed * OPEN); });
   }
 
-  const parts = { sky: true, land: true, mountains: true, things: true, train: true }, config = journeyShell(j);
+  const parts = { sky: true, land: true, mountains: true, things: true, train: true, ...(notes && { cards: true }) } as Record<'sky' | 'land' | 'mountains' | 'things' | 'train', boolean> & { cards?: boolean }, config = journeyShell(j);
   config.layers = Object.keys(parts).map((id, i) => ({ id, z: i } as SceneConfig['layers'][number]));
   return {
     config, line,
@@ -217,6 +223,7 @@ export async function loadFlight(canvas: HTMLCanvasElement, source: JourneyScene
       renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(moves); renderer.render(moveScene, camera);
       renderer.setRenderTarget(smallA); renderer.render(brightScene, camera); spreadU.picture.value = smallA.texture; spreadU.way.value.set(1 / 480, 0); renderer.setRenderTarget(smallB); renderer.render(spreadScene, camera); spreadU.picture.value = smallB.texture; spreadU.way.value.set(0, 1 / 270); renderer.setRenderTarget(smallA); renderer.render(spreadScene, camera);
       renderer.setRenderTarget(null); renderer.render(finishScene, camera);
+      if (parts.cards && notes!.at(clamp(t, 0, j.seconds))) renderer.render(notes!.scene, camera);
     },
     setLayerVisible(id, visible) { parts[id as keyof typeof parts] = visible; skyMesh.visible = parts.sky; floorMesh.visible = parts.land; for (const m of mountMeshes) m.visible = parts.mountains; },
     setFxVisible(type, visible) { if (type === 'snow') snowing = visible; },

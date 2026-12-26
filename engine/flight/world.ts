@@ -53,7 +53,7 @@ type Piece = [string, ...number[]];
 /** A solid body (fine detail): its name, where it stands, how large, whether it looks at the line from the left (1) or the right (-1). */
 export interface Stand { name: string; X: number; Y: number; up: number; size: number; side: number; own: number; shade: number }
 
-export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: Record<string, Piece[]>, track: (t: number) => { X: number; Y: number; up: number; toX: number; toY: number }, bodies = new Set<string>()) {
+export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: Record<string, Piece[]>, track: (t: number) => { X: number; Y: number; up: number; toX: number; toY: number }, bodies = new Set<string>(), measures: Record<string, { w: number; d: number; wall: number; roof: number }> = {}) {
   const seed = j.seed, groups = new Map<string, Drawing[]>();
   for (const s of Object.values(art)) groups.set(s.group, [...(groups.get(s.group) ?? []), s]);
   const some = (g: string, r: number): Drawing => { const l = groups.get(g)!; return l[Math.floor(r * l.length * 0.99999)]; }, named = (n: string) => art[n] ?? (() => { throw new Error(`there is no drawing "${n}"`); })();
@@ -101,7 +101,10 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
     for (const c of crossings) { const k = 1 - smooth(4, 14, Math.abs(X - c.X)); if (k > 0) h = mix(h, -0.15, k * (1 - smooth(50, 120, away))); }
     return h;
   };
+  /** Where something lives by the line the wood stands back, so that it is seen from the train's side. */
+  const yards: { X: number; Y: number; half: number; deep: number }[] = [];
   const clearing = (X: number, Y: number) => {
+    for (const y of yards) if (Math.abs(X - y.X) < y.half && (y.Y > 0 ? Y > 5 && Y < y.Y + y.deep : Y < -5 && Y > y.Y - y.deep)) return true;
     const s = near(X), off = Math.abs(X - s.x), away = Math.abs(Y);
     if (off < HALF + 45 && away < s.stop.stationAt! + 24) return true;
     if (Y > 0) for (const m of marks) if (m.clear && Math.abs(X - m.X) < m.clear * 0.5 && Y < m.z + 25) return true;
@@ -181,6 +184,14 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
     if (inside < 7 && Math.abs(Y) < 230) out.push({ X, Y, up: up + 0.34, U: [wide, 0, 0], V: [0, 0, tall], s, kind: KIND.shade, hold: HOLD.shadow, reach: REACH.near, tint: [0, 0, 0] });
   };
 
+  // each one goes to the nearest place that is dry, free and no town
+  const life = (j.life ?? []).map((l, i) => {
+    const X0 = line.x(l.at), Y = l.Y, free = (X: number) => town(X) < 0.05 && [-24, 0, 24].every((x) => [0, 0.5, 1].every((k) => !clearing(X + x, Y > 0 ? 16 + (Y + 8 - 16) * k : -8 + (Y + 4) * k))) && (Y > 0 ? room(X, Y) : wet(X, Y).deep < 0.02); let X = X0;
+    for (let n = 0; n < 120; n++) { const x = X0 + (n % 2 ? 1 : -1) * Math.ceil(n / 2) * 10; if (free(x)) { X = x; break; } if (n === 119) throw new Error(`life ${i} at ${l.at}: no free ground within 600 m`); }
+    yards.push(l.kind === 'home' ? { X, Y, half: 27, deep: 15 } : { X, Y, half: 12 + 3 * (l.many ?? 7), deep: 9 }); return { ...l, X, i };
+  }), circle = j.circle && { ...j.circle, X: line.x(j.circle.at) };
+  if (circle) yards.push({ X: circle.X, Y: circle.row, half: 9, deep: 0 });
+
   const places: Thing[] = [];
   const put = (name: string, X: number, Y: number, more: Partial<Thing> & { size?: number } = {}) => { const { size = 1, ...rest } = more; push(places, X, Y, named(name), size, rest); };
   const clocks: { X: number; Y: number; up: number; tall: number }[] = [], boards: { X: number; Y: number; up: number; stop: number }[] = [];
@@ -198,6 +209,16 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
     if (small || r(7) < 0.4) put('shelter', free(x + lead - 31 - 4 * r(8), 3.5), -5.2, still);
     put('xmas', x + lead + (r(9) < 0.5 ? -21 : 21) + 14 * (r(2) - 0.5), stop.stationAt! - 7, { size: 1.25 });
     if (i) { put('signal', x - HALF - 60, 3.4, { up: -0.45 }); lamp(places, x - HALF - 60, 3.35, 3.05, GREEN, 0.35, 0, { reach: REACH.always }); }
+  }
+  const glim = (X: number, Y: number, power: number) => { put('snow-lantern', X, Y, { size: 0.9 }); lamp(places, X, Y - 0.02, height(X, Y) + 0.28, WARM, power, 3.2, { U: [2.2, 0, 0], V: [0, 0, 2.2], reach: REACH.always }); };
+  for (const l of life) if (l.kind === 'home') {
+    build(places, `home-${l.house ?? 0}`, l.X, l.Y, 1); put('lamp', l.X - 9.5, l.Y - 4.5, { size: 0.8 }); lamp(places, l.X - 9.5, l.Y - 4.5, height(l.X - 9.5, l.Y - 4.5) + 3.62, WARM, 0.8, 8, { reach: REACH.always });
+    for (const x of [-2.4, 2.4]) glim(l.X + x, l.Y - 3.4, 0.45);
+  }
+  if (circle) {
+    put('circle-sign', circle.X, circle.sign, { hold: HOLD.fixed, tint: [1.32, 1.28, 1.2] }); for (const x of [-1.6, 1.6]) lamp(places, circle.X + x, circle.sign - 0.1, height(circle.X, circle.sign) + 4.5, WARM, 0.55, 0, { U: [2, 0, 0], V: [0, 0, 2], reach: REACH.always });
+    places.push({ X: circle.X, Y: circle.sign - 1.6, up: height(circle.X, circle.sign - 1.6) + 0.12, U: [30, 0, 0], V: [0, 18, 0], at: [0.5, 0.5], kind: KIND.pool, hold: HOLD.fixed, reach: REACH.near, tint: [0.55, 0.38, 0.2] });
+    for (let y = -7, n = 0; y < circle.row; n++) { if (Math.abs(y) > 5 && Math.abs(y - circle.sign) > 1.5 && wet(circle.X, y).deep < 0.05) glim(circle.X + 0.25 * (hash(n, seed, 401) - 0.5), y, 0.62); y += Math.max(5, 3.2 + 0.085 * Math.abs(y)); }
   }
   // what is large is seen from far off: it stands among the far things and is there all the way
   const large: Thing[] = [];
@@ -278,7 +299,7 @@ export function createLand(j: JourneyScene, line: Timeline, art: Atlas, solids: 
     *stands(a: number, b: number): Generator<Stand> { for (const l of houses.between(a, b)) yield* l; for (const l of streets.between(a, b)) yield* standing.get(l) ?? []; for (const p of standing.get(places) ?? []) if (p.X > a - 60 && p.X < b + 60) yield p; yield* standing.get(large) ?? []; },
     /** Every lamp that hangs on a post near a place. */
     lights(X: number, far: number) { return places.filter((p) => p.kind === KIND.glow && Math.abs(p.X - X) < far && p.tint[0] > 0.6 && p.tint[2] < 0.6); },
-    spans, height, water: wet, town, clocks, boards, second, solids,
+    life, circle, homes: Object.keys(measures).filter((n) => n.startsWith('home-')).sort().map((n) => measures[n]), spans, height, water: wet, town, clocks, boards, second, solids,
     platform: (X: number, Y: number) => Math.abs(X - near(X).x) < HALF && Y <= EDGE + 0.01 && Y >= BACK - 0.01,
     near: (k: number) => packed(near_(k), TILE), far: (k: number) => packed(far_(k), WIDE),
     /** How far the things of a far tile reach over its ends. */

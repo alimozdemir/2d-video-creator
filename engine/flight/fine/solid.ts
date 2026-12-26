@@ -47,7 +47,7 @@ const fragment = `
     vec3 lamp = vec3(size.x * (0.35 + 0.3 * fract(r * 13.1)), size.y + 0.10, deep * 0.5); float near = 1.0 / (1.0 + 0.9 * dot(at - lamp, at - lamp)); vec3 c = b * (0.42 + 0.95 * near) * (back > 0.5 ? 1.0 : go.y < 0.0 && at.y < -0.9 ? 0.42 : 0.86);
     if (back > 0.5 && cosy > 0.5) { vec2 w = at.xy - vec2(size.x * (0.2 + 0.6 * fract(r * 17.0)), size.y * 0.62); if (abs(w.x) < 0.28 && abs(w.y) < 0.22) c *= 0.55 + 0.25 * step(abs(w.x), 0.24) * step(abs(w.y), 0.18); if (at.y < 0.15 && abs(at.x - size.x * fract(r * 23.0)) < 0.62) c *= 0.50; }
     float t = max(dot(lamp - vec3(p, 0.0), go), 0.0), d = length(vec3(p, 0.0) + go * t - lamp); c += vec3(1.0, 0.90, 0.66) * (0.10 / (0.05 + d * d * 2.4)) * 0.55; shine = 1.0; c *= mix(0.78, 1.0, fract(r * 31.0));
-    if (cosy > 0.5) { vec2 v = clamp((p + go.xy / max(go.z, 0.25) * 0.07) / size, 0.0, 1.0); vec4 e = panes[int(fract(r * 41.0) * 7.999)], o = texture(map, vec3(mix(e.xy, e.zw, vec2(v.x, 1.0 - v.y)), panePage)); c = c * (1.0 - o.a) + o.rgb * (0.80 + 0.35 * near); }
+    if (cosy > 0.5) { vec2 v = clamp((p + go.xy / max(go.z, 0.25) * 0.07) / size, 0.0, 1.0); int k = int(fract(r * 41.0) * 7.999); if (cosy > 1.5) { int a = int(fract(r * 41.0) * 5.999); k = (a / 2) * 3 + a % 2; } vec4 e = panes[k], o = texture(map, vec3(mix(e.xy, e.zw, vec2(v.x, 1.0 - v.y)), panePage)); c = c * (1.0 - o.a) + o.rgb * (0.80 + 0.35 * near); }
     return min(c, 1.25);
   }
   void main() {
